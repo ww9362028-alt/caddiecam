@@ -90,10 +90,11 @@
     const image = new Float32Array(96*64*3);
     const gray = new Uint8Array(96*64);
     const mask = new Uint8Array(pixels), light = new Uint8Array(pixels);
-    let change = 0, green = 0;
+    let change = 0, green = 0, turf = 0;
     for (let i=0; i<pixels; ++i) {
       const j = i*4, r = data[j], g = data[j+1], b = data[j+2];
       if (g > 45 && g > 1.45*r && g > 1.12*b) ++green;
+      if (g > 42 && g > r*1.05 && g > b*1.12) ++turf;
       light[i] = (r*77 + g*150 + b*29)>>8;
       mask[i] = light[i] >= 172 && Math.max(r,g,b)-Math.min(r,g,b) < 58;
     }
@@ -113,7 +114,7 @@
     }
     // A large saturated green mat uses the range-adapted model. Run just one network per frame.
     const scene = green/pixels > .32 ? range : course;
-    return {...classify(image,scene), gray, motion: change/gray.length, balls: findBalls(mask,light)};
+    return {...classify(image,scene), gray, turf:turf/pixels, motion: change/gray.length, balls: findBalls(mask,light)};
   }
 
   function setupBall(frames) {
@@ -237,8 +238,13 @@
       const steady = mean(recent.map(a => a.motion));
       const pose = mean(recent.map(a => a.ready));
       if (this.ready === null) {
-        if (recent.length >= 4 && steady < 10 && (pose >= .56 ||
-            (pose >= .38 && steady < 7 && setupBall(recent)))) {
+        if (recent.length < 4 || steady >= 10 || pose < .38) return;
+        // A stationary image and the pose score alone do not establish a setup.
+        // A real mat may be grey, and a ball may be too small on a distant tee.
+        const ball=setupBall(recent);
+        const surface=mean(recent.map(f=>f.turf ?? 0));
+        if (!ball && surface < .10) return;
+        if (pose >= .56 || (steady < 7 && ball)) {
           this.ready = t;
           return {kind:"ready", at:t, club:setupClub(recent)};
         }
