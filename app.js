@@ -1,0 +1,829 @@
+"use strict";
+self.asset = path => self.localAssets?.[path] || path;
+const $ = id => document.getElementById(id);
+const video = $("video"), voice = new Speech.Voice(video);
+const analyzer = new Caddie.Analyzer();
+const canvas = document.createElement("canvas");
+canvas.width=Caddie.W; canvas.height=Caddie.H;
+const ctx=canvas.getContext("2d",{willReadFrequently:true});
+const clubNames={driver:"一号木", wood:"球道木", iron:"铁杆", putter:"推杆"};
+const outcomes={practice:"空挥",hit:"击球",unknown:"待确认"};
+const messages={ready:"识别到击球准备",swing:"识别到正在挥杆",practice:"识别到空挥",hit:"识别到击球",unknown:"未看清是否击中"};
+const examples=[["D62","球道练习",14],["M1","练习场开球",9],["D17","发球台开球",14],["D57","果岭推球",10],["M14","连续试挥",18]];
+const clock=s=>[Math.floor(s/60),Math.floor(s%60)].map(n=>String(n).padStart(2,"0")).join(":");
+const icon=name=>'<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
+let mode="history", source, blobURL, capture, lastPrompt, active, shots=[], state="idle", nextTick=0;
+let reviewing=false, listening=false, changing=false, timer, cameraStart, version=0;
+let pauseEach=false, lastClub=null, inFlight=null, resumeAfterEdit=false;
+let lastSample=null, frameGap=false;
+let libraryURLs=[];
+let saveURL, muted=false;
+const savedName=entry=>new Date(entry.time).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+
+function node(tag,text,cls) {
+  const el=document.createElement(tag);
+  if(text) el.textContent=text;
+  if(cls) el.className=cls;
+  return el;
+}
+function action(label,callback,cls){
+  const button=node("button",label,cls);
+  button.onclick=callback;
+  return button;
+}
+function toast(text) {
+  $("toast").textContent=text;
+  $("toast").hidden=false;
+  clearTimeout(timer);
+  timer=setTimeout(()=>$("toast").hidden=true,3000);
+}
+function say(text,...keys){
+  $("caption").textContent=text;
+  if(keys.length) return voice.say(keys,text);
+}
+function announce(text,key){
+  lastPrompt=[text,key];
+  return voice.enqueue([key],text);
+}
+function targetShot(){
+  return active || inFlight || shots.at(-1);
+}
+function stage(title,badge,on=true) {
+  $("stageText").textContent=title;
+  $("stageStatus").textContent=badge;
+  $("stageStatus").classList.toggle("active",on);
+}
+function readout(shot){
+  $("outcome").textContent=outcomes[shot?.outcome] || "—";
+  $("club").textContent=shot ? shot.name || clubNames[shot.club] || "待补充" : "—";
+  $("changeClub").hidden=!shot || !!active;
+}
+function formatShot(shot) {
+  return outcomes[shot.outcome]+" · "+(shot.name || clubNames[shot.club] || "未识别杆型");
+}
+function renderLog(){
+  const log=$("events");
+  log.replaceChildren();
+  $("downloadLog").disabled=!shots.length;
+  const hits=shots.filter(s=>s.outcome==="hit").length;
+  const practice=shots.filter(s=>s.outcome==="practice").length;
+  const unsure=shots.length-hits-practice;
+  $("totals").textContent=shots.length ? hits+" 次击球 · "+practice+" 次空挥"+(unsure?" · "+unsure+" 次待确认":"") : "0 次挥杆";
+  if(!shots.length) log.append(node("p","挥杆后可在这里查看记录、修改结果。","empty"));
+  shots.forEach((s,i)=>{
+    const item=action("",()=>beginEdit(s),"item");
+    const pending=(!s.club || s.outcome==="unknown" || s===active) && !s.feedback;
+    const reason=s.outcome===s.detectedOutcome ? s.reason : "原判断为"+outcomes[s.detectedOutcome];
+    item.append(node("b",clock(s.onset)),node("span",formatShot(s)),node("small",reason),node("span","","spacer"),
+      node("em",s.feedback || (pending?"待确认":"已记录"),pending?"pending":""));
+    item.setAttribute("aria-label","修改第"+(i+1)+"次挥杆");
+    log.append(item);
+  });
+}
+function hideChoices(){
+  $("confirmBox").hidden=$("editBox").hidden=true;
+  $("numbers").replaceChildren();
+}
+function clearRun(){
+  version++;
+  voice.stopListening?.();
+  voice.silence();
+  lastPrompt=null;
+  active=null;
+  inFlight=null;
+  resumeAfterEdit=false;
+  lastSample=null;
+  frameGap=false;
+  reviewing=false;
+  shots=[];
+  nextTick=0;
+  analyzer.reset();
+  state="idle";
+  hideChoices();
+  readout();
+  renderLog();
+}
+// The user supplies a number. The model only distinguishes four club families.
+// Keep this choice for consecutive swings in the same family in this page.
+function rememberClub(shot){
+  if(shot.club) lastClub={club:shot.club,name:shot.name};
+}
+function showPending(shot){
+  const ready=state==="ready";
+  stage(ready ? messages.ready : messages.swing,ready ? "准备中" : "挥杆中");
+  readout(shot);
+  if(!ready) return say("正在判断空挥或击球。");
+  if(shot.feedback) return say("当前用杆已更新，等待起杆。");
+  say(shot.question || "正在观察起杆动作。");
+}
+function beginPreparation(e){
+  active=null;
+  reviewing=resumeAfterEdit=false;
+  capture?.begin();
+  hideChoices();
+  const same=e.club && lastClub?.club===e.club;
+  const shot=inFlight={readyClub:e.club,club:e.club,name:same ? lastClub.name : undefined};
+  if(!same) {
+    shot.question=e.club ? "使用的是"+clubNames[e.club]+"，您需要修改吗？" : "暂时没看清球杆，请补充杆号。";
+  }
+  showPending(shot);
+  rememberClub(shot);
+
+  // Queue the question in the same callback as the ready notification. A
+  // quick takeaway must not move it behind the swing or start a second one.
+  announce(messages.ready,"ready");
+  if(!shot.question) return;
+  const key=e.club ? "ask_"+e.club : "missing";
+  const prompt=announce(shot.question,key);
+  lastPrompt=[messages.ready+"。"+shot.question,"ready",key];
+  if(!$("handsFree").checked || !voice.enabled) return;
+  const run=version;
+  const hold=mode==="history" && !video.paused;
+  if(hold) video.pause();
+  prompt.then(done=>{
+    if(run!==version || inFlight!==shot || state!=="ready" ||
+       listening || document.hidden || $("guide").open) return;
+    if(done && !shot.feedback && !active && $("handsFree").checked){
+      return listenToCommand(true,hold);
+    }
+    if(hold && !active && !video.ended) play();
+  });
+}
+function showResult(shot){
+  stage(messages[shot.outcome],outcomes[shot.outcome]);
+  readout(shot);
+  if(!shot.manualClub && shot.readyClub && shot.readyClub!==shot.club){
+    return say("挥杆后已将"+clubNames[shot.readyClub]+"修正为"+clubNames[shot.club]+"。");
+  }
+  say(shot.outcome!==shot.detectedOutcome ? "已按您的选择更新记录。" : shot.reason);
+}
+function handleEvent(e){
+  if(!e) return;
+  state=e.kind;
+  if(state==="ready"){
+    beginPreparation(e);
+  }else if(state==="swing"){
+    if(!inFlight) inFlight={};
+    inFlight.onset=e.at;
+    showPending(inFlight);
+    announce(messages.swing,"swing");
+  }else if(state==="result"){
+    const swing=inFlight || {};
+    inFlight=null;
+    // Late visual evidence may refine the estimate, but a correction entered
+    // at address belongs to this shot and has priority over both estimates.
+    const shot={...e,...swing,detectedClub:e.club,detectedOutcome:e.outcome};
+    if(!shot.manualClub && e.club && shot.club!==e.club) {
+      shot.club=e.club;
+      delete shot.name;
+    }
+    // Seeking back through an already counted swing should not inflate totals
+    // or erase corrections to that swing.
+    const prior=mode==="history" && shots.find(s=>Math.abs(s.onset-e.onset)<.8);
+    if(prior){
+      showResult(prior);
+      rememberClub(prior);
+      announce(messages[prior.outcome],prior.outcome);
+      return;
+    }
+    shots.push(shot);
+    rememberClub(shot);
+    capture?.finish(shot);
+    const wait=mode==="history" && pauseEach && !shot.feedback;
+    active=wait ? shot : null;
+    reviewing=resumeAfterEdit=false;
+    hideChoices();
+    if(wait){
+      video.pause();
+      $("yes").disabled=!shot.club || shot.outcome==="unknown";
+      $("confirmBox").hidden=false;
+      if($("yes").disabled) edit();
+    }
+    renderLog();
+    showResult(shot);
+    updatePlay();
+    announce(messages[shot.outcome],shot.outcome);
+  }else{
+    inFlight=null;
+    readout();
+    capture?.finish(null);
+    stage("正在观察","识别中");
+    say("没有检测到完整挥杆，继续观察。");
+  }
+}
+function beginEdit(shot){
+  if(!shot) return;
+  if(active && active!==shot) return toast("请先完成当前这一杆的修改。");
+  if(mode==="history" && !video.paused) {
+    resumeAfterEdit=true;
+    video.pause();
+  }
+  reviewing=!active || reviewing;
+  active=shot;
+  readout(shot);
+  edit();
+  stage(shot===inFlight ? "修改当前用杆" : "修改第 "+(shots.indexOf(shot)+1)+" 次挥杆","修改中");
+  say("选择球杆，或直接说出杆号。");
+  updatePlay();
+  $("editBox").scrollIntoView?.({block:"nearest"});
+}
+$("changeClub").onclick=()=>beginEdit(targetShot());
+function closeEdit(resume){
+  active=null;
+  reviewing=resumeAfterEdit=false;
+  hideChoices();
+  updatePlay();
+  if(resume && mode==="history" && !video.ended && !document.hidden) play();
+}
+function resolveShot(feedback,voiceKey){
+  if(!active) return;
+  const shot=active;
+  const underway=shot===inFlight;
+  if(feedback!=="已跳过" && (!shot.club || shot.outcome==="unknown")) {
+    edit();
+    say(shot.outcome==="unknown" ? "请补充是空挥还是击球。" : "请补充球杆类型。");
+    return;
+  }
+  const resume=resumeAfterEdit || !reviewing;
+  shot.feedback=feedback;
+  if(underway || shot===shots.at(-1)) rememberClub(shot);
+  Recordings.amend(shot).catch(()=>toast("记录已修改，无法更新本机短片标签。"));
+  stage(feedback,feedback);
+  say((underway ? (shot.name || clubNames[shot.club] || "当前用杆") : formatShot(shot))+" · "+feedback,voiceKey);
+  closeEdit(resume);
+  readout(shot);
+  renderLog();
+}
+function edit(){
+  if(!active) return;
+  $("changeClub").hidden=true;
+  $("confirmBox").hidden=true;
+  $("editBox").hidden=false;
+  $("numbers").replaceChildren();
+  const choices=$("choices");
+  choices.replaceChildren();
+  for(const [key,name] of Object.entries(clubNames)) {
+    choices.append(action(name,()=>{
+      if(!["iron","wood"].includes(key)) return command(name);
+      const numbers=$("numbers");
+      numbers.replaceChildren(action("只记"+name,()=>command(name)));
+      for(const n of (key==="wood" ? [3,5,7,9] : [2,3,4,5,6,7,8,9])) {
+        const number=n+"号"+(key==="wood"?"木":"铁");
+        numbers.append(action(number,()=>command(number)));
+      }
+      numbers.scrollIntoView?.({block:"nearest"});
+    }));
+  }
+  for(const k of (active===inFlight ? [] : ["practice","hit"])) {
+    choices.append(action("改为"+outcomes[k],()=>command(outcomes[k])));
+  }
+}
+function command(input){
+  voice.start();
+  const shot=targetShot();
+  const parsed=Speech.parseCommand(input,shot?.club);
+  switch(parsed.action){
+    case "hello": return say("你好，我在。","idle");
+    case "help": return say("可以说「确认」「不对」「七号铁」「当前状态」「再说一遍」或「跳过」。","help");
+    case "repeat": return lastPrompt ? say(...lastPrompt) : say("我在，等你准备击球。","idle");
+    case "status":
+      if(state==="ready") return say(messages.ready,"ready");
+      if(state==="swing") return say(messages.swing,"swing");
+      if(shot) return say("最近一次 · "+formatShot(shot),shot.outcome,...(shot.club?[shot.club]:[]));
+      return say("我在，等待准备击球。","idle");
+    case "retry": return say("没听清，请再说一次或点选。","retry");
+  }
+  if(!shot) return say("还没有挥杆记录，完成一杆后可以确认。","idle");
+  if(parsed.action==="no") {
+    beginEdit(shot);
+    return say("请选正确的球杆，或说「七号铁」。","correct");
+  }
+  if(!active){active=shot;reviewing=true}
+  switch(parsed.action) {
+    case "skip": return resolveShot("已跳过","skip");
+    case "yes": return resolveShot("已确认","confirmed");
+    case "club":
+      shot.club=parsed.club;
+      shot.name=parsed.name;
+      shot.manualClub=true;
+      delete shot.question;
+      break;
+    case "outcome":
+      shot.outcome=parsed.outcome;
+      break;
+  }
+  renderLog();
+  readout(shot);
+  resolveShot("已修改","updated");
+}
+$("chat").onsubmit=e=>{e.preventDefault();command($("command").value);$("command").value=""};
+$("yes").onclick=()=>command("确认");
+$("no").onclick=()=>command("不对");
+$("skip").onclick=()=>command("跳过");
+$("cancelEdit").onclick=()=>{
+  if(reviewing){
+    const shot=active, resume=resumeAfterEdit;
+    closeEdit(resume);
+    if(shot===inFlight) showPending(shot);
+    else showResult(shot);
+    return;
+  }
+  $("editBox").hidden=true;
+  $("confirmBox").hidden=false;
+  $("yes").disabled=!active?.club || active?.outcome==="unknown";
+  say("可以确认、跳过或输入杆号。","again");
+};
+document.querySelectorAll(".quick button").forEach(b=>b.onclick=()=>command(b.textContent));
+$("repeatBtn").onclick=()=>command("再说一遍");
+$("voice").onclick=()=>{
+  voice.enabled=!voice.enabled;
+  $("voice").setAttribute("aria-pressed",voice.enabled);
+  $("voice").innerHTML=icon(voice.enabled?"volume":"mute")+(voice.enabled?"播报开":"播报关");
+  if(!voice.enabled) voice.silence();
+  else command("当前状态");
+};
+$("speak").onclick=()=>listenToCommand(false);
+async function listenToCommand(automatic,held=false){
+  if(listening) return voice.stopListening?.();
+  if(!navigator.mediaDevices?.getUserMedia) {
+    if(held && !active && !video.ended) play();
+    return toast("请使用 HTTPS 或本机地址开启麦克风，也可以打字。");
+  }
+  const run=version;
+  const resume=mode==="history" && (held || !video.paused);
+  const target=targetShot();
+  listening=true;
+  if(mode==="history") video.pause();
+  $("speak").classList.add("listening");
+  say("请说一句指令，说完稍等或再点一下。");
+  try{
+    const {audio,rate}=await voice.listen(capture?.stream);
+    if(run!==version || (automatic && targetShot()!==target)) return;
+    const text=Speech.match(audio,rate,personal);
+    if(!text && automatic) {
+      if(target && target===inFlight) showPending(target);
+      return;
+    }
+    if(text) toast("听到「"+text+"」");
+    command(text);
+  }catch{
+    if(run===version) say("麦克风不可用，请允许麦克风权限或直接输入指令。");
+  }finally{
+    listening=false;
+    $("speak").classList.remove("listening");
+    if(run===version && resume && !document.hidden && !video.ended) {
+      if(active) resumeAfterEdit=true;
+      else if(video.paused) play();
+    }
+  }
+}
+let personal={};
+try{personal=JSON.parse(localStorage.getItem("caddie-phrases")||"{}")}catch{}
+for(const phrase of new Set(self.caddieCommands.map(([word])=>word))){
+  $("phrase").add(new Option(phrase,phrase));
+}
+$("enroll").onclick=async()=>{
+  if(listening) return;
+  const key=$("phrase").value;
+  listening=true;
+  $("enroll").disabled=true;
+  $("enrollStatus").textContent="请说「"+key+"」";
+  try{
+    const {audio,rate}=await voice.listen(capture?.stream);
+    const frames=Speech.features(audio,rate);
+    if(frames.length<12) throw new Error();
+    personal[key]=frames;
+    $("enrollStatus").textContent="已记住「"+key+"」";
+    try{localStorage.setItem("caddie-phrases",JSON.stringify(personal))}
+    catch{$("enrollStatus").textContent="仅本次可用"}
+  }catch{
+    $("enrollStatus").textContent="没听清，请检查麦克风";
+  }finally{
+    listening=false;
+    $("enroll").disabled=false;
+  }
+};
+$("forget").onclick=()=>{
+  personal={};
+  try{localStorage.removeItem("caddie-phrases")}catch{}
+  $("enrollStatus").textContent="已清除";
+};
+$("helpButton").onclick=()=>{
+  if(mode==="history") video.pause();
+  $("guide").showModal();
+};
+$("close").onclick=()=>$("guide").close();
+$("downloadLog").onclick=()=>{
+  const blob=new Blob([JSON.stringify({video:$("sourceTitle").textContent,shots},null,2)],{type:"application/json"});
+  const link=node("a");
+  link.download="CaddieCam-"+Date.now()+".json";
+  link.href=URL.createObjectURL(blob);
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+
+function updatePlay(){
+  const paused=video.paused;
+  const ended=video.ended;
+  $("heroPlay").hidden=mode==="live" || !paused || !!active;
+  $("heroPlay").innerHTML=icon(ended?"rotate":"play");
+  $("heroPlay").setAttribute("aria-label",ended?"重新播放":"播放并识别");
+  $("playBtn").innerHTML=icon(paused?(ended?"rotate":"play"):"pause");
+  $("playBtn").setAttribute("aria-label",active?"查看待处理挥杆":paused?(ended?"重新播放视频":"播放"):"暂停");
+}
+function setPlaybackMode(step){
+  pauseEach=step;
+  $("stepMode").setAttribute("aria-pressed",step);
+  $("continuous").setAttribute("aria-pressed",!step);
+  if(!step && active && !reviewing && $("editBox").hidden){
+    const shot=active;
+    closeEdit(true);
+    showResult(shot);
+    renderLog();
+  }else if(state==="idle"){
+    say(step?"每杆结束后暂停，确认或修改后继续。":"准备时播报杆型，同一杆型只问一次。");
+  }
+}
+$("continuous").onclick=()=>setPlaybackMode(false);
+$("stepMode").onclick=()=>setPlaybackMode(true);
+$("restart").onclick=()=>{
+  if(mode!=="history" || !source) return;
+  lastClub=null;
+  selectSource(source,true);
+};
+function resetVideo(){
+  video.pause();
+  video.srcObject=null;
+  video.removeAttribute("src");
+  video.removeAttribute("poster");
+  video.load();
+  if(blobURL){URL.revokeObjectURL(blobURL);blobURL=null}
+  $("screen").classList.remove("portrait");
+  $("elapsed").textContent=$("timer").textContent=clock(0);
+  $("seek").value=0;
+  $("duration").textContent="--:--";
+  $("seek").disabled=true;
+}
+function modeUI(name){
+  mode=name;
+  const live=mode==="live";
+  $("capture").hidden=$("placeholder").hidden= !live;
+  $("nativeButton").hidden=true;
+  $("library").hidden=$("controls").hidden=$("playback").hidden=live;
+  $("live").setAttribute("aria-pressed",live);
+  $("historyMode").setAttribute("aria-pressed",!live);
+  $("saveStatus").hidden=true;
+  video.muted=live;
+  if(!live) setMuted(false);
+  updatePlay();
+}
+function selectSource(item,auto=false) {
+  clearRun();
+  resetVideo();
+  modeUI("history");
+  source=item;
+  $("sourceTitle").textContent=item.title;
+  if(item.key) video.poster=asset("assets/clips/"+item.key+".jpg");
+  video.src=item.blob ? (blobURL=URL.createObjectURL(item.blob)) : asset("assets/clips/"+item.key+".mp4");
+  stage("等待播放","第一人称",false);
+  setPlaybackMode(pauseEach);
+  document.querySelectorAll(".card").forEach(b=>b.setAttribute("aria-pressed",b.dataset.key===item.key));
+  if(auto) {
+    $("screen").scrollIntoView?.({block:"nearest"});
+    play();
+  }
+}
+async function play(){
+  if(mode!=="history") return;
+  if(active){
+    const box=$("editBox").hidden ? $("confirmBox") : $("editBox");
+    box.scrollIntoView?.({block:"nearest"});
+    return toast("请先完成本杆操作，或选择连续播放。");
+  }
+  if(video.ended){lastClub=null;clearRun();video.currentTime=0}
+  voice.start();
+  setMuted(muted);
+  try{
+    await video.play();
+    if(state==="idle"){
+      stage("正在观察","识别中");
+      say("正在分析第一人称画面。");
+    }
+  }catch(e){
+    if(e.name!=="AbortError") toast("无法播放，建议选择手机支持的 MP4 视频。");
+  }
+}
+function togglePlay(){
+  if(mode==="history") video.paused ? play() : video.pause();
+}
+$("heroPlay").onclick=$("playBtn").onclick=video.onclick=togglePlay;
+function setMuted(value){
+  muted=value;
+  // Mute only the speaker. Keep the impact meter connected to the source.
+  if(voice.player) voice.original.gain.value=muted ? 0 : .45;
+  video.muted=muted && !voice.player;
+  $("sound").innerHTML=icon(muted?"mute":"volume");
+  $("sound").setAttribute("aria-label",muted?"开启视频原声":"关闭视频原声");
+}
+$("sound").onclick=()=>{voice.start();setMuted(!muted)};
+video.onplay=()=>{
+  if(mode==="history" && active) video.pause();
+  updatePlay();
+};
+video.onpause=updatePlay;
+video.onloadedmetadata=()=>{
+  $("screen").classList.toggle("portrait",video.videoHeight>video.videoWidth);
+  if(mode==="history" && Number.isFinite(video.duration)){
+    $("duration").textContent=clock(Math.round(video.duration));
+    $("seek").max=video.duration;
+    $("seek").disabled=false;
+  }
+};
+video.ontimeupdate=()=>{
+  if(mode==="history"){
+    $("elapsed").textContent=clock(video.ended ? Math.round(video.duration) : video.currentTime);
+    $("seek").value=video.currentTime;
+    // Some browsers throttle video-frame callbacks while the player is out
+    // of view. Sample the current frame only if a callback was missed.
+    if(video.currentTime-(lastSample ?? 0)>.29) inspectFrame(video.currentTime);
+  }
+};
+$("seek").oninput=()=>{
+  version++;
+  analyzer.reset();
+  nextTick=0;
+  lastSample=null;
+  active=inFlight=null;
+  reviewing=resumeAfterEdit=false;
+  hideChoices();
+  readout();
+  updatePlay();
+  state="idle";
+  voice.silence();
+  video.currentTime=Number($("seek").value);
+  stage(video.paused?"已暂停":"正在观察","重新识别",false);
+  say("从当前位置重新识别。");
+};
+video.onended=()=>{
+  if(mode!=="history") return;
+  if(video.currentTime-(lastSample ?? 0)>.55) frameGap=true;
+  else handleEvent(analyzer.finish(video.currentTime));
+  if(!active){
+    inFlight=null;
+    if(frameGap) {
+      stage("回放有跳帧","已结束",false);
+      say("部分画面未能分析，可能漏记挥杆。建议从头播放复核。");
+    }else if(shots.length){
+      stage("回放结束","已结束",false);
+      say($("totals").textContent+"。可在本次记录中修改。");
+    }else{
+      stage("回放结束","已结束",false);
+      say("未识别到完整挥杆。可选择其他片段，或从准备前开始播放。");
+    }
+    readout(shots.at(-1));
+  }
+  updatePlay();
+};
+video.onerror=()=>{
+  if(mode==="history" && video.getAttribute("src")){
+    stage("视频无法播放","读取失败",false);
+    say("请选择手机支持的 MP4、MOV 或 WebM 文件。");
+  }
+};
+
+// Sample on the media clock, independent of the screen refresh rate and inference time.
+function inspect(now,meta){
+  schedule();
+  inspectFrame(meta?.mediaTime ?? video.currentTime);
+}
+function inspectFrame(mediaTime){
+  if(video.paused || video.seeking || video.readyState<2 || changing) return;
+  const t=mode==="live" ? (performance.now()-cameraStart)/1000 : mediaTime;
+  if(!Number.isFinite(t) || t+.0001<nextTick) return;
+  if(mode==="history" && lastSample!==null && t-lastSample>.55) frameGap=true;
+  lastSample=t;
+  nextTick=(Math.floor(8*t+.0008)+1)/8;
+  if(mode==="live") $("timer").textContent=clock(t);
+  try {
+    ctx.drawImage(video,0,0,canvas.width,canvas.height);
+    const rgba=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+    handleEvent(analyzer.frame(rgba,t,voice.impact()));
+  }catch(err){
+    console.error(err);
+    nextTick=Infinity;
+    if(mode==="history") video.pause();
+    say("读不到画面，请从本机选择视频，或通过应用地址打开。");
+  }
+}
+function schedule(){
+  if(video.requestVideoFrameCallback) video.requestVideoFrameCallback(inspect);
+  else requestAnimationFrame(inspect);
+}
+schedule();
+
+function downloadLink(entry){
+  const link=node("a","下载");
+  link.download="CaddieCam-"+entry.id+(entry.blob.type.includes("mp4")?".mp4":".webm");
+  link.href=URL.createObjectURL(entry.blob);
+  return link;
+}
+function notifySaved(entry){
+  const link=downloadLink(entry);
+  if(saveURL) URL.revokeObjectURL(saveURL);
+  saveURL=link.href;
+  $("saveStatus").hidden=false;
+  $("saveStatus").replaceChildren(entry.temporary ? "本机储存不足，请立即下载录像" :
+    (entry.shot?"已保存挥杆短片":"已保存完整录像"),link);
+  toast(entry.temporary?"仅保留在本页，请下载":"录像已存入历史视频");
+}
+function renderExamples(){
+  for(const url of libraryURLs) URL.revokeObjectURL(url);
+  libraryURLs=[];
+  $("examples").setAttribute("aria-pressed",true);
+  $("saved").setAttribute("aria-pressed",false);
+  const cards=$("cards");
+  cards.className="";
+  cards.replaceChildren();
+  for(const [key,title,length] of examples){
+    const btn=action("",()=>selectSource({key,title},true),"card");
+    const thumb=node("span","","thumb");
+    const img=node("img");
+    img.alt="";
+    img.src=asset("assets/clips/"+key+".jpg");
+    thumb.append(img,node("small",clock(length)));
+    btn.append(thumb,node("span",title));
+    btn.dataset.key=key;
+    btn.setAttribute("aria-pressed",key===source?.key);
+    cards.append(btn);
+  }
+}
+async function renderSaved(){
+  $("saved").setAttribute("aria-pressed",true);
+  $("examples").setAttribute("aria-pressed",false);
+  const entries=await Recordings.all();
+  if($("saved").getAttribute("aria-pressed")!=="true") return;
+  for(const url of libraryURLs) URL.revokeObjectURL(url);
+  libraryURLs=[];
+  const cards=$("cards");
+  cards.className="saved";
+  cards.replaceChildren();
+  if(!entries.length) cards.append(node("p","拍摄保存的短片会出现在这里。","empty"));
+  for(const e of entries){
+    const title=(e.shot?formatShot(e.shot):"完整录像")+" · "+savedName(e);
+    const row=node("div","","item");
+    const link=downloadLink(e);
+    libraryURLs.push(link.href);
+    row.append(action("回放",()=>selectSource({title,blob:e.blob},true)),
+      node("span",title+(e.temporary?"（临时）":"")),link,
+      action("删除",async()=>{
+        if(!confirm("删除本机的这段录像？")) return;
+        await Recordings.remove(e.id);
+        renderSaved();
+      }));
+    cards.append(row);
+  }
+}
+$("saved").onclick=renderSaved;
+$("examples").onclick=renderExamples;
+$("choose").onclick=()=>$("file").click();
+$("file").onchange=e=>{
+  const file=e.target.files[0];
+  if(file) selectSource({blob:file,title:file.name},true);
+  e.target.value="";
+};
+$("nativeCapture").onchange=async e=>{
+  const file=e.target.files[0];
+  if(!file) return;
+  selectSource({blob:file,title:"手机拍摄"},true);
+  notifySaved(await Recordings.save(file));
+  e.target.value="";
+};
+
+async function toggleCamera(){
+  if(changing) return;
+  if(capture) return stopCamera();
+  if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){
+    toast("当前浏览器不支持实时取流，改用系统相机拍摄后分析。");
+    $("nativeCapture").click();
+    return;
+  }
+  changing=true;
+  clearRun();
+  resetVideo();
+  $("saveStatus").hidden=true;
+  $("nativeButton").hidden=true;
+  $("shoot").disabled=$("historyMode").disabled=$("cameraSelect").disabled=true;
+  let stream;
+  try{
+    voice.start();
+    const selection=$("cameraSelect").value;
+    const device=["user","environment"].includes(selection) ? {facingMode:{ideal:selection}} : {deviceId:{exact:selection}};
+    const constraints={...device,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}};
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({video:constraints,audio:{echoCancellation:true}});
+    }catch(e){
+      stream=await navigator.mediaDevices.getUserMedia({video:constraints});
+      toast("麦克风未开启，将仅用画面判断。");
+    }
+    video.srcObject=stream;
+    await video.play();
+    voice.setCamera(stream);
+    capture=new Recordings.Capture(stream,notifySaved);
+    cameraStart=performance.now();
+    stream.getVideoTracks()[0].onended=()=>stopCamera();
+    $("placeholder").hidden=true;
+    $("recording").hidden=$("timer").hidden=false;
+    $("shoot").innerHTML="<i></i>停止并保存";
+    $("shoot").classList.add("stop");
+    stage("正在观察","识别中");
+    say("瞄球时保持稳定，收杆后再等 3 秒。");
+    navigator.mediaDevices.enumerateDevices?.().then(devices=>{
+      for(const d of devices.filter(x=>x.kind==="videoinput" && x.deviceId)){
+        if(![...$("cameraSelect").options].some(o=>o.value===d.deviceId))
+          $("cameraSelect").add(new Option(d.label || "相机 "+$("cameraSelect").length,d.deviceId));
+      }
+    }).catch(()=>{});
+  }catch(e){
+    stream?.getTracks().forEach(t=>t.stop());
+    $("historyMode").disabled=$("cameraSelect").disabled=false;
+    voice.setCamera(null);
+    video.srcObject=null;
+    $("nativeButton").hidden=false;
+    stage("未能开启相机","相机未连接",false);
+    say("请检查相机权限和占用情况，也可以选择历史视频。");
+  }finally{
+    changing=false;
+    $("shoot").disabled=false;
+  }
+}
+async function stopCamera(){
+  if(!capture || changing) return;
+  changing=true;
+  $("shoot").disabled=true;
+  const session=capture;
+  handleEvent(analyzer.finish((performance.now()-cameraStart)/1000));
+  capture=null;
+  voice.setCamera(null);
+  video.pause();
+  $("recording").hidden=$("timer").hidden=true;
+  $("shoot").textContent="正在保存";
+  try{
+    await session.stop();
+    if(!active) stage("拍摄结束","已结束",false);
+    if(!shots.length) say("没有识别到完整挥杆，已保留原录像。");
+  }catch(e){
+    toast("录像保存失败，请检查储存空间。");
+  }finally{
+    video.srcObject=null;
+    $("placeholder").hidden=false;
+    $("shoot").innerHTML="<i></i>开始拍摄";
+    $("shoot").classList.remove("stop");
+    $("historyMode").disabled=$("cameraSelect").disabled=$("shoot").disabled=false;
+    changing=false;
+  }
+}
+$("nativeButton").onclick=()=>$("nativeCapture").click();
+$("shoot").onclick=toggleCamera;
+$("live").onclick=()=>{
+  if(mode==="live") return;
+  clearRun();
+  resetVideo();
+  modeUI("live");
+  $("sourceTitle").textContent="第一人称";
+  stage("等待拍摄","相机待机",false);
+  say("开始后自动识别和保存，请让球和杆头入镜。");
+};
+$("historyMode").onclick=()=>{
+  if(mode==="history" || changing || capture) return;
+  const saved=!$("saveStatus").hidden;
+  selectSource(source);
+  if(saved) renderSaved();
+};
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){
+    voice.silence();
+    if(capture) stopCamera();
+    else video.pause();
+  }
+});
+window.addEventListener("beforeunload",e=>{
+  if(capture || changing){e.preventDefault();e.returnValue=""}
+});
+selectSource({key:examples[0][0],title:examples[0][1]});
+renderExamples();
+if(window.localAssets){
+  $("offline").textContent="单文件版 · 演示样片已内置";
+}else if("serviceWorker" in navigator && location.protocol!=="file:"){
+  $("offline").textContent="正在缓存离线资源…";
+  navigator.serviceWorker.register("./sw.js").then(reg=>{
+    const worker=reg.installing;
+    if(worker) worker.addEventListener("statechange",()=>{
+      if(worker.state==="redundant") $("offline").textContent="离线资源未更新，请联网刷新";
+    });
+    return navigator.serviceWorker.ready;
+  }).then(()=>{
+    $("offline").textContent="离线资源已就绪";
+  }).catch(()=>$("offline").textContent="离线缓存暂不可用");
+}else{
+  $("offline").textContent="离线演示请使用单文件版";
+}
