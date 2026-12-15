@@ -182,3 +182,5 @@ summary{cursor:pointer;font-weight:600;color:var(--green)}
   #library .row{gap:5px}.libtab{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#bufferHint{position:absolute;left:50%;top:66%;transform:translateX(-50%);background:#092e26de;color:#fff;padding:6px 13px;white-space:nowrap;font-size:14px;border-radius:18px;pointer-events:none;z-index:3}

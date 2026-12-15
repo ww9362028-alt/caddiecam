@@ -47,9 +47,10 @@
   <div class="layout">
     <section class="stage">
       <div class="screen" id="screen">
-        <video id="video" playsinline webkit-playsinline preload="metadata" aria-label="第一人称视频"></video>
+        <video id="video" playsinline webkit-playsinline preload="auto" aria-label="第一人称视频"></video>
         <div class="topline"><span class="badge" id="sourceTitle">球道练习</span><span id="recording" hidden><i></i>录制中</span><span class="badge" id="stageStatus">第一人称</span></div>
-        <button class="heroPlay" id="heroPlay" aria-label="播放并识别"><svg><use href="#play"/></svg></button>
+        <span id="bufferHint" role="status">正在加载球童…</span>
+        <button hidden class="heroPlay" id="heroPlay" aria-label="播放并识别"><svg><use href="#play"/></svg></button>
         <div class="placeholder" id="placeholder" hidden>
           <svg><use href="#camera"/></svg><strong>第一人称拍摄</strong><span>镜头朝下，将手、球和杆头尽量拍进画面</span>
         </div>

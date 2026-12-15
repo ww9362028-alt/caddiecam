@@ -451,7 +451,12 @@ $("restart").onclick=()=>{
   lastClub=null;
   selectSource(source,true);
 };
+function buffering(message=""){
+  $("bufferHint").hidden=!message;
+  $("bufferHint").textContent=message;
+}
 function resetVideo(){
+  buffering();
   video.pause();
   video.srcObject=null;
   video.removeAttribute("src");
@@ -500,6 +505,11 @@ async function play(){
     box.scrollIntoView?.({block:"nearest"});
     return toast("请先完成本杆操作，或选择连续播放。");
   }
+  if(video.error && source?.key){
+    video.src=asset("assets/clips/"+source.key+".mp4");
+    video.load();
+  }
+  if(video.readyState<3) buffering("正在缓冲…");
   if(video.ended){lastClub=null;clearRun();video.currentTime=0}
   voice.start();
   setMuted(muted);
@@ -530,7 +540,15 @@ video.onplay=()=>{
   if(mode==="history" && active) video.pause();
   updatePlay();
 };
-video.onpause=updatePlay;
+video.onpause=()=>{buffering();updatePlay()};
+video.onwaiting=()=>{if(mode==="history" && !video.paused) buffering("正在缓冲…")};
+video.onprogress=()=>{
+  if(mode!=="history" || video.paused || $("bufferHint").hidden || !video.buffered?.length || !Number.isFinite(video.duration))return;
+  const pct=Math.min(100,Math.round(100*video.buffered.end(video.buffered.length-1)/video.duration));
+  if(pct>0) buffering("正在缓冲 "+pct+"%");
+};
+video.onplaying=()=>buffering();
+video.oncanplay=()=>buffering();
 video.onloadedmetadata=()=>{
   $("screen").classList.toggle("portrait",video.videoHeight>video.videoWidth);
   if(mode==="history" && Number.isFinite(video.duration)){
@@ -585,9 +603,10 @@ video.onended=()=>{
   updatePlay();
 };
 video.onerror=()=>{
+  buffering();
   if(mode==="history" && video.getAttribute("src")){
     stage("视频无法播放","读取失败",false);
-    say("请选择手机支持的 MP4、MOV 或 WebM 文件。");
+    say(source?.key ? "样片加载失败，点播放重试。" : "请选择手机支持的 MP4、MOV 或 WebM 文件。");
   }
 };
 
@@ -814,15 +833,15 @@ renderExamples();
 if(window.localAssets){
   $("offline").textContent="单文件版 · 演示样片已内置";
 }else if("serviceWorker" in navigator && location.protocol!=="file:"){
-  $("offline").textContent="正在缓存离线资源…";
-  navigator.serviceWorker.register("./sw.js").then(reg=>{
+  $("offline").textContent="样片按需加载";
+  navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>{
     const worker=reg.installing;
     if(worker) worker.addEventListener("statechange",()=>{
       if(worker.state==="redundant") $("offline").textContent="离线资源未更新，请联网刷新";
     });
     return navigator.serviceWorker.ready;
   }).then(()=>{
-    $("offline").textContent="离线资源已就绪";
+    $("offline").textContent="样片按需加载";
   }).catch(()=>$("offline").textContent="离线缓存暂不可用");
 }else{
   $("offline").textContent="离线演示请使用单文件版";
