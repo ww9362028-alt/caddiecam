@@ -478,6 +478,8 @@ function modeUI(name){
   $("live").setAttribute("aria-pressed",live);
   $("historyMode").setAttribute("aria-pressed",!live);
   $("saveStatus").hidden=true;
+  $("uploadOptions").hidden=!live;
+  if(!transferring && !needsRetry) $("delivery").hidden=true;
   video.muted=live;
   if(!live) setMuted(false);
   updatePlay();
@@ -646,6 +648,74 @@ function downloadLink(entry){
   link.href=URL.createObjectURL(entry.blob);
   return link;
 }
+let transferring=false,needsRetry=false,uploads=[];
+const sizeLabel=e=>(e.blob.size/1048576).toFixed(1)+" MB";
+const intakeReady=location.origin==="https://ww9362028-alt.github.io" && !!self.crypto?.subtle;
+$("autoUpload").checked=false;
+if(!intakeReady){
+  $("autoUpload").disabled=true;
+  $("uploadNotice").innerHTML='上传需要安全连接，请打开<a href="https://ww9362028-alt.github.io/caddiecam/play.html" rel="noopener">公网版</a>拍摄。';
+}
+function offerUpload(entry){
+  if(transferring || needsRetry)return;
+  const receipt=Intake.receipt(entry.id);
+  $("delivery").hidden=false;
+  $("uploadProgress").hidden=true;
+  $("uploadTitle").textContent=(entry.picked?"本机视频":entry.shot?"挥杆短片":"完整录像")+" · "+sizeLabel(entry);
+  $("uploadMessage").textContent=receipt?"后台已收到 · "+receipt:"仅在本机，上传后项目组可查看。";
+  $("uploadAction").hidden=!!receipt;
+  $("uploadAction").textContent=intakeReady?"上传到后台":"打开公网版";
+  $("uploadAction").onclick=()=>intakeReady?enqueueUpload(entry):window.open("https://ww9362028-alt.github.io/caddiecam/play.html","_blank","noopener");
+}
+function enqueueUpload(entry,auto=false){
+  if(!intakeReady)return toast("请用 HTTPS 公网版上传。");
+  if(Intake.receipt(entry.id))return toast("这段录像已上传。");
+  if(uploads.some(e=>e.id===entry.id))return toast("这段录像正在上传或排队。");
+  if(!auto && !confirm("将这段视频和现场声音加密上传给项目组？请确认已获得拍摄和分享许可。"))return;
+  uploads.push(entry);
+  if(transferring)return toast("已加入上传队列。");
+  runUploads();
+}
+async function runUploads(){
+  if(transferring)return;
+  transferring=true;
+  let failed;
+  while(uploads.length){
+    const entry=uploads[0];
+    const progress=$("uploadProgress"),message=$("uploadMessage"),btn=$("uploadAction");
+    $("delivery").hidden=false;
+    $("uploadTitle").textContent=(entry.shot?"挥杆短片":entry.picked?"本机视频":"完整录像")+" · "+sizeLabel(entry);
+    progress.hidden=false;
+    progress.value=0;
+    btn.hidden=true;
+    message.textContent="正在连接项目服务器…";
+    try{
+      const receipt=await Intake.send(entry,(percent,retry)=>{
+        progress.value=percent;
+        message.textContent=(retry?"正在重连":"正在上传")+" "+percent+"% · 请保持页面打开";
+      });
+      message.textContent="后台已收到 · 回执 "+receipt;
+      toast("录像已上传");
+    }catch(err){
+      failed={entry,msg:err.publicMessage||"上传未完成，可重试。"};
+    }finally{
+      uploads.shift();
+      progress.hidden=true;
+      if($("saved").getAttribute("aria-pressed")==="true")renderSaved();
+    }
+  }
+  transferring=false;
+  needsRetry=!!failed;
+  if(failed){
+    const {entry,msg}=failed;
+    $("uploadTitle").textContent="上传未完成 · "+sizeLabel(entry);
+    $("uploadMessage").textContent=msg;
+    $("uploadAction").hidden=false;
+    $("uploadAction").textContent="重试";
+    $("uploadAction").onclick=()=>{needsRetry=false;enqueueUpload(entry,true)};
+    toast("上传失败，录像仍在本机");
+  }
+}
 function notifySaved(entry){
   const link=downloadLink(entry);
   if(saveURL) URL.revokeObjectURL(saveURL);
@@ -654,6 +724,10 @@ function notifySaved(entry){
   $("saveStatus").replaceChildren(entry.temporary ? "本机储存不足，请立即下载录像" :
     (entry.shot?"已保存挥杆短片":"已保存完整录像"),link);
   toast(entry.temporary?"仅保留在本页，请下载":"录像已存入历史视频");
+  if(!entry.shot){
+    if($("autoUpload").checked)enqueueUpload(entry,true);
+    else{needsRetry=false;offerUpload(entry)}
+  }
 }
 function renderExamples(){
   for(const url of libraryURLs) URL.revokeObjectURL(url);
@@ -692,10 +766,16 @@ async function renderSaved(){
     const row=node("div","","item");
     const link=downloadLink(e);
     libraryURLs.push(link.href);
-    row.append(action("回放",()=>selectSource({title,blob:e.blob},true)),
-      node("span",title+(e.temporary?"（临时）":"")),link,
+    const sent=Intake.receipt(e.id);
+    const upload=action(sent?"已上传":"上传",()=>enqueueUpload(e));
+    upload.disabled=!!sent;
+    row.append(node("span",title+(e.temporary?"（临时）":"")+(sent?" · 回执 "+sent:"")),
+      action("回放",()=>{selectSource({title,blob:e.blob},true);offerUpload(e)}),
+      link,upload,
       action("删除",async()=>{
-        if(!confirm("删除本机的这段录像？")) return;
+        if(uploads.some(x=>x.id===e.id))return toast("请等上传完成后再删除。");
+        if(!confirm("仅删除本机的这段录像？已上传的副本不受影响。")) return;
+        if(!transferring){$("delivery").hidden=true;needsRetry=false}
         await Recordings.remove(e.id);
         renderSaved();
       }));
@@ -707,7 +787,13 @@ $("examples").onclick=renderExamples;
 $("choose").onclick=()=>$("file").click();
 $("file").onchange=e=>{
   const file=e.target.files[0];
-  if(file) selectSource({blob:file,title:file.name},true);
+  if(file){
+    selectSource({blob:file,title:file.name},true);
+    needsRetry=false;
+    const entry={id:"file-"+Date.now(),blob:file,picked:true};
+    if(transferring){toast("请等上传完成后再选择要上传的文件。"); e.target.value=""; return}
+    offerUpload(entry);
+  }
   e.target.value="";
 };
 $("nativeCapture").onchange=async e=>{
@@ -826,7 +912,7 @@ document.addEventListener("visibilitychange",()=>{
   }
 });
 window.addEventListener("beforeunload",e=>{
-  if(capture || changing){e.preventDefault();e.returnValue=""}
+  if(capture || changing || transferring){e.preventDefault();e.returnValue=""}
 });
 selectSource({key:examples[0][0],title:examples[0][1]});
 renderExamples();

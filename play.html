@@ -196,6 +196,16 @@ summary{cursor:pointer;font-weight:600;color:var(--green)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 #bufferHint{position:absolute;left:50%;top:66%;transform:translateX(-50%);background:#092e26de;color:#fff;padding:6px 13px;white-space:nowrap;font-size:14px;border-radius:18px;pointer-events:none;z-index:3}
+.delivery{width:100%;padding:13px 15px;margin-top:12px;border:1px solid #d2e6d8;border-radius:16px;background:#eef7ed;color:var(--green)}
+.delivery .switch{margin:0 0 4px;font-weight:650}
+.delivery p{font-size:14px;line-height:1.5;color:#475f54}
+.delivery button{flex:none;font-size:14px;padding:0 13px}
+.delivery progress{display:block;width:100%;height:9px;margin-top:10px;accent-color:var(--green)}
+.uploadText{flex:1;min-width:0;overflow-wrap:anywhere}
+#cards.saved .item{flex-wrap:wrap;gap:10px}
+#cards.saved .item span{flex:1 1 100%;font-weight:550;font-size:14px}
+#cards.saved .item a{margin:0 auto 0 3px}
+@media(max-width:760px){.delivery{margin:0}.delivery .row{gap:8px}}
 </style>
 </head>
 <body>
@@ -262,8 +272,19 @@ summary{cursor:pointer;font-weight:600;color:var(--green)}
         <button class="primary" id="shoot"><i></i>开始拍摄</button>
         <input id="nativeCapture" type="file" accept="video/*" capture="environment" hidden>
       </div>
+      <div class="delivery" id="uploadOptions" hidden>
+        <label class="switch"><input type="checkbox" id="autoUpload" autocomplete="off">拍完自动上传完整录像</label>
+        <p id="uploadNotice">仅本页有效。开启后，停拍会将含现场声音的完整录像加密发送给项目组。单段上限 512 MB。</p>
+      </div>
       <button id="nativeButton" hidden>使用系统相机拍完再识别</button>
       <p id="saveStatus" role="status" hidden></p>
+      <div class="delivery" id="delivery" hidden>
+        <div class="row">
+          <div class="uploadText"><strong id="uploadTitle"></strong><p id="uploadMessage" role="status"></p></div>
+          <button class="primary" id="uploadAction">上传到后台</button>
+        </div>
+        <progress id="uploadProgress" value="0" max="100" hidden aria-label="上传进度"></progress>
+      </div>
       <div id="library">
         <div class="row">
           <button class="libtab" id="examples" aria-pressed="true">演示样片</button>
@@ -312,16 +333,19 @@ summary{cursor:pointer;font-weight:600;color:var(--green)}
       <div id="events"></div>
     </section>
   </div>
-  <footer>第一人称 · 视频与识别结果保留在本机<br><span id="offline" role="status"></span></footer>
+  <footer>本机识别 · 仅上传你授权的录像<br><span id="offline" role="status"></span></footer>
 </main>
 <dialog id="guide">
   <div class="row"><h2>使用帮助</h2><div class="spacer"></div><button class="icon" aria-label="关闭" id="close"><svg><use href="#close"/></svg></button></div>
   <h3>现场拍摄</h3>
   <p>将手机固定在胸前或第一人称机位，建议横向取景。点击「开始拍摄」，站稳瞄球约 2 秒再挥杆，收杆后保持约 3 秒。使用耳机可以减少播报声干扰。</p>
   <h3>保存与回放</h3>
-  <p>从准备到收杆自动存为短片。未识别到完整挥杆时，停止后保留录像。在「历史视频 → 已保存」下载到手机，清除浏览器数据会清掉本地记录。</p>
+  <p>停拍后保留完整录像，识别到挥杆时还会另存短片。在「历史视频 → 已保存」下载到手机，清除浏览器数据会清掉本地记录。</p>
   <p>默认连续播放。首次用杆或换杆时，进入击球准备就报杆型，可以马上修改。起杆后播报挥杆和结果。不回答也会继续记录。需要逐杆核对时，选择「逐杆暂停」。</p>
-  <p>点「修改」或直接输入杆号。说出「七号铁」后，同类铁杆会沿用这个杆号，换杆型或刷新页面后重置。选取的本机视频只在当前页面读取。</p>
+  <p>点「修改」或直接输入杆号。说出「七号铁」后，同类铁杆会沿用这个杆号，换杆型或刷新页面后重置。选择本机视频后可单独上传。</p>
+  <h3>上传录像</h3>
+  <p>默认保存在本机。打开「拍完自动上传完整录像」后，本页每次停拍都会把完整录像和现场声音发送给项目组，刷新后开关重置。也可以在「已保存」里单独上传短片。请确认已获画面中其他人的同意。</p>
+  <p>上传期间请保持页面打开。完成时会显示回执编号。删除本机副本不会删除服务器副本，需移除上传记录时请将编号交给项目组。</p>
   <h3>球童能听懂什么</h3>
   <p>点麦克风，一次说一句，例如「确认」「不对」「七号铁」「三号木」「再说一遍」「当前状态」「跳过」。语音识别只匹配常用短句，嘈杂时可直接打字或点选。</p>
   <label class="switch"><input type="checkbox" id="handsFree">首次报杆或换杆后自动听一次回答</label>
@@ -880,7 +904,7 @@ summary{cursor:pointer;font-weight:600;color:var(--green)}
 
 </script>
 <script>
-// All movie data stays in this origin. Keep the Blob downloadable on a storage failure.
+// Record locally first. Only the separate upload UI can send a recording.
 (() => {
   "use strict";
   const memory=new Map();
@@ -977,19 +1001,115 @@ summary{cursor:pointer;font-weight:600;color:var(--green)}
       }
     }
     async stop() {
-      const partial=!!this.segment;
+
       this.finish(null);
       const backup=this.backup();
       this.stream.getTracks().forEach(t=>t.stop());
       await Promise.all(this.pending);
       const raw=await backup;
-      if(partial || !this.count || this.failed){
-        if(!raw) throw new Error("相机没有返回录像，请检查设备储存空间。");
-        this.notify(await save(raw));
-      }
+      if(!raw) throw new Error("相机没有返回录像，请检查设备储存空间。");
+      this.notify(await save(raw));
     }
   }
   self.Recordings={all,remove,save,amend,Capture};
+})();
+
+</script>
+<script>
+// A one-way encrypted video drop. Only double has the RSA private key.
+// The public route and relay never need access to the recording or the file name.
+(()=>{
+  "use strict";
+  const spki="MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1ZNueAh5seq1nzqNpbu8tjEK7NlArf0P0G7vIVXg/LZtiHM7YmHZ/mfBRWCX0nTqkr+FUpPe5ipF7pwKEkTTsovEJn9HvMB4M+JBbTt7UDOeiPVDiGS40sMmddskZyHiyBnzJ27k7IcwTMA+WrXNgY/Ohia5YOcUat82Jp2Ve0jNBGGVvtJ4fAalgd6nKHQROVBMiv4gVoJnqOTelIuJ4Rf/f5pdQlrQjQqVLYDXrTkF2y9rnYTB4h8rgN5y+hfeY7i9Reu9KAjFs7KtPSr0RuoAQKUFHJ+7gslsu1lY0Z5nQYYRz31E5yRHC416IJfYTc/mNnebTqINxpbYqC90IwIDAQAB";
+  const base="https://ww9362028-alt.github.io/caddiecam-route/route.json";
+  const chunk=256*1024, max=512*1024*1024;
+  const bytes=s=>new TextEncoder().encode(s);
+  const hex=a=>Array.from(new Uint8Array(a),n=>n.toString(16).padStart(2,"0")).join("");
+  const pending=new Map(), done=new Map();
+  const error=msg=>Object.assign(new Error(msg),{publicMessage:msg});
+  async function request(url,options,ms){
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),ms);
+    try{
+      const r=await fetch(url,{...options,cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal:controller.signal});
+      if(r.status===507) throw error("服务器空间暂时不足，请稍后重试。");
+      if(r.status===415) throw error("不支持这段视频，请使用 MP4、MOV 或 WebM。");
+      if(r.status===413) throw error("文件或分段大小不符合要求。");
+      if(r.status===409) throw error("本次上传已过期，请重试。");
+      if(!r.ok) throw new Error("HTTP "+r.status);
+      return await r.json();
+    }finally{clearTimeout(timer)}
+  }
+  async function route(retry){
+    const suffix="?t="+Date.now();
+    const raw="https://raw.githubusercontent.com/ww9362028-alt/caddiecam-route/main/route.json";
+    const urls=retry?[raw,base]:[base,raw];
+    for(const src of urls){
+      try{
+        const {endpoint}=await request(src+suffix,{},9000);
+        if(/^https:\/\/[a-z0-9-]+\.free\.pinggy\.net$/.test(endpoint))return endpoint+"/v1/upload";
+      }catch{}
+    }
+    throw new Error("unavailable");
+  }
+  async function create(){
+    const subtle=crypto.subtle;
+    const pub=await subtle.importKey("spki",Uint8Array.from(atob(spki),c=>c.charCodeAt(0)),{name:"RSA-OAEP",hash:"SHA-256"},false,["encrypt"]);
+    const raw=crypto.getRandomValues(new Uint8Array(32));
+    return {
+      aes:await subtle.importKey("raw",raw,"AES-GCM",false,["encrypt"]),
+      mac:await subtle.importKey("raw",raw,{name:"HMAC",hash:"SHA-256"},false,["sign"]),
+      wrapped:await subtle.encrypt({name:"RSA-OAEP"},pub,raw),pos:0
+    };
+  }
+  function receipt(id){
+    try{return done.get(id)||localStorage.getItem("caddie-sent:"+id)}catch{return done.get(id)}
+  }
+  async function send(entry,onProgress){
+    const {id,blob}=entry;
+    if(receipt(id))return receipt(id);
+    if(!self.crypto?.subtle)throw error("请使用 HTTPS 公网版上传。");
+    if(blob.size>max)throw error("单段上限 512 MB，请剪短后上传。");
+    if(blob.size<128)throw error("录像为空或未保存完整。");
+    const state=pending.get(id)||await create();
+    pending.set(id,state);
+    let url;
+    const progress=(retry=false)=>onProgress(Math.floor(100*state.pos/blob.size),retry);
+    while(state.pos<blob.size){
+      progress();
+      const part=blob.slice(state.pos,state.pos+chunk);
+      const input=new Uint8Array(8+part.size),view=new DataView(input.buffer);
+      view.setUint32(0,blob.size);
+      view.setUint32(4,state.pos);
+      input.set(new Uint8Array(await part.arrayBuffer()),8);
+      const iv=crypto.getRandomValues(new Uint8Array(12));
+      const encrypted=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:bytes("caddiecam-1")},state.aes,input);
+      const body=new Blob([state.wrapped,iv,encrypted],{type:"text/plain"});
+      for(let attempt=0;attempt<3;attempt++){
+        try{
+          if(!url)url=await route(attempt===1);
+          const result=await request(url,{method:"POST",body,headers:{"X-Pinggy-No-Screen":"true","Content-Type":"text/plain"}},115000);
+          const n=result.received;
+          if(n!==state.pos+part.size || result.proof!==hex(await crypto.subtle.sign("HMAC",state.mac,bytes("saved:"+n))))throw new Error("receipt");
+          state.pos=n;
+          if(n===blob.size){
+            done.set(id,result.receipt);
+            try{if(!entry.picked)localStorage.setItem("caddie-sent:"+id,result.receipt)}catch{}
+            pending.delete(id);
+            onProgress(100,false);
+            return result.receipt;
+          }
+          break;
+        }catch(e){
+          if(e.publicMessage){pending.delete(id);throw e}
+          if(attempt===2)throw error("连接中断，可重试续传。");
+          progress(true);url=null;
+          await new Promise(r=>setTimeout(r,1500*(attempt+1)));
+        }
+      }
+    }
+  }
+  self.Intake={send,receipt};
 })();
 
 </script>
@@ -1474,6 +1594,8 @@ function modeUI(name){
   $("live").setAttribute("aria-pressed",live);
   $("historyMode").setAttribute("aria-pressed",!live);
   $("saveStatus").hidden=true;
+  $("uploadOptions").hidden=!live;
+  if(!transferring && !needsRetry) $("delivery").hidden=true;
   video.muted=live;
   if(!live) setMuted(false);
   updatePlay();
@@ -1642,6 +1764,74 @@ function downloadLink(entry){
   link.href=URL.createObjectURL(entry.blob);
   return link;
 }
+let transferring=false,needsRetry=false,uploads=[];
+const sizeLabel=e=>(e.blob.size/1048576).toFixed(1)+" MB";
+const intakeReady=location.origin==="https://ww9362028-alt.github.io" && !!self.crypto?.subtle;
+$("autoUpload").checked=false;
+if(!intakeReady){
+  $("autoUpload").disabled=true;
+  $("uploadNotice").innerHTML='上传需要安全连接，请打开<a href="https://ww9362028-alt.github.io/caddiecam/play.html" rel="noopener">公网版</a>拍摄。';
+}
+function offerUpload(entry){
+  if(transferring || needsRetry)return;
+  const receipt=Intake.receipt(entry.id);
+  $("delivery").hidden=false;
+  $("uploadProgress").hidden=true;
+  $("uploadTitle").textContent=(entry.picked?"本机视频":entry.shot?"挥杆短片":"完整录像")+" · "+sizeLabel(entry);
+  $("uploadMessage").textContent=receipt?"后台已收到 · "+receipt:"仅在本机，上传后项目组可查看。";
+  $("uploadAction").hidden=!!receipt;
+  $("uploadAction").textContent=intakeReady?"上传到后台":"打开公网版";
+  $("uploadAction").onclick=()=>intakeReady?enqueueUpload(entry):window.open("https://ww9362028-alt.github.io/caddiecam/play.html","_blank","noopener");
+}
+function enqueueUpload(entry,auto=false){
+  if(!intakeReady)return toast("请用 HTTPS 公网版上传。");
+  if(Intake.receipt(entry.id))return toast("这段录像已上传。");
+  if(uploads.some(e=>e.id===entry.id))return toast("这段录像正在上传或排队。");
+  if(!auto && !confirm("将这段视频和现场声音加密上传给项目组？请确认已获得拍摄和分享许可。"))return;
+  uploads.push(entry);
+  if(transferring)return toast("已加入上传队列。");
+  runUploads();
+}
+async function runUploads(){
+  if(transferring)return;
+  transferring=true;
+  let failed;
+  while(uploads.length){
+    const entry=uploads[0];
+    const progress=$("uploadProgress"),message=$("uploadMessage"),btn=$("uploadAction");
+    $("delivery").hidden=false;
+    $("uploadTitle").textContent=(entry.shot?"挥杆短片":entry.picked?"本机视频":"完整录像")+" · "+sizeLabel(entry);
+    progress.hidden=false;
+    progress.value=0;
+    btn.hidden=true;
+    message.textContent="正在连接项目服务器…";
+    try{
+      const receipt=await Intake.send(entry,(percent,retry)=>{
+        progress.value=percent;
+        message.textContent=(retry?"正在重连":"正在上传")+" "+percent+"% · 请保持页面打开";
+      });
+      message.textContent="后台已收到 · 回执 "+receipt;
+      toast("录像已上传");
+    }catch(err){
+      failed={entry,msg:err.publicMessage||"上传未完成，可重试。"};
+    }finally{
+      uploads.shift();
+      progress.hidden=true;
+      if($("saved").getAttribute("aria-pressed")==="true")renderSaved();
+    }
+  }
+  transferring=false;
+  needsRetry=!!failed;
+  if(failed){
+    const {entry,msg}=failed;
+    $("uploadTitle").textContent="上传未完成 · "+sizeLabel(entry);
+    $("uploadMessage").textContent=msg;
+    $("uploadAction").hidden=false;
+    $("uploadAction").textContent="重试";
+    $("uploadAction").onclick=()=>{needsRetry=false;enqueueUpload(entry,true)};
+    toast("上传失败，录像仍在本机");
+  }
+}
 function notifySaved(entry){
   const link=downloadLink(entry);
   if(saveURL) URL.revokeObjectURL(saveURL);
@@ -1650,6 +1840,10 @@ function notifySaved(entry){
   $("saveStatus").replaceChildren(entry.temporary ? "本机储存不足，请立即下载录像" :
     (entry.shot?"已保存挥杆短片":"已保存完整录像"),link);
   toast(entry.temporary?"仅保留在本页，请下载":"录像已存入历史视频");
+  if(!entry.shot){
+    if($("autoUpload").checked)enqueueUpload(entry,true);
+    else{needsRetry=false;offerUpload(entry)}
+  }
 }
 function renderExamples(){
   for(const url of libraryURLs) URL.revokeObjectURL(url);
@@ -1688,10 +1882,16 @@ async function renderSaved(){
     const row=node("div","","item");
     const link=downloadLink(e);
     libraryURLs.push(link.href);
-    row.append(action("回放",()=>selectSource({title,blob:e.blob},true)),
-      node("span",title+(e.temporary?"（临时）":"")),link,
+    const sent=Intake.receipt(e.id);
+    const upload=action(sent?"已上传":"上传",()=>enqueueUpload(e));
+    upload.disabled=!!sent;
+    row.append(node("span",title+(e.temporary?"（临时）":"")+(sent?" · 回执 "+sent:"")),
+      action("回放",()=>{selectSource({title,blob:e.blob},true);offerUpload(e)}),
+      link,upload,
       action("删除",async()=>{
-        if(!confirm("删除本机的这段录像？")) return;
+        if(uploads.some(x=>x.id===e.id))return toast("请等上传完成后再删除。");
+        if(!confirm("仅删除本机的这段录像？已上传的副本不受影响。")) return;
+        if(!transferring){$("delivery").hidden=true;needsRetry=false}
         await Recordings.remove(e.id);
         renderSaved();
       }));
@@ -1703,7 +1903,13 @@ $("examples").onclick=renderExamples;
 $("choose").onclick=()=>$("file").click();
 $("file").onchange=e=>{
   const file=e.target.files[0];
-  if(file) selectSource({blob:file,title:file.name},true);
+  if(file){
+    selectSource({blob:file,title:file.name},true);
+    needsRetry=false;
+    const entry={id:"file-"+Date.now(),blob:file,picked:true};
+    if(transferring){toast("请等上传完成后再选择要上传的文件。"); e.target.value=""; return}
+    offerUpload(entry);
+  }
   e.target.value="";
 };
 $("nativeCapture").onchange=async e=>{
@@ -1822,7 +2028,7 @@ document.addEventListener("visibilitychange",()=>{
   }
 });
 window.addEventListener("beforeunload",e=>{
-  if(capture || changing){e.preventDefault();e.returnValue=""}
+  if(capture || changing || transferring){e.preventDefault();e.returnValue=""}
 });
 selectSource({key:examples[0][0],title:examples[0][1]});
 renderExamples();

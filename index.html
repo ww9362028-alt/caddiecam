@@ -76,8 +76,19 @@
         <button class="primary" id="shoot"><i></i>开始拍摄</button>
         <input id="nativeCapture" type="file" accept="video/*" capture="environment" hidden>
       </div>
+      <div class="delivery" id="uploadOptions" hidden>
+        <label class="switch"><input type="checkbox" id="autoUpload" autocomplete="off">拍完自动上传完整录像</label>
+        <p id="uploadNotice">仅本页有效。开启后，停拍会将含现场声音的完整录像加密发送给项目组。单段上限 512 MB。</p>
+      </div>
       <button id="nativeButton" hidden>使用系统相机拍完再识别</button>
       <p id="saveStatus" role="status" hidden></p>
+      <div class="delivery" id="delivery" hidden>
+        <div class="row">
+          <div class="uploadText"><strong id="uploadTitle"></strong><p id="uploadMessage" role="status"></p></div>
+          <button class="primary" id="uploadAction">上传到后台</button>
+        </div>
+        <progress id="uploadProgress" value="0" max="100" hidden aria-label="上传进度"></progress>
+      </div>
       <div id="library">
         <div class="row">
           <button class="libtab" id="examples" aria-pressed="true">演示样片</button>
@@ -126,16 +137,19 @@
       <div id="events"></div>
     </section>
   </div>
-  <footer>第一人称 · 视频与识别结果保留在本机<br><span id="offline" role="status"></span></footer>
+  <footer>本机识别 · 仅上传你授权的录像<br><span id="offline" role="status"></span></footer>
 </main>
 <dialog id="guide">
   <div class="row"><h2>使用帮助</h2><div class="spacer"></div><button class="icon" aria-label="关闭" id="close"><svg><use href="#close"/></svg></button></div>
   <h3>现场拍摄</h3>
   <p>将手机固定在胸前或第一人称机位，建议横向取景。点击「开始拍摄」，站稳瞄球约 2 秒再挥杆，收杆后保持约 3 秒。使用耳机可以减少播报声干扰。</p>
   <h3>保存与回放</h3>
-  <p>从准备到收杆自动存为短片。未识别到完整挥杆时，停止后保留录像。在「历史视频 → 已保存」下载到手机，清除浏览器数据会清掉本地记录。</p>
+  <p>停拍后保留完整录像，识别到挥杆时还会另存短片。在「历史视频 → 已保存」下载到手机，清除浏览器数据会清掉本地记录。</p>
   <p>默认连续播放。首次用杆或换杆时，进入击球准备就报杆型，可以马上修改。起杆后播报挥杆和结果。不回答也会继续记录。需要逐杆核对时，选择「逐杆暂停」。</p>
-  <p>点「修改」或直接输入杆号。说出「七号铁」后，同类铁杆会沿用这个杆号，换杆型或刷新页面后重置。选取的本机视频只在当前页面读取。</p>
+  <p>点「修改」或直接输入杆号。说出「七号铁」后，同类铁杆会沿用这个杆号，换杆型或刷新页面后重置。选择本机视频后可单独上传。</p>
+  <h3>上传录像</h3>
+  <p>默认保存在本机。打开「拍完自动上传完整录像」后，本页每次停拍都会把完整录像和现场声音发送给项目组，刷新后开关重置。也可以在「已保存」里单独上传短片。请确认已获画面中其他人的同意。</p>
+  <p>上传期间请保持页面打开。完成时会显示回执编号。删除本机副本不会删除服务器副本，需移除上传记录时请将编号交给项目组。</p>
   <h3>球童能听懂什么</h3>
   <p>点麦克风，一次说一句，例如「确认」「不对」「七号铁」「三号木」「再说一遍」「当前状态」「跳过」。语音识别只匹配常用短句，嘈杂时可直接打字或点选。</p>
   <label class="switch"><input type="checkbox" id="handsFree">首次报杆或换杆后自动听一次回答</label>
@@ -153,6 +167,7 @@
 <script src="assets/commands.js"></script>
 <script src="voice.js"></script>
 <script src="record.js"></script>
+<script src="upload.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

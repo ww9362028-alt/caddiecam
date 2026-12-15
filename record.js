@@ -1,4 +1,4 @@
-// All movie data stays in this origin. Keep the Blob downloadable on a storage failure.
+// Record locally first. Only the separate upload UI can send a recording.
 (() => {
   "use strict";
   const memory=new Map();
@@ -95,16 +95,14 @@
       }
     }
     async stop() {
-      const partial=!!this.segment;
+
       this.finish(null);
       const backup=this.backup();
       this.stream.getTracks().forEach(t=>t.stop());
       await Promise.all(this.pending);
       const raw=await backup;
-      if(partial || !this.count || this.failed){
-        if(!raw) throw new Error("相机没有返回录像，请检查设备储存空间。");
-        this.notify(await save(raw));
-      }
+      if(!raw) throw new Error("相机没有返回录像，请检查设备储存空间。");
+      this.notify(await save(raw));
     }
   }
   self.Recordings={all,remove,save,amend,Capture};
