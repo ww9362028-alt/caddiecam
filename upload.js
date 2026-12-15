@@ -3,6 +3,7 @@
 (()=>{
   "use strict";
   const spki="MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1ZNueAh5seq1nzqNpbu8tjEK7NlArf0P0G7vIVXg/LZtiHM7YmHZ/mfBRWCX0nTqkr+FUpPe5ipF7pwKEkTTsovEJn9HvMB4M+JBbTt7UDOeiPVDiGS40sMmddskZyHiyBnzJ27k7IcwTMA+WrXNgY/Ohia5YOcUat82Jp2Ve0jNBGGVvtJ4fAalgd6nKHQROVBMiv4gVoJnqOTelIuJ4Rf/f5pdQlrQjQqVLYDXrTkF2y9rnYTB4h8rgN5y+hfeY7i9Reu9KAjFs7KtPSr0RuoAQKUFHJ+7gslsu1lY0Z5nQYYRz31E5yRHC416IJfYTc/mNnebTqINxpbYqC90IwIDAQAB";
+  const primary="https://caddiecamgolf.nat100.top/v1/upload";
   const base="https://ww9362028-alt.github.io/caddiecam-route/route.json";
   const chunk=256*1024, max=512*1024*1024;
   const bytes=s=>new TextEncoder().encode(s);
@@ -55,7 +56,7 @@
     if(blob.size<128)throw error("录像为空或未保存完整。");
     const state=pending.get(id)||await create();
     pending.set(id,state);
-    let url;
+    let url=primary;
     const progress=(retry=false)=>onProgress(Math.floor(100*state.pos/blob.size),retry);
     while(state.pos<blob.size){
       progress();
@@ -69,8 +70,10 @@
       const body=new Blob([state.wrapped,iv,encrypted],{type:"text/plain"});
       for(let attempt=0;attempt<3;attempt++){
         try{
-          if(!url)url=await route(attempt===1);
-          const result=await request(url,{method:"POST",body,headers:{"X-Pinggy-No-Screen":"true","Content-Type":"text/plain"}},115000);
+          if(!url)url=await route(false);
+          const headers={"Content-Type":"text/plain"};
+          if(url!==primary)headers["X-Pinggy-No-Screen"]="true";
+          const result=await request(url,{method:"POST",body,headers},url===primary?25000:115000);
           const n=result.received;
           if(n!==state.pos+part.size || result.proof!==hex(await crypto.subtle.sign("HMAC",state.mac,bytes("saved:"+n))))throw new Error("receipt");
           state.pos=n;
@@ -85,8 +88,10 @@
         }catch(e){
           if(e.publicMessage){pending.delete(id);throw e}
           if(attempt===2)throw error("连接中断，可重试续传。");
-          progress(true);url=null;
-          await new Promise(r=>setTimeout(r,1500*(attempt+1)));
+          progress(true);
+          // The two gateways share the same receiver and authenticated offset.
+          url=attempt===0?primary:null;
+          await new Promise(r=>setTimeout(r,500*(attempt+1)));
         }
       }
     }
