@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>随行球童 · 补传录像</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f7f2;color:#17372c;font:16px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;margin:0;padding:7vh 18px}
+main{max-width:470px;margin:auto}h1{font-size:27px;margin:5px 0 20px}small{font-size:14px;font-weight:600;color:#367052}
+p{color:#466058}section{background:white;padding:18px;border:1px solid #d6e4d8;border-radius:18px}
+button{width:100%;padding:13px;background:#0b493b;color:white;border:none;border-radius:14px;font:600 16px/1.45 sans-serif;margin:10px 0 0}
+button:disabled{opacity:.45}label{display:block;padding:12px 0;border-bottom:1px solid #e1e7df}input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:#0b493b;margin:0 9px 0 0}#choose{background:#e3efdf;color:#0b493b}#note{font-size:14px}a{color:#0b493b}
+</style>
+<main>
+<small>随行球童 · 校园网直传</small><h1>补传完整录像</h1>
+<section><div id="status" role="status">正在核对待补传的录像…</div><div id="list"></div>
+<button hidden id="send">加密并发送</button><button hidden id="choose">选择已下载的原文件</button>
+<input type="file" accept="video/*,.mp4,.mov" id="files" multiple hidden></section>
+<p id="note">只会发送你选中的录像中缺少的部分。手机上的原件不会删除。</p>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),pub="MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1ZNueAh5seq1nzqNpbu8tjEK7NlArf0P0G7vIVXg/LZtiHM7YmHZ/mfBRWCX0nTqkr+FUpPe5ipF7pwKEkTTsovEJn9HvMB4M+JBbTt7UDOeiPVDiGS40sMmddskZyHiyBnzJ27k7IcwTMA+WrXNgY/Ohia5YOcUat82Jp2Ve0jNBGGVvtJ4fAalgd6nKHQROVBMiv4gVoJnqOTelIuJ4Rf/f5pdQlrQjQqVLYDXrTkF2y9rnYTB4h8rgN5y+hfeY7i9Reu9KAjFs7KtPSr0RuoAQKUFHJ+7gslsu1lY0Z5nQYYRz31E5yRHC416IJfYTc/mNnebTqINxpbYqC90IwIDAQAB";
+const decode=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
+const digest=async blob=>new Uint8Array(await crypto.subtle.digest("SHA-256",await blob.arrayBuffer()));
+let cfg,key;
+const found=new Map();
+async function check(blobs){
+  for(const b of blobs){
+    if(!b || b.size>536870912)continue;
+    const pool=cfg.items.filter(f=>!found.has(f.index)&&b.size>f.n);
+    if(!pool.length)continue;
+    const prefix=hex(await digest(b.slice(0,65536)));
+    for(const f of pool){
+      if(f.head===prefix && hex(await digest(b.slice(0,f.n)))===f.sha){
+        found.set(f.index,{b,f});
+      }
+    }
+  }
+  $("list").replaceChildren();
+  for(const {b,f} of found.values()){
+    const l=document.createElement("label"),c=document.createElement("input");
+    c.type="checkbox";c.checked=true;c.value=f.index;
+    l.append(c,f.time+" 录像 · 还需 "+((b.size-f.n)/1048576).toFixed(2)+" MB");
+    $("list").append(l);
+  }
+  $("status").textContent=found.size?"已匹配 "+found.size+" 段录像":"未匹配到原片。请使用拍摄时的浏览器，或选择从已保存中下载的原文件。";
+  $("send").hidden=!found.size;$("choose").hidden=found.size>=cfg.items.length;
+}
+async function init(){
+  const [m,s]=location.hash.slice(1).split(".");
+  if(!m||!s||!window.opener)throw Error();
+  const rs=await crypto.subtle.importKey("spki",decode(pub),{name:"RSA-PSS",hash:"SHA-256"},false,["verify"]);
+  if(!await crypto.subtle.verify({name:"RSA-PSS",saltLength:32},rs,decode(s),decode(m)))throw Error();
+  cfg=JSON.parse(new TextDecoder().decode(decode(m)));
+  if(Date.now()>cfg.expires*1000)throw Error();
+  key=await crypto.subtle.importKey("spki",decode(pub),{name:"RSA-OAEP",hash:"SHA-256"},false,["encrypt"]);
+  const req=indexedDB.open("caddie-cam");
+  req.onupgradeneeded=()=>req.transaction.abort();
+  req.onerror=()=>check([]);
+  req.onsuccess=()=>{
+    const db=req.result;
+    if(!db.objectStoreNames.contains("clips")){db.close();return check([])}
+    const read=db.transaction("clips").objectStore("clips").getAll();
+    read.onsuccess=()=>{db.close();check(read.result.map(r=>r.blob)).catch(()=>check([]))};
+    read.onerror=()=>{db.close();check([])};
+  };
+}
+$("choose").onclick=()=>$("files").click();
+$("files").onchange=async()=>{await check(Array.from($("files").files));$("files").value=""};
+$("send").onclick=async()=>{
+  const selected=Array.from(document.querySelectorAll("input:checked")).map(el=>found.get(Number(el.value)));
+  if(!selected.length){$("status").textContent="请先选择录像。";return}
+  $("send").disabled=true;
+  try{
+    const parts=[];
+    for(const {b,f} of selected){
+      $("status").textContent="正在本机加密 "+f.time+" 的录像…";
+      const secret=crypto.getRandomValues(new Uint8Array(32));
+      const aes=await crypto.subtle.importKey("raw",secret,"AES-GCM",false,["encrypt"]);
+      const wrapped=await crypto.subtle.encrypt({name:"RSA-OAEP"},key,secret);
+      const finalHash=await digest(b);
+      for(let off=f.n;off<b.size;off+=2097152){
+        const data=await b.slice(off,off+2097152).arrayBuffer();
+        const plain=new Uint8Array(41+data.byteLength),v=new DataView(plain.buffer);
+        v.setUint8(0,f.index);v.setUint32(1,off);v.setUint32(5,b.size);plain.set(finalHash,9);plain.set(new Uint8Array(data),41);
+        const iv=crypto.getRandomValues(new Uint8Array(12));
+        const body=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:new TextEncoder().encode("caddie-resume-1")},aes,plain);
+        const packet=new Uint8Array(268+body.byteLength);
+        packet.set(new Uint8Array(wrapped));packet.set(iv,256);packet.set(new Uint8Array(body),268);parts.push(packet.buffer);
+      }
+    }
+    if(!window.opener||window.opener.closed)throw Error();
+    window.opener.postMessage({type:"caddie-resume",parts},cfg.origin,parts);
+    $("status").textContent="已加密，请返回上一个页面查看上传进度。";
+    setTimeout(()=>window.close(),700);
+  }catch{ $("status").textContent="未能发送，请回到上个页面重试。";$("send").disabled=false; }
+};
+init().catch(()=>{$("status").textContent="请从项目组的校内补传页打开本页。"});
+</script>
+</html>
