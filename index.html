@@ -11,6 +11,23 @@
   <link rel="icon" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
   <link rel="stylesheet" href="style.css?rev=b9fe95fef8eb">
+<style>
+#headTools{display:flex;align-items:center;gap:8px;justify-content:space-between;width:100%;margin:10px 0 0;padding:0 4px 0 0;font-size:13px;color:var(--muted)}
+#headToggle{padding:0 7px 0 2px;gap:8px;color:var(--green);background:none;border:0;height:36px}
+#headToggle span{font:600 11px/19px system-ui;color:#47675e;background:#e3ece5;padding:0 7px;border-radius:6px}
+#headToggle i{width:32px;height:19px;background:#b6c5bf;border-radius:14px;display:block;position:relative}
+#headToggle i::after{content:"";position:absolute;top:3px;left:3px;width:13px;height:13px;background:white;border-radius:50%;box-shadow:0 1px 3px #001f1540}
+#headToggle[aria-checked=true] i{background:var(--green)}
+#headToggle[aria-checked=true] i::after{left:16px;background:var(--accent)}
+#headToggle[aria-checked=true] span{color:var(--green);background:var(--mint)}
+#headInfo{text-align:right;font-size:12px}
+#headResult{z-index:1;position:absolute;top:57px;left:17px;display:flex;align-items:center;gap:8px;padding:7px 11px;color:white;background:#073631ee;font-size:15px;line-height:1.2;font-weight:650;border-radius:9px;pointer-events:none;box-shadow:0 1px 8px #00140f29}
+#headResult svg{width:20px;height:20px;color:var(--accent);stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
+#headConsent .row{margin:16px 0 0;justify-content:flex-end}
+#headConsent p{line-height:1.65;margin:12px 0}
+@media(max-width:760px){#headTools{margin:-6px 0 -4px}#headResult{left:10px;top:41px;padding:6px 9px;font-size:14px}#headResult svg{width:17px;height:17px}}
+@media(max-width:370px){#headToggle{gap:5px;padding-right:0}#headInfo{font-size:11px}}
+</style>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -43,7 +60,7 @@
       <button id="historyMode" aria-pressed="true"><svg><use href="#history"/></svg>历史视频</button>
     </div>
     <div class="modelPanel" id="modelPanel" data-model="V1">
-      <span class="modelTitle">识别模型</span>
+      <span class="modelTitle">意图模型</span>
       <div class="modelTabs" role="group" aria-label="识别模型">
         <button id="modelV1" aria-pressed="true">V1</button>
         <button id="modelV5" aria-pressed="false">V5</button>
@@ -71,8 +88,21 @@
           <span id="duration">00:00</span>
           <button id="sound" aria-label="关闭视频原声"><svg><use href="#volume"/></svg></button>
         </div>
+        <div id="headResult" hidden aria-label="杆型识别"><svg aria-hidden="true" viewBox="0 0 24 24"><path id="headShape"/></svg><span id="headName"></span></div>
         <span id="timer" hidden>00:00</span>
       </div>
+      <div id="headTools" hidden>
+        <button type="button" id="headToggle" role="switch" aria-checked="false" aria-label="head-V1 杆型识别" aria-describedby="headInfo">
+          <i aria-hidden="true"></i><b>杆型识别</b><span>head-V1</span>
+        </button>
+        <span id="headInfo"></span>
+      </div>
+      <dialog id="headConsent" aria-labelledby="headTitle">
+        <h2 id="headTitle">开启 head-V1 杆型识别</h2>
+        <p>播放自选视频或拍摄时，每秒最多加密发送 4 张缩小的画面到项目服务器，仅在内存中识别。head-V1 不读取声音，不保存画面，也不播报。</p>
+        <p>结果只显示铁杆、木杆或推杆，不修改挥杆记录。授权仅在本页生效，关闭开关即可停止。内置样片无需联网识别。</p>
+        <div class="row"><button id="headCancel">取消</button><button id="headApprove" class="primary">同意并开启</button></div>
+      </dialog>
       <div id="playback" class="row">
         <button id="restart" class="subtle"><svg><use href="#rotate"/></svg>从头播放</button>
         <div class="spacer"></div>
@@ -184,7 +214,7 @@
     <div class="row"><select id="phrase" aria-label="要录入的短句"></select><button id="enroll" class="primary">录入</button></div>
     <div class="row"><span id="enrollStatus" role="status"></span><div class="spacer"></div><button id="forget" class="subtle">清除个人短句</button></div>
   </details>
-  <p>杆号由你补充。点本次记录可重新确认球杆或改正空挥、击球。镜头遮挡、晃动和环境声音都可能影响识别结果。</p>
+  <p>head-V1 只显示杆型，铁杆含挖起杆，木杆含一号木、球道木和混合杆。杆号由你补充。点本次记录可重新确认球杆或改正空挥、击球。镜头遮挡、晃动和环境声音都可能影响识别结果。</p>
 </dialog>
 <div id="toast" role="status" hidden></div>
 <script src="assets/model.js"></script>
@@ -196,5 +226,168 @@
 <script src="v5.js?rev=332ca05107e7"></script>
 <script src="review.js?rev=6ccc21cc18af"></script>
 <script src="app.js?rev=eb895b26a825"></script>
+<script>
+// Independent silent auxiliary view. It never writes to the player, the intent model, voice or receipts.
+(() => {
+  "use strict";
+  if (typeof model === "undefined" || typeof video === "undefined") return;
+  const el = id => document.getElementById(id);
+  const toggle=el("headToggle"), info=el("headInfo"), result=el("headResult"), consent=el("headConsent");
+  const clips={"D62":"iiiiiii-------------iiii-------ii---------i-----i------","D57":"pppppppppppppppppppppppppppppp-ppp-p----","D17":"---w-------w----------------------------p-ww----------","M1":"---wwwwwwwwwwwwwwwww----------------","M14":"iiiiiiiiiiiiiiii--------i-i-iiiiiiii------iiiiiiii--------------------"};
+  const names={i:"铁杆", w:"木杆", p:"推杆"};
+  const icons={i:"M14 2 10 17 4 17 Q2 21 5 21 L11 20 Q13 20 13 17",w:"M15 2 11 15 Q2 13 3 18 Q3 23 10 21 Q15 20 13 16",p:"M14 2 10 17 M4 17 H15 V20 H4 Z"};
+  const galleryKey=()=>mode==="history" && !source?.blob && Object.prototype.hasOwnProperty.call(clips,source?.key) ? source.key : null;
+  const available=location.origin==="https://ww9362028-alt.github.io" && !!self.crypto?.subtle;
+  const url="https://caddiecamgolf.nat100.top/head/analyze", publicKey="MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1ZNueAh5seq1nzqNpbu8tjEK7NlArf0P0G7vIVXg/LZtiHM7YmHZ/mfBRWCX0nTqkr+FUpPe5ipF7pwKEkTTsovEJn9HvMB4M+JBbTt7UDOeiPVDiGS40sMmddskZyHiyBnzJ27k7IcwTMA+WrXNgY/Ohia5YOcUat82Jp2Ve0jNBGGVvtJ4fAalgd6nKHQROVBMiv4gVoJnqOTelIuJ4Rf/f5pdQlrQjQqVLYDXrTkF2y9rnYTB4h8rgN5y+hfeY7i9Reu9KAjFs7KtPSr0RuoAQKUFHJ+7gslsu1lY0Z5nQYYRz31E5yRHC416IJfYTc/mNnebTqINxpbYqC90IwIDAQAB", label="caddie-head-V1";
+  const canvas=document.createElement("canvas");
+  let enabled=new URLSearchParams(location.search).get("head")==="head-V1";
+  let granted=false, key=null, task=null, series=0, sequence=0, timer=null, error=false;
+  let point=-1, last=-1, stable="", seen=[], after=0, previous=null;
+  const active=()=>enabled && (!!galleryKey() || granted);
+  function display(code) {
+    if (result.dataset.family===code) return;
+    result.hidden=!code;
+    result.dataset.family=code;
+    el("headName").textContent=names[code]||"";
+    el("headShape").setAttribute("d",icons[code]||"");
+  }
+  function describe(){
+    const sample=galleryKey(), on=active();
+    toggle.setAttribute("aria-checked",String(on));
+    const text=sample ? (on?"样片回放 · 仅显示":"可与意图模型同时使用") :
+      !available ? "联网需打开公网版" :
+      !on ? "单独授权 · 仅画面" : error ? "联网中断 · 自动重试" : "联网中 · 仅画面";
+    if (info.textContent!==text) info.textContent=text;
+    if (!!timer!==on) {
+      clearInterval(timer);
+      timer=on ? setInterval(tick,65) : null;
+    }
+  }
+  function clear(){
+    series++;
+    task?.abort();
+    task=null;
+    seen=[];stable="";point=last=-1;after=0;error=false;
+    display("");describe();
+  }
+  function off(){
+    enabled=false;granted=false;key=null;
+    if(consent.open)consent.close();
+    clear();
+  }
+  toggle.onclick=()=>{
+    if(active())return off();
+    if(galleryKey()){enabled=true;clear();tick();return}
+    if(available)consent.showModal();
+  };
+  el("headApprove").onclick=()=>{
+    consent.close();enabled=true;granted=true;clear();tick();
+  };
+  el("headCancel").onclick=()=>consent.close();
+  el("consentOff").addEventListener("click",off);
+  function observe(t,code){
+    seen=seen.filter(p=>t-p.t<=1.05);
+    if(!code)return;
+    if(code!==stable && stable){stable="";display("")}
+    if(seen.length && seen[seen.length-1].code!==code)seen=[];
+    if(seen.length)stable=code;
+    seen.push({t,code});
+    if(stable){last=t;display(stable)}
+  }
+  function bytes(...pieces){
+    const v=new Uint8Array(pieces.reduce((s,p)=>s+p.byteLength,0));
+    let i=0;
+    for(const p of pieces){v.set(new Uint8Array(p),i);i+=p.byteLength}
+    return v;
+  }
+  const textBytes=s=>new TextEncoder().encode(s);
+  async function session(){
+    const pub=await crypto.subtle.importKey("spki",Uint8Array.from(atob(publicKey),c=>c.charCodeAt(0)),{name:"RSA-OAEP",hash:"SHA-256"},false,["encrypt"]);
+    const raw=crypto.getRandomValues(new Uint8Array(32));
+    const aes=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"]);
+    const wrap=await crypto.subtle.encrypt({name:"RSA-OAEP",label:textBytes(label)},pub,raw);
+    return {aes,wrap};
+  }
+  async function frame(){
+    const scale=Math.min(1,672/Math.max(video.videoWidth,video.videoHeight));
+    const w=Math.round(video.videoWidth*scale), h=Math.round(video.videoHeight*scale);
+    if(Math.min(w,h)<64)return null;
+    if(canvas.width!==w || canvas.height!==h){canvas.width=w;canvas.height=h}
+    canvas.getContext("2d",{alpha:false}).drawImage(video,0,0,w,h);
+    for(const q of [.8,.7,.6,.5,.4,.3,.2]){
+      const jpg=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",q));
+      if(!jpg||jpg.type!=="image/jpeg")return null;
+      if(jpg.size<=65536)return jpg.arrayBuffer();
+    }
+    return null;
+  }
+  function ready(){
+    return !document.hidden && active() && !video.ended && !video.paused && !video.seeking &&
+      video.readyState>=2 && (mode!=="live" || (!!capture && !!video.srcObject)) && !changing;
+  }
+  async function request(t){
+    const epoch=series, id=++sequence, started=performance.now(), origin=source, intent=model;
+    const ctrl=task=new AbortController();
+    const timeout=setTimeout(()=>ctrl.abort(),2400);
+    const current=()=>series===epoch && ready() && source===origin && model===intent && !galleryKey() && granted;
+    try {
+      const image=await frame();
+      if(!current())return;
+      if(!image)throw Error();
+      if(!key)key=session();
+      const {aes,wrap}=await key, iv=crypto.getRandomValues(new Uint8Array(12));
+      const header=new Uint8Array(5);new DataView(header.buffer).setUint32(0,id);header[4]=1;
+      const sealed=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:textBytes(label+"/in")},aes,bytes(header,image));
+      if(!current())return;
+      const res=await fetch(url,{method:"POST",mode:"cors",credentials:"omit",redirect:"error",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"text/plain"},body:bytes(wrap,iv,sealed),signal:ctrl.signal});
+      if(!res.ok)throw Error();
+      const msg=await res.arrayBuffer();
+      const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:msg.slice(0,12),additionalData:textBytes(label+"/out")},aes,msg.slice(12));
+      const r=JSON.parse(new TextDecoder().decode(plain));
+      if(!current())return;
+      if(r.error==="busy"){after=performance.now()+240;return}
+      if(r.seq!==id || r.version!=="head-V1" || r.model!=="7b730a32f70b-bdea270a7960")throw Error();
+      error=false;describe();
+      if(performance.now()-started<1100 && Math.abs(video.currentTime-t)<1.1)
+        observe(t,({iron:"i",wood:"w",putter:"p"})[r.club]||"");
+    } catch {
+      if(epoch===series){error=true;key=null;seen=[];stable="";display("");after=performance.now()+2200;describe()}
+    } finally {
+      clearTimeout(timeout);
+      if(task===ctrl)task=null;
+    }
+  }
+  function tick(){
+    if(!ready())return;
+    const t=video.currentTime, sample=galleryKey(), now=performance.now();
+    if(stable && (t-last>1.15 || t<last)){stable="";display("")}
+    if(sample){
+      const i=Math.floor(t*4);
+      if(point===i)return;
+      point=i;
+      const code=clips[sample][i];
+      observe(i/4,code==="-"?"":code);
+    }else if(!task && now>=after && t!==point){
+      // Skip this sample while the selected intent detector drains its queue.
+      if(typeof remote!=="undefined" && remote &&
+         (remote.queue.length>8 || remote.inProgress>=4 || remote.final))return;
+      point=t;after=now+265;
+      request(t);
+    }
+  }
+  for(const name of ["emptied","seeking","pause","ended","error","waiting","play","loadstart"])
+    video.addEventListener(name,clear);
+  new MutationObserver(()=>{
+    const next=[model,mode,source];
+    if(!previous || next.some((v,i)=>v!==previous[i]))clear();
+    previous=next;
+  }).observe(el("modelPanel"),{attributes:true,attributeFilter:["data-model"]});
+  document.addEventListener("visibilitychange",clear);
+  addEventListener("pagehide",off);
+  el("headTools").hidden=false;
+  clear();
+})();
+
+</script>
 </body>
 </html>
