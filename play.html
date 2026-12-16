@@ -206,6 +206,39 @@ summary{cursor:pointer;font-weight:600;color:var(--green)}
 #cards.saved .item span{flex:1 1 100%;font-weight:550;font-size:14px}
 #cards.saved .item a{margin:0 auto 0 3px}
 @media(max-width:760px){.delivery{margin:0}.delivery .row{gap:8px}}
+
+/* One persistent selection shared by library playback and camera capture. */
+nav{margin-bottom:0}
+.modelPanel,.modelTabs,.modelHint{display:flex;align-items:center}
+.modelPanel{margin-left:auto;gap:12px}
+.modelTitle{font-size:14px;font-weight:600;color:var(--muted)}
+.modelTabs{gap:3px;padding:4px;background:#e5ebe2;border-radius:14px}
+.modelTabs button{height:40px;min-width:68px;border:0;border-radius:11px;background:transparent;color:#4c6559;font:650 16px/1 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+.modelTabs button[aria-pressed=true]{background:var(--green);color:white;box-shadow:0 1px 3px #0b493b20}
+.modelTabs #modelV5[aria-pressed=true]{background:#124a3a;color:var(--accent)}
+.modelPanel .local{margin:0;gap:8px;min-width:86px;justify-content:flex-end}
+#modelState:before{content:"";width:7px;height:7px;border-radius:50%;background:#428655;box-shadow:0 0 0 3px #daeada}
+#modelState.unavailable{color:#a33127}
+#modelState.unavailable:before{background:#bb4c32;box-shadow:none}
+.modelHint{justify-content:flex-end;gap:9px;margin:6px 0 14px;color:#546b5e;font-size:13px;min-height:20px}
+.modelHint button{font-size:13px;height:28px;color:var(--green);text-decoration:underline;text-underline-offset:3px}
+#permissionV5 p{line-height:1.75;margin:13px 0}
+#permissionV5 .row{margin-top:22px;justify-content:flex-end}
+#permissionV5 button{flex:1}
+#events .item b{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+  nav{flex-wrap:wrap;gap:8px;margin-bottom:0}
+  .modes{flex:1 0 100%}
+  .modelPanel{width:100%;gap:10px;margin:0}
+  .modelTitle{font-size:13px;color:var(--green)}
+  .modelTabs{padding:3px;border-radius:12px}
+  .modelTabs button{height:33px;font-size:15px;min-width:56px;padding:0 12px;border-radius:10px}
+  .modelPanel .local{margin-left:auto;width:auto;font-size:12px}
+  .modelHint{font-size:12px;justify-content:space-between;line-height:1.45;margin:3px 0 10px}
+  #events .item{flex-wrap:wrap;row-gap:5px}
+}
+@media(max-width:355px){.modelTabs button{min-width:44px;padding:0 8px}.modelPanel{gap:7px}.modelPanel .local{min-width:65px}}
+@media(min-width:761px) and (max-height:850px){.modelTabs button{height:36px}.modelHint{margin-bottom:8px}}
 </style>
 </head>
 <body>
@@ -238,8 +271,16 @@ summary{cursor:pointer;font-weight:600;color:var(--green)}
       <button id="live" aria-pressed="false"><svg><use href="#camera"/></svg>实时拍摄</button>
       <button id="historyMode" aria-pressed="true"><svg><use href="#history"/></svg>历史视频</button>
     </div>
-    <span class="local"><i></i>本机推理</span>
+    <div class="modelPanel" id="modelPanel" data-model="V1">
+      <span class="modelTitle">识别模型</span>
+      <div class="modelTabs" role="group" aria-label="识别模型">
+        <button id="modelV1" aria-pressed="true">V1</button>
+        <button id="modelV5" aria-pressed="false">V5</button>
+      </div>
+      <span class="local" id="modelState" role="status">本机识别</span>
+    </div>
   </nav>
+  <div class="modelHint"><span id="modelInfo">画面和声音在本机分析。</span><button id="consentOff" class="subtle" hidden>停止联网</button></div>
   <div class="layout">
     <section class="stage">
       <div class="screen" id="screen">
@@ -333,10 +374,20 @@ summary{cursor:pointer;font-weight:600;color:var(--green)}
       <div id="events"></div>
     </section>
   </div>
-  <footer>本机识别 · 仅上传你授权的录像<br><span id="offline" role="status"></span></footer>
+  <footer>V1 本机识别 · V5 联网识别 · 录像上传单独授权<br><span id="offline" role="status"></span></footer>
 </main>
+<dialog id="permissionV5" aria-labelledby="permissionTitle">
+  <h2 id="permissionTitle">使用 V5 联网识别？</h2>
+  <p>本页分析本机视频或实时拍摄时，会将缩小的画面（每秒约 8 帧）和同步声音加密发送到项目服务器，持续使用网络流量。</p>
+  <p>识别服务只在内存中处理，不保存录像。完整录像的上传仍由你单独控制。请确认已获得画面和声音中其他人的同意。</p>
+  <p>同意仅在本页有效。切回 V1 或点击「停止联网」可随时结束。</p>
+  <div class="row"><button id="cancelV5">使用 V1</button><button id="approveV5" class="primary">同意并继续</button></div>
+</dialog>
 <dialog id="guide">
   <div class="row"><h2>使用帮助</h2><div class="spacer"></div><button class="icon" aria-label="关闭" id="close"><svg><use href="#close"/></svg></button></div>
+  <h3>切换识别模型</h3>
+  <p>V1 在本机运行。V5 使用项目服务器。内置样片直接回放 V5 对这一份视频算出的结果，不会外发手机画面。选择自己的录像或相机时，会在首次联网分析前征得你的同意。</p>
+  <p>切换后，历史视频从头播放，两种模型各自保留本次记录。实时拍摄中切换，完整录像继续保存。V5 有网络延迟，短片可能晚于起杆，建议保留完整录像。</p>
   <h3>现场拍摄</h3>
   <p>将手机固定在胸前或第一人称机位，建议横向取景。点击「开始拍摄」，站稳瞄球约 2 秒再挥杆，收杆后保持约 3 秒。使用耳机可以减少播报声干扰。</p>
   <h3>保存与回放</h3>
@@ -1125,6 +1176,231 @@ summary{cursor:pointer;font-weight:600;color:var(--green)}
 
 </script>
 <script>
+// The V5 gallery is generated from these exact five public encodes by runtime_v5.py.
+// File and camera streams never use gallery results or the recording upload API.
+(()=>{
+  "use strict";
+  const gallery={"model":"36cdcba7493690a665adab7bf14c8b9de9f514871e749a850cf867690c641bd8","clips":{"D17":{"sha256":"4be79c21349c69cf7d145b939b36879e203f7f03bd10df5a69abddb6b101b560","count":108,"events":[{"kind":"ready","at":6.0,"club":null},{"kind":"swing","at":9.0,"ready":6.0},{"kind":"result","at":10.25,"onset":9.0,"ready":6.0,"club":null,"outcome":"hit","reason":"挥杆动作与击球声一致","contact":9.420000076293945}]},"D57":{"sha256":"d7b7bb6b0ca3a3ce8a40c47fb1372e919fa9dc456185dd463be87532e8adabd0","count":80,"events":[{"kind":"ready","at":1.125,"club":"iron"},{"kind":"swing","at":6.375,"ready":1.125},{"kind":"result","at":7.625,"onset":6.375,"ready":1.125,"club":"iron","outcome":"hit","reason":"挥杆动作与击球声一致","contact":6.414999961853027}]},"D62":{"sha256":"7735d6ea182f42949f3fb7a4d85c1541194dfa847ed5eadbf05c941cabc0a584","count":109,"events":[{"kind":"swing","at":2.125,"ready":null},{"kind":"ready","at":4.75,"club":"iron"},{"kind":"result","at":4.875,"onset":2.125,"ready":null,"club":"iron","outcome":"unknown","reason":"触球证据不足，请确认","contact":null},{"kind":"swing","at":9.125,"ready":4.75},{"kind":"result","at":10.375,"onset":9.125,"ready":4.75,"club":"iron","outcome":"hit","reason":"挥杆动作与击球声一致","contact":9.489999771118164}]},"M1":{"sha256":"f54714139a541de0f15eeb7d4f9a3d65815ea01c979c0339e823d4645d79955b","count":72,"events":[{"kind":"ready","at":2.125,"club":null},{"kind":"swing","at":5.375,"ready":2.125},{"kind":"result","at":6.625,"onset":5.375,"ready":2.125,"club":null,"outcome":"hit","reason":"挥杆动作与击球声一致","contact":5.619999885559082}]},"M14":{"sha256":"f569dc065d2d0be7737cac6c23b2129ea6068e41f94ae49d470c5a9066bf99c4","count":140,"events":[{"kind":"ready","at":2.375,"club":"iron"},{"kind":"swing","at":4.125,"ready":2.375},{"kind":"result","at":6.875,"onset":4.125,"ready":2.375,"club":"iron","outcome":"unknown","reason":"触球证据不足，请确认","contact":null},{"kind":"ready","at":7.5,"club":null},{"kind":"swing","at":9.25,"ready":7.5},{"kind":"result","at":12.0,"onset":9.25,"ready":7.5,"club":"iron","outcome":"unknown","reason":"触球证据不足，请确认","contact":null},{"kind":"ready","at":12.25,"club":"iron"},{"kind":"swing","at":13.125,"ready":12.25},{"kind":"result","at":14.375,"onset":13.125,"ready":12.25,"club":"iron","outcome":"hit","reason":"挥杆动作与击球声一致","contact":13.3100004196167}]}}};
+  const endpoint="https://caddiecamgolf.nat100.top/v5/";
+  const spki="MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1ZNueAh5seq1nzqNpbu8tjEK7NlArf0P0G7vIVXg/LZtiHM7YmHZ/mfBRWCX0nTqkr+FUpPe5ipF7pwKEkTTsovEJn9HvMB4M+JBbTt7UDOeiPVDiGS40sMmddskZyHiyBnzJ27k7IcwTMA+WrXNgY/Ohia5YOcUat82Jp2Ve0jNBGGVvtJ4fAalgd6nKHQROVBMiv4gVoJnqOTelIuJ4Rf/f5pdQlrQjQqVLYDXrTkF2y9rnYTB4h8rgN5y+hfeY7i9Reu9KAjFs7KtPSr0RuoAQKUFHJ+7gslsu1lY0Z5nQYYRz31E5yRHC416IJfYTc/mNnebTqINxpbYqC90IwIDAQAB";
+  const te=new TextEncoder(), additionalData=te.encode("caddie-v5/in");
+  const failure=msg=>new Error(msg);
+  function join(...parts){
+    const data=new Uint8Array(parts.reduce((n,x)=>n+x.byteLength,0));
+    let at=0;
+    for(const x of parts){data.set(x instanceof Uint8Array?x:new Uint8Array(x),at);at+=x.byteLength}
+    return data;
+  }
+  async function keys(){
+    if(!self.crypto?.subtle) throw failure("请在 HTTPS 公网页面使用 V5 联网识别");
+    const pub=await crypto.subtle.importKey("spki",Uint8Array.from(atob(spki),c=>c.charCodeAt(0)),{name:"RSA-OAEP",hash:"SHA-256"},false,["encrypt"]);
+    const raw=crypto.getRandomValues(new Uint8Array(32));
+    const aes=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"]);
+    const wrap=await crypto.subtle.encrypt({name:"RSA-OAEP",label:te.encode("caddie-v5")},pub,raw);
+    return {aes,wrap};
+  }
+  async function packet(keys,seq,flag,frames){
+    const head=new Uint8Array(5);
+    new DataView(head.buffer).setUint32(0,seq);
+    head[4]=flag;
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const encrypted=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData},keys.aes,join(head,...frames));
+    return join(keys.wrap,iv,encrypted);
+  }
+  async function receipt(keys,bytes){
+    const iv=new Uint8Array(bytes,0,12);
+    const result=await crypto.subtle.decrypt({name:"AES-GCM",iv,additionalData:te.encode("caddie-v5/out")},keys.aes,bytes.slice(12));
+    const value=JSON.parse(new TextDecoder().decode(result));
+    if(value.error)throw failure(value.error==="busy"?"V5 当前繁忙，请稍后重试":"本次 V5 连接已结束，请重试");
+    if(value.version!=="V5" || value.model!==gallery.model.slice(0,12)) throw failure("V5 版本已更新，请刷新网页");
+    return value;
+  }
+  function sound(voice,t,last){
+    if(!voice.meter || !voice.ctx || voice.ctx.state!=="running")return new Uint8Array(0);
+    const rate=voice.ctx.sampleRate, a=voice.samples;
+    voice.meter.getFloatTimeDomainData(a);
+    const samples=Math.min(6500,Math.floor((a.length-1)*24000/rate),Math.max(0,Math.round(t*24000)-Math.round((last??Math.max(0,t-.15))*24000)));
+    const data=new Uint8Array(samples*2),view=new DataView(data.buffer);
+    for(let i=0;i<samples;i++){
+      const k=Math.min(a.length-1,Math.floor(a.length-(samples-i)*rate/24000));
+      const val=rate>=44000?(a[k]+a[Math.min(k+1,a.length-1)])*.5:a[k];
+      view.setInt16(2*i,Math.max(-32768,Math.min(32767,Math.round(val*32768))),true);
+    }
+    return data;
+  }
+  class Channel {
+    constructor(){
+      this.pending=[];this.aborts=new Set();this.closed=false;
+      this.key=keys();this.ready=this.open();
+      this.ready.catch(()=>{});
+    }
+    async open(){
+      await this.key;
+      if(this.closed || !self.WebSocket)return;
+      await new Promise(resolve=>{
+        const ws=this.ws=new WebSocket(endpoint.replace(/^https:/,"wss:")+"stream");
+        ws.binaryType="arraybuffer";
+        const timer=setTimeout(()=>{this.offline(ws);resolve()},2800);
+        const finish=()=>{clearTimeout(timer); resolve()};
+        ws.onopen=finish;
+        ws.onclose=ws.onerror=()=>{this.offline(ws);finish()};
+        ws.onmessage=event=>{
+          const p=this.pending.shift();
+          if(p){clearTimeout(p.timer);p.resolve(event.data)}
+        };
+      });
+    }
+    offline(ws){
+      if(ws!==this.ws)return;
+      this.ws=null;
+      try{ws.close()}catch{}
+      for(const p of this.pending.splice(0)){clearTimeout(p.timer);p.reject(failure("V5 连接中断"))}
+    }
+    close(){
+      this.closed=true;
+      if(this.ws)this.offline(this.ws);
+      for(const controller of this.aborts)controller.abort();
+    }
+    async http(body){
+      const controller=new AbortController();
+      this.aborts.add(controller);
+      const timer=setTimeout(()=>controller.abort(),13000);
+      try{
+        const res=await fetch(endpoint+"analyze",{method:"POST",body,cache:"no-store",
+          headers:{"Content-Type":"text/plain"},credentials:"omit",redirect:"error",
+          referrerPolicy:"no-referrer",signal:controller.signal});
+        if(!res.ok)throw failure("V5 服务暂时不可用");
+        return await res.arrayBuffer();
+      }finally{clearTimeout(timer);this.aborts.delete(controller)}
+    }
+    async post(body,seq){
+      if(this.closed)throw failure("已停止");
+      let bytes;
+      if(this.ws?.readyState===1){
+        try{
+          bytes=await new Promise((resolve,reject)=>{
+            const ws=this.ws;
+            const timer=setTimeout(()=>this.offline(ws),9000);
+            this.pending.push({resolve,reject,timer});
+            ws.send(body);
+          });
+        }catch{if(this.closed)throw failure("已停止")}
+      }
+      if(!bytes)bytes=await this.http(body);
+      const r=await receipt(await this.key,bytes);
+      if(r.seq!==seq)throw failure("V5 返回顺序异常");
+      return r;
+    }
+  }
+  class Session {
+    constructor(update,failed){
+      this.channel=new Channel();
+      this.update=update;this.failed=failed;
+      this.canvas=document.createElement("canvas");
+      this.ctx=this.canvas.getContext("2d",{alpha:false});
+      this.closed=false;this.final=false;this.queue=[];this.inProgress=0;
+      this.seq=0;this.next=0;this.answers=new Map();
+      this.pending=Promise.resolve();
+      this.completed=new Promise(resolve=>this.resolve=resolve);
+      this.channel.ready.then(()=>this.pump(),()=>this.error());
+    }
+    async useFileClock(file,seconds){
+      // Do not drift with browser rendering or speaker latency. Send samples no later than frame time.
+      if(!self.OfflineAudioContext || !Number.isFinite(seconds) || seconds>180 || file.size>32*1024*1024)return;
+      try{
+        const ctx=new OfflineAudioContext(1,1,24000);
+        const track=await ctx.decodeAudioData(await file.arrayBuffer());
+        if(this.closed || track.sampleRate!==24000 || Math.abs(track.duration-seconds)>.6)return;
+        this.track=track.getChannelData(0);
+        if(track.numberOfChannels>1){
+          const other=track.getChannelData(1);
+          for(let j=0;j<other.length;j++)this.track[j]=(this.track[j]+other[j])*.5;
+        }
+      }catch{} // Unsupported local codecs use the real-time audio meter.
+    }
+    localPcm(t){
+      const end=Math.round(t*24000),start=Math.max(0,end-6500,Math.round((this.last??Math.max(0,t-.15))*24000));
+      const data=new Uint8Array((end-start)*2),view=new DataView(data.buffer);
+      for(let j=start;j<end;j++)view.setInt16((j-start)*2,Math.max(-32768,Math.min(32767,Math.round((this.track[j]||0)*32768))),true);
+      return data;
+    }
+    capture(video,voice,t){
+      if(this.closed || this.final || (this.last!=null && t<=this.last+.012))return;
+      const a=video.videoWidth,b=video.videoHeight;
+      if(!a || !b)return;
+      if(this.queue.length>=36){this.error("V5 处理速度跟不上，请检查网络后重试");return}
+      const scale=192/Math.max(a,b);
+      const w=2*Math.max(24,Math.round(a*scale)),h=2*Math.max(24,Math.round(b*scale));
+      let c=this.canvas;
+      if(c.width!==w)c.width=w;
+      if(c.height!==h)c.height=h;
+      this.ctx.drawImage(video,0,0,w,h);
+      const pcm=this.track?this.localPcm(t):sound(voice,t,this.last);
+      this.last=t;
+      const job={at:t};
+      this.queue.push(job);
+      c.toBlob(async blob=>{
+        if(this.closed)return;
+        try{
+          if(!blob || blob.size>65536)throw failure("图像编码失败");
+          const header=new Uint8Array(14),dv=new DataView(header.buffer);
+          dv.setFloat64(0,t);dv.setUint32(8,blob.size);dv.setUint16(12,pcm.byteLength/2);
+          job.bytes=join(header,await blob.arrayBuffer(),pcm);
+          this.pump();
+        }catch{this.error("无法读取当前画面")}
+      },"image/jpeg",.9);
+    }
+    pump(){
+      if(this.closed || this.finalSent || this.inProgress>=3)return;
+      const available=this.queue.findIndex(j=>!j.bytes);
+      const n=Math.min(4,available<0?this.queue.length:available);
+      if(!n && (!this.final || this.queue.length))return;
+      const batch=this.queue.splice(0,n);
+      const done=this.final && !this.queue.length;
+      const seq=this.seq++;
+      if(done)this.finalSent=true;
+      this.inProgress++;
+      // Preserve encryption / send order, even when JPEG callbacks arrive out of order.
+      this.pending=this.pending.then(async()=>{
+        const c=this.channel;
+        await c.ready;
+        if(this.closed)return;
+        const body=await packet(await c.key,seq,done?1:0,batch.map(b=>b.bytes));
+        c.post(body,seq).then(reply=>this.accept(reply),e=>this.error(e.message));
+        this.pump();
+      }).catch(()=>this.error());
+    }
+    accept(reply){
+      if(this.closed)return;
+      this.inProgress--;
+      this.answers.set(reply.seq,reply);
+      while(this.answers.has(this.next) && !this.closed){
+        const r=this.answers.get(this.next);
+        this.answers.delete(this.next++);
+        this.update(r,Math.max(0,this.last-(r.through??0)));
+        if(r.done){this.stop();return}
+      }
+      this.pump();
+    }
+    finish(){
+      if(!this.closed){this.final=true;this.pump()}
+      return this.completed;
+    }
+    stop(){
+      this.closed=true;this.track=null;this.queue.length=0;this.answers.clear();this.channel.close();
+      this.resolve();
+    }
+    error(msg){
+      if(this.closed)return;
+      this.stop();
+      this.failed(msg?.startsWith("V5")?msg:"V5 连接失败，请重试或选择 V1 本机识别");
+    }
+  }
+  self.V5Cloud={Session,gallery};
+})();
+
+</script>
+<script>
 "use strict";
 self.asset = path => self.localAssets?.[path] || path;
 const $ = id => document.getElementById(id);
@@ -1201,7 +1477,7 @@ function renderLog(){
     const item=action("",()=>beginEdit(s),"item");
     const pending=(!s.club || s.outcome==="unknown" || s===active) && !s.feedback;
     const reason=s.outcome===s.detectedOutcome ? s.reason : "原判断为"+outcomes[s.detectedOutcome];
-    item.append(node("b",clock(s.onset)),node("span",formatShot(s)),node("small",reason),node("span","","spacer"),
+    item.append(node("b",(s.model||"V1")+" · "+clock(s.onset)),node("span",formatShot(s)),node("small",reason),node("span","","spacer"),
       node("em",s.feedback || (pending?"待确认":"已记录"),pending?"pending":""));
     item.setAttribute("aria-label","修改第"+(i+1)+"次挥杆");
     log.append(item);
@@ -1212,6 +1488,7 @@ function hideChoices(){
   $("numbers").replaceChildren();
 }
 function clearRun(){
+  stopV5();
   version++;
   voice.stopListening?.();
   voice.silence();
@@ -1299,14 +1576,14 @@ function handleEvent(e){
     inFlight=null;
     // Late visual evidence may refine the estimate, but a correction entered
     // at address belongs to this shot and has priority over both estimates.
-    const shot={...e,...swing,detectedClub:e.club,detectedOutcome:e.outcome};
+    const shot={...e,...swing,model,detectedClub:e.club,detectedOutcome:e.outcome};
     if(!shot.manualClub && e.club && shot.club!==e.club) {
       shot.club=e.club;
       delete shot.name;
     }
     // Seeking back through an already counted swing should not inflate totals
     // or erase corrections to that swing.
-    const prior=mode==="history" && shots.find(s=>Math.abs(s.onset-e.onset)<.8);
+    const prior=mode==="history" && shots.find(s=>s.model===model && Math.abs(s.onset-e.onset)<.8);
     if(prior){
       showResult(prior);
       rememberClub(prior);
@@ -1541,7 +1818,7 @@ $("helpButton").onclick=()=>{
 };
 $("close").onclick=()=>$("guide").close();
 $("downloadLog").onclick=()=>{
-  const blob=new Blob([JSON.stringify({video:$("sourceTitle").textContent,shots},null,2)],{type:"application/json"});
+  const blob=new Blob([JSON.stringify({video:$("sourceTitle").textContent,model,shots},null,2)],{type:"application/json"});
   const link=node("a");
   link.download="CaddieCam-"+Date.now()+".json";
   link.href=URL.createObjectURL(blob);
@@ -1612,10 +1889,12 @@ function modeUI(name){
   updatePlay();
 }
 function selectSource(item,auto=false) {
+  compareRuns={};
   clearRun();
   resetVideo();
   modeUI("history");
   source=item;
+  showModel();
   $("sourceTitle").textContent=item.title;
   if(item.key) video.poster=asset("assets/clips/"+item.key+".jpg");
   video.src=item.blob ? (blobURL=URL.createObjectURL(item.blob)) : asset("assets/clips/"+item.key+".mp4");
@@ -1629,6 +1908,11 @@ function selectSource(item,auto=false) {
 }
 async function play(){
   if(mode!=="history") return;
+  if(model==="V5" && !gallery() && !permitted)return askCloud(play);
+  if(model==="V5" && (v5Failed || (remote && pauseAt && Date.now()-pauseAt>34000))){
+    stopV5();inFlight=null;state="idle";lastSample=null;nextTick=0;showModel();
+  }
+  pauseAt=0;
   if(active){
     const box=$("editBox").hidden ? $("confirmBox") : $("editBox");
     box.scrollIntoView?.({block:"nearest"});
@@ -1669,7 +1953,7 @@ video.onplay=()=>{
   if(mode==="history" && active) video.pause();
   updatePlay();
 };
-video.onpause=()=>{buffering();updatePlay()};
+video.onpause=()=>{pauseAt=Date.now();buffering();updatePlay()};
 video.onwaiting=()=>{if(mode==="history" && !video.paused) buffering("正在缓冲…")};
 video.onprogress=()=>{
   if(mode!=="history" || video.paused || $("bufferHint").hidden || !video.buffered?.length || !Number.isFinite(video.duration))return;
@@ -1698,6 +1982,11 @@ video.ontimeupdate=()=>{
 $("seek").oninput=()=>{
   version++;
   analyzer.reset();
+  stopV5();showModel();
+  if(model==="V5" && gallery()){
+    const start=Number($("seek").value);
+    cursor=gallery().events.filter(e=>e.at<start).length;
+  }
   nextTick=0;
   lastSample=null;
   active=inFlight=null;
@@ -1711,9 +2000,13 @@ $("seek").oninput=()=>{
   stage(video.paused?"已暂停":"正在观察","重新识别",false);
   say("从当前位置重新识别。");
 };
-video.onended=()=>{
+video.onended=async()=>{
   if(mode!=="history") return;
-  if(video.currentTime-(lastSample ?? 0)>.55) frameGap=true;
+  if(model==="V5"){
+    const epoch=version;
+    await finishV5();
+    if(version!==epoch || v5Failed)return;
+  }else if(video.currentTime-(lastSample ?? 0)>.55) frameGap=true;
   else handleEvent(analyzer.finish(video.currentTime));
   if(!active){
     inFlight=null;
@@ -1748,11 +2041,12 @@ function inspectFrame(mediaTime){
   if(video.paused || video.seeking || video.readyState<2 || changing) return;
   const t=mode==="live" ? (performance.now()-cameraStart)/1000 : mediaTime;
   if(!Number.isFinite(t) || t+.0001<nextTick) return;
-  if(mode==="history" && lastSample!==null && t-lastSample>.55) frameGap=true;
+  if(mode==="history" && !(model==="V5" && gallery()) && lastSample!==null && t-lastSample>.55) frameGap=true;
   lastSample=t;
   nextTick=(Math.floor(8*t+.0008)+1)/8;
   if(mode==="live") $("timer").textContent=clock(t);
   try {
+    if(model==="V5"){analyzeV5(t);return}
     ctx.drawImage(video,0,0,canvas.width,canvas.height);
     const rgba=ctx.getImageData(0,0,canvas.width,canvas.height).data;
     handleEvent(analyzer.frame(rgba,t,voice.impact()));
@@ -1934,6 +2228,7 @@ $("nativeCapture").onchange=async e=>{
 async function toggleCamera(){
   if(changing) return;
   if(capture) return stopCamera();
+  if(model==="V5" && !permitted)return askCloud(toggleCamera);
   if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){
     toast("当前浏览器不支持实时取流，改用系统相机拍摄后分析。");
     $("nativeCapture").click();
@@ -1945,6 +2240,7 @@ async function toggleCamera(){
   $("saveStatus").hidden=true;
   $("nativeButton").hidden=true;
   $("shoot").disabled=$("historyMode").disabled=$("cameraSelect").disabled=true;
+  $("modelV1").disabled=$("modelV5").disabled=true;
   let stream;
   try{
     voice.start();
@@ -1985,6 +2281,7 @@ async function toggleCamera(){
     say("请检查相机权限和占用情况，也可以选择历史视频。");
   }finally{
     changing=false;
+    $("modelV1").disabled=$("modelV5").disabled=false;
     $("shoot").disabled=false;
   }
 }
@@ -1993,16 +2290,20 @@ async function stopCamera(){
   changing=true;
   $("shoot").disabled=true;
   const session=capture;
-  handleEvent(analyzer.finish((performance.now()-cameraStart)/1000));
+  $("modelV1").disabled=$("modelV5").disabled=true;
+  const drain=model==="V5"?finishV5():null;
+  if(model==="V1")handleEvent(analyzer.finish((performance.now()-cameraStart)/1000));
   capture=null;
   voice.setCamera(null);
   video.pause();
   $("recording").hidden=$("timer").hidden=true;
   $("shoot").textContent="正在保存";
   try{
-    await session.stop();
+    // Stop all tracks immediately. Wait for any remaining recognition replies afterwards.
+    await Promise.all([session.stop(),drain]);
     if(!active) stage("拍摄结束","已结束",false);
-    if(!shots.length) say("没有识别到完整挥杆，已保留原录像。");
+    if(v5Failed)say("V5 识别中断，已保留完整录像。");
+    else if(!shots.length) say("没有识别到完整挥杆，已保留原录像。");
   }catch(e){
     toast("录像保存失败，请检查储存空间。");
   }finally{
@@ -2011,6 +2312,7 @@ async function stopCamera(){
     $("shoot").innerHTML="<i></i>开始拍摄";
     $("shoot").classList.remove("stop");
     $("historyMode").disabled=$("cameraSelect").disabled=$("shoot").disabled=false;
+    $("modelV1").disabled=$("modelV5").disabled=false;
     changing=false;
   }
 }
@@ -2021,6 +2323,7 @@ $("live").onclick=()=>{
   clearRun();
   resetVideo();
   modeUI("live");
+  showModel();
   $("sourceTitle").textContent="第一人称";
   stage("等待拍摄","相机待机",false);
   say("开始后自动识别和保存，请让球和杆头入镜。");
@@ -2041,7 +2344,145 @@ document.addEventListener("visibilitychange",()=>{
 window.addEventListener("beforeunload",e=>{
   if(capture || changing || transferring){e.preventDefault();e.returnValue=""}
 });
+// V1 runs synchronously on the phone. V5 results never enter the V1 analyzer.
+let model="V1", remote=null, v5Failed=false, permitted=false, cursor=0, backlog=[], deferredReady=null;
+let compareRuns={},pauseAt=0, awaitingConsent=null;
+const gallery=()=>mode==="history" && source?.key && V5Cloud.gallery.clips[source.key];
+function statusModel(text,error=false){
+  const status=$("modelState");
+  status.textContent=text;
+  status.classList.toggle("unavailable",error);
+}
+function showModel(){
+  const cloud=model==="V5";
+  $("modelV1").setAttribute("aria-pressed",!cloud);
+  $("modelV5").setAttribute("aria-pressed",cloud);
+  $("modelPanel").dataset.model=model;
+  $("consentOff").hidden=!permitted || !cloud;
+  $("modelInfo").textContent=cloud?(gallery()?"内置样片按原片时间回放 V5 已计算的结果。":"每秒最多采样 8 帧，联网分析，断网可切回 V1。"):"画面和声音在本机分析。";
+  statusModel(!cloud?"本机识别":gallery()?"样片回放":"联网识别");
+}
+function stopV5(){
+  const old=remote;remote=null;old?.stop();
+  v5Failed=false;cursor=0;backlog=[];deferredReady=null;pauseAt=0;
+}
+function askCloud(callback){
+  if(!self.crypto?.subtle){
+    toast("请打开 HTTPS 公网版使用 V5 联网识别");
+    return;
+  }
+  awaitingConsent=callback;
+  $("permissionV5").showModal();
+}
+$("approveV5").onclick=()=>{
+  const action=awaitingConsent;awaitingConsent=null;
+  $("permissionV5").close();permitted=true;showModel();action?.();
+};
+function declineV5(){
+  awaitingConsent=null;
+  $("permissionV5").close();
+  if(model==="V5")chooseModel("V1");
+}
+$("cancelV5").onclick=declineV5;
+$("permissionV5").oncancel=e=>{e.preventDefault();declineV5()};
+$("consentOff").onclick=()=>{
+  if(changing)return;
+  permitted=false;
+  chooseModel("V1");
+  toast("已停止联网识别，已切回 V1");
+};
+function chooseModel(name){
+  if(name===model || changing)return;
+  if(name==="V5" && capture && !permitted)return askCloud(()=>chooseModel(name));
+  const running=mode==="history" && !video.paused && !video.ended;
+  if(mode==="history"){
+    video.pause();
+    compareRuns[model]=shots;
+  }else capture?.finish(null);
+  const keep=mode==="history" ? compareRuns[name]||[] : shots;
+  if(name==="V1")permitted=false;
+  model=name;
+  try{localStorage.setItem("caddie-recognizer",name)}catch{}
+  try{
+    const url=new URL(location.href);
+    if(url.searchParams.has("model") && url.searchParams.get("model")!==name){
+      url.searchParams.set("model",name);history.replaceState(history.state,"",url);
+    }
+  }catch{}
+  lastClub=null;clearRun();shots=keep;renderLog();showModel();
+  if(mode==="history"){
+    if(video.readyState>=1)video.currentTime=0;
+    $("elapsed").textContent=clock(0);$("seek").value=0;
+    stage("等待播放",model+" 已选",false);
+    say(model+" 已选。点播放即可从头对比。");
+    updatePlay();
+    if(running)play();
+  }else{
+    stage(capture?"正在观察":"等待拍摄",model+" 已选",!!capture);
+    say(capture?"已切换模型，完整录像继续保存。":"开始拍摄后将使用 "+model+" 识别。");
+  }
+}
+$("modelV1").onclick=()=>chooseModel("V1");
+$("modelV5").onclick=()=>chooseModel("V5");
+function initModel(){
+  let preferred;
+  try{preferred=new URLSearchParams(location.search).get("model")?.toUpperCase() || localStorage.getItem("caddie-recognizer")}catch{}
+  if(preferred==="V5")chooseModel("V5");else showModel();
+}
+function deliverV5(events=[]){
+  backlog.push(...events);
+  while(backlog.length && !(mode==="history" && active)){
+    const e=backlog.shift();
+    // V5 may enter the next setup while the previous swing awaits its outcome.
+    if(e.kind==="ready" && inFlight?.onset!=null){deferredReady=e;continue}
+    if(e.kind==="reset" && inFlight?.onset!=null){deferredReady=null;continue}
+    if(e.kind==="swing" && !inFlight)capture?.begin();
+    handleEvent(e);
+    if(e.kind==="result" && deferredReady){
+      backlog.unshift(deferredReady);deferredReady=null;
+    }
+  }
+}
+function replayV5(t){
+  const data=gallery().events;
+  const events=[];
+  while(cursor<data.length && data[cursor].at<=t+.0001)events.push(data[cursor++]);
+  deliverV5(events);
+}
+function analyzeV5(t){
+  if(gallery()){replayV5(t);return}
+  if(!permitted || v5Failed || (mode==="live" && !capture))return;
+  if(!remote){
+    const session=new V5Cloud.Session((answer,delay)=>{
+      if(remote!==session || model!=="V5")return;
+      if(answer.done)statusModel("分析完成");
+      else statusModel(delay>1?"延迟 "+delay.toFixed(1)+" 秒":"联网识别中");
+      deliverV5(answer.events);
+    },msg=>{
+      if(remote!==session || model!=="V5")return;
+      remote=null;v5Failed=true;
+      statusModel("连接中断",true);
+      stage("V5 暂不可用","识别中断",false);
+      if(mode==="history")video.pause();
+      say(msg+(capture?"。完整录像仍在本机保存。":"。点播放重试，或切换 V1。"));
+      toast("V5 连接中断，可切回 V1");
+    });
+    remote=session;statusModel("正在连接…");
+    if(mode==="history" && source?.blob)session.useFileClock(source.blob,video.duration);
+  }
+  remote.capture(video,voice,t);
+}
+async function finishV5(){
+  if(gallery()){replayV5(Infinity);return}
+  if(!remote)return;
+  const current=remote;
+  statusModel("正在完成…");
+  await current.finish();
+  if(current===remote)remote=null;
+}
+
 selectSource({key:examples[0][0],title:examples[0][1]});
+initModel();
 renderExamples();
 if(window.localAssets){
   $("offline").textContent="单文件版 · 演示样片已内置";

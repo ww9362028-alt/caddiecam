@@ -10,7 +10,7 @@
   <link rel="manifest" href="app.webmanifest">
   <link rel="icon" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?rev=071b91568dba">
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -42,8 +42,16 @@
       <button id="live" aria-pressed="false"><svg><use href="#camera"/></svg>实时拍摄</button>
       <button id="historyMode" aria-pressed="true"><svg><use href="#history"/></svg>历史视频</button>
     </div>
-    <span class="local"><i></i>本机推理</span>
+    <div class="modelPanel" id="modelPanel" data-model="V1">
+      <span class="modelTitle">识别模型</span>
+      <div class="modelTabs" role="group" aria-label="识别模型">
+        <button id="modelV1" aria-pressed="true">V1</button>
+        <button id="modelV5" aria-pressed="false">V5</button>
+      </div>
+      <span class="local" id="modelState" role="status">本机识别</span>
+    </div>
   </nav>
+  <div class="modelHint"><span id="modelInfo">画面和声音在本机分析。</span><button id="consentOff" class="subtle" hidden>停止联网</button></div>
   <div class="layout">
     <section class="stage">
       <div class="screen" id="screen">
@@ -137,10 +145,20 @@
       <div id="events"></div>
     </section>
   </div>
-  <footer>本机识别 · 仅上传你授权的录像<br><span id="offline" role="status"></span></footer>
+  <footer>V1 本机识别 · V5 联网识别 · 录像上传单独授权<br><span id="offline" role="status"></span></footer>
 </main>
+<dialog id="permissionV5" aria-labelledby="permissionTitle">
+  <h2 id="permissionTitle">使用 V5 联网识别？</h2>
+  <p>本页分析本机视频或实时拍摄时，会将缩小的画面（每秒约 8 帧）和同步声音加密发送到项目服务器，持续使用网络流量。</p>
+  <p>识别服务只在内存中处理，不保存录像。完整录像的上传仍由你单独控制。请确认已获得画面和声音中其他人的同意。</p>
+  <p>同意仅在本页有效。切回 V1 或点击「停止联网」可随时结束。</p>
+  <div class="row"><button id="cancelV5">使用 V1</button><button id="approveV5" class="primary">同意并继续</button></div>
+</dialog>
 <dialog id="guide">
   <div class="row"><h2>使用帮助</h2><div class="spacer"></div><button class="icon" aria-label="关闭" id="close"><svg><use href="#close"/></svg></button></div>
+  <h3>切换识别模型</h3>
+  <p>V1 在本机运行。V5 使用项目服务器。内置样片直接回放 V5 对这一份视频算出的结果，不会外发手机画面。选择自己的录像或相机时，会在首次联网分析前征得你的同意。</p>
+  <p>切换后，历史视频从头播放，两种模型各自保留本次记录。实时拍摄中切换，完整录像继续保存。V5 有网络延迟，短片可能晚于起杆，建议保留完整录像。</p>
   <h3>现场拍摄</h3>
   <p>将手机固定在胸前或第一人称机位，建议横向取景。点击「开始拍摄」，站稳瞄球约 2 秒再挥杆，收杆后保持约 3 秒。使用耳机可以减少播报声干扰。</p>
   <h3>保存与回放</h3>
@@ -168,6 +186,7 @@
 <script src="voice.js"></script>
 <script src="record.js"></script>
 <script src="upload.js"></script>
-<script src="app.js"></script>
+<script src="v5.js?rev=6a4d7306ebdf"></script>
+<script src="app.js?rev=cd0ca85eca4a"></script>
 </body>
 </html>

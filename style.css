@@ -194,3 +194,36 @@ summary{cursor:pointer;font-weight:600;color:var(--green)}
 #cards.saved .item span{flex:1 1 100%;font-weight:550;font-size:14px}
 #cards.saved .item a{margin:0 auto 0 3px}
 @media(max-width:760px){.delivery{margin:0}.delivery .row{gap:8px}}
+
+/* One persistent selection shared by library playback and camera capture. */
+nav{margin-bottom:0}
+.modelPanel,.modelTabs,.modelHint{display:flex;align-items:center}
+.modelPanel{margin-left:auto;gap:12px}
+.modelTitle{font-size:14px;font-weight:600;color:var(--muted)}
+.modelTabs{gap:3px;padding:4px;background:#e5ebe2;border-radius:14px}
+.modelTabs button{height:40px;min-width:68px;border:0;border-radius:11px;background:transparent;color:#4c6559;font:650 16px/1 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+.modelTabs button[aria-pressed=true]{background:var(--green);color:white;box-shadow:0 1px 3px #0b493b20}
+.modelTabs #modelV5[aria-pressed=true]{background:#124a3a;color:var(--accent)}
+.modelPanel .local{margin:0;gap:8px;min-width:86px;justify-content:flex-end}
+#modelState:before{content:"";width:7px;height:7px;border-radius:50%;background:#428655;box-shadow:0 0 0 3px #daeada}
+#modelState.unavailable{color:#a33127}
+#modelState.unavailable:before{background:#bb4c32;box-shadow:none}
+.modelHint{justify-content:flex-end;gap:9px;margin:6px 0 14px;color:#546b5e;font-size:13px;min-height:20px}
+.modelHint button{font-size:13px;height:28px;color:var(--green);text-decoration:underline;text-underline-offset:3px}
+#permissionV5 p{line-height:1.75;margin:13px 0}
+#permissionV5 .row{margin-top:22px;justify-content:flex-end}
+#permissionV5 button{flex:1}
+#events .item b{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+  nav{flex-wrap:wrap;gap:8px;margin-bottom:0}
+  .modes{flex:1 0 100%}
+  .modelPanel{width:100%;gap:10px;margin:0}
+  .modelTitle{font-size:13px;color:var(--green)}
+  .modelTabs{padding:3px;border-radius:12px}
+  .modelTabs button{height:33px;font-size:15px;min-width:56px;padding:0 12px;border-radius:10px}
+  .modelPanel .local{margin-left:auto;width:auto;font-size:12px}
+  .modelHint{font-size:12px;justify-content:space-between;line-height:1.45;margin:3px 0 10px}
+  #events .item{flex-wrap:wrap;row-gap:5px}
+}
+@media(max-width:355px){.modelTabs button{min-width:44px;padding:0 8px}.modelPanel{gap:7px}.modelPanel .local{min-width:65px}}
+@media(min-width:761px) and (max-height:850px){.modelTabs button{height:36px}.modelHint{margin-bottom:8px}}
