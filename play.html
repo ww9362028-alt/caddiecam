@@ -208,8 +208,8 @@ summary{cursor:pointer;font-weight:600;color:var(--green)}
 @media(max-width:760px){.delivery{margin:0}.delivery .row{gap:8px}}
 
 /* One persistent selection shared by library playback and camera capture. */
-nav{margin-bottom:0}
-.modelPanel,.modelTabs,.modelHint{display:flex;align-items:center}
+nav{margin-bottom:14px}
+.modelPanel,.modelTabs{display:flex;align-items:center}
 .modelPanel{margin-left:auto;gap:12px}
 .modelTitle{font-size:14px;font-weight:600;color:var(--muted)}
 .modelTabs{gap:3px;padding:4px;background:#e5ebe2;border-radius:14px}
@@ -220,25 +220,22 @@ nav{margin-bottom:0}
 #modelState:before{content:"";width:7px;height:7px;border-radius:50%;background:#428655;box-shadow:0 0 0 3px #daeada}
 #modelState.unavailable{color:#a33127}
 #modelState.unavailable:before{background:#bb4c32;box-shadow:none}
-.modelHint{justify-content:flex-end;gap:9px;margin:6px 0 14px;color:#546b5e;font-size:13px;min-height:20px}
-.modelHint button{font-size:13px;height:28px;color:var(--green);text-decoration:underline;text-underline-offset:3px}
 #permissionV5 p{line-height:1.75;margin:13px 0}
 #permissionV5 .row{margin-top:22px;justify-content:flex-end}
 #permissionV5 button{flex:1}
 #events .item b{white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:760px){
-  nav{flex-wrap:wrap;gap:8px;margin-bottom:0}
-  .modes{flex:1 0 100%}
+  nav{flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .modes{flex:1 1 0;min-width:0}
   .modelPanel{width:100%;gap:10px;margin:0}
   .modelTitle{font-size:13px;color:var(--green)}
   .modelTabs{padding:3px;border-radius:12px}
   .modelTabs button{height:33px;font-size:15px;min-width:56px;padding:0 12px;border-radius:10px}
   .modelPanel .local{margin-left:auto;width:auto;font-size:12px}
-  .modelHint{font-size:12px;justify-content:space-between;line-height:1.45;margin:3px 0 10px}
   #events .item{flex-wrap:wrap;row-gap:5px}
 }
 @media(max-width:355px){.modelTabs button{min-width:44px;padding:0 8px}.modelPanel{gap:7px}.modelPanel .local{min-width:65px}}
-@media(min-width:761px) and (max-height:850px){.modelTabs button{height:36px}.modelHint{margin-bottom:8px}}
+@media(min-width:761px) and (max-height:850px){.modelTabs button{height:36px}nav{margin-bottom:10px}}
 
 .modelTabs #modelV7{white-space:nowrap;min-width:101px}
 .modelTabs #modelV7[aria-pressed=true]{background:#124a3a;color:var(--accent)}
@@ -246,7 +243,7 @@ nav{margin-bottom:0}
 #permissionV5 #shareDetail{color:var(--muted);font-size:13px}
 #shareTest{flex-shrink:0;accent-color:var(--green);width:19px;height:19px}
 #cancelShare{color:var(--green);text-decoration:underline}
-.modelHint button,.modelPanel .local{white-space:nowrap;flex-shrink:0}
+#consentOff,.modelPanel .local{white-space:nowrap;flex-shrink:0}
 @media(max-width:970px){
   nav{display:flex;flex-wrap:wrap;gap:8px}
   .modelPanel{flex:1 0 100%;margin:0}
@@ -287,6 +284,8 @@ nav{margin-bottom:0}
   .modelPanel{gap:4px}
   .modelPanel .local{font-size:11px;gap:4px}
 }
+#consentOff{font-size:13px;height:36px;padding:0 9px;color:var(--green);border:1px solid var(--rule);border-radius:10px}
+@media(max-width:355px){#consentOff{font-size:12px;padding:0 6px}}
 </style>
 <style>
 #headTools{display:flex;align-items:center;gap:8px;justify-content:space-between;width:100%;margin:10px 0 0;padding:0 4px 0 0;font-size:13px;color:var(--muted)}
@@ -336,6 +335,7 @@ nav{margin-bottom:0}
       <button id="live" aria-pressed="false"><svg><use href="#camera"/></svg>实时拍摄</button>
       <button id="historyMode" aria-pressed="true"><svg><use href="#history"/></svg>历史视频</button>
     </div>
+    <button id="consentOff" class="subtle" hidden>停止联网</button>
     <div class="modelPanel" id="modelPanel" data-model="V1">
       <span class="modelTitle">意图模型</span>
       <div class="modelTabs" role="group" aria-label="识别模型">
@@ -347,7 +347,6 @@ nav{margin-bottom:0}
       <span class="local" id="modelState" role="status">本机识别</span>
     </div>
   </nav>
-  <div class="modelHint"><span id="modelInfo">画面和声音在本机分析。</span><button id="consentOff" class="subtle" hidden>停止联网</button></div>
   <div class="layout">
     <section class="stage">
       <div class="screen" id="screen">
@@ -2686,9 +2685,6 @@ function showModel(){
   modelButtons.forEach((b,i)=>b.setAttribute("aria-pressed",models[i]===model));
   $("modelPanel").dataset.model=model;
   $("consentOff").hidden=permitted!==model;
-  $("modelInfo").textContent=!cloud()?"画面和声音在本机分析。":gallery()?
-    (large()?"样片回放 · V7-large 自动区分击球和空挥。":"内置样片按原片时间回放 "+model+" 已计算的结果。"):
-    (large()?(permitted===model && !impactEnabled?"仅用画面 · 自动判断击球和空挥。":"最高 30 帧/秒 · 自动判断击球和空挥。"):model==="V6"?"最高 30 帧/秒 · 联网识别挥杆、击球和试挥。":"每秒最多采样 8 帧，联网分析，断网可切回 V1。");
   statusModel(!cloud()?"本机识别":gallery()?"样片回放":"联网识别");
 }
 function stopV5(){

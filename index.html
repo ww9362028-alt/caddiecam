@@ -10,7 +10,7 @@
   <link rel="manifest" href="app.webmanifest">
   <link rel="icon" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="style.css?rev=b9fe95fef8eb">
+  <link rel="stylesheet" href="style.css?rev=ef767b410340">
 <style>
 #headTools{display:flex;align-items:center;gap:8px;justify-content:space-between;width:100%;margin:10px 0 0;padding:0 4px 0 0;font-size:13px;color:var(--muted)}
 #headToggle{padding:0 7px 0 2px;gap:8px;color:var(--green);background:none;border:0;height:36px}
@@ -59,6 +59,7 @@
       <button id="live" aria-pressed="false"><svg><use href="#camera"/></svg>实时拍摄</button>
       <button id="historyMode" aria-pressed="true"><svg><use href="#history"/></svg>历史视频</button>
     </div>
+    <button id="consentOff" class="subtle" hidden>停止联网</button>
     <div class="modelPanel" id="modelPanel" data-model="V1">
       <span class="modelTitle">意图模型</span>
       <div class="modelTabs" role="group" aria-label="识别模型">
@@ -70,7 +71,6 @@
       <span class="local" id="modelState" role="status">本机识别</span>
     </div>
   </nav>
-  <div class="modelHint"><span id="modelInfo">画面和声音在本机分析。</span><button id="consentOff" class="subtle" hidden>停止联网</button></div>
   <div class="layout">
     <section class="stage">
       <div class="screen" id="screen">
@@ -225,7 +225,7 @@
 <script src="upload.js?rev=8394c79bf456"></script>
 <script src="v5.js?rev=332ca05107e7"></script>
 <script src="review.js?rev=6ccc21cc18af"></script>
-<script src="app.js?rev=eb895b26a825"></script>
+<script src="app.js?rev=f8e3c13d8314"></script>
 <script>
 // Independent silent auxiliary view. It never writes to the player, the intent model, voice or receipts.
 (() => {

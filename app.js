@@ -1012,9 +1012,6 @@ function showModel(){
   modelButtons.forEach((b,i)=>b.setAttribute("aria-pressed",models[i]===model));
   $("modelPanel").dataset.model=model;
   $("consentOff").hidden=permitted!==model;
-  $("modelInfo").textContent=!cloud()?"画面和声音在本机分析。":gallery()?
-    (large()?"样片回放 · V7-large 自动区分击球和空挥。":"内置样片按原片时间回放 "+model+" 已计算的结果。"):
-    (large()?(permitted===model && !impactEnabled?"仅用画面 · 自动判断击球和空挥。":"最高 30 帧/秒 · 自动判断击球和空挥。"):model==="V6"?"最高 30 帧/秒 · 联网识别挥杆、击球和试挥。":"每秒最多采样 8 帧，联网分析，断网可切回 V1。");
   statusModel(!cloud()?"本机识别":gallery()?"样片回放":"联网识别");
 }
 function stopV5(){
