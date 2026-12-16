@@ -203,7 +203,7 @@ nav{margin-bottom:0}
 .modelTabs{gap:3px;padding:4px;background:#e5ebe2;border-radius:14px}
 .modelTabs button{height:40px;min-width:68px;border:0;border-radius:11px;background:transparent;color:#4c6559;font:650 16px/1 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
 .modelTabs button[aria-pressed=true]{background:var(--green);color:white;box-shadow:0 1px 3px #0b493b20}
-.modelTabs #modelV5[aria-pressed=true]{background:#124a3a;color:var(--accent)}
+.modelTabs #modelV5[aria-pressed=true],.modelTabs #modelV6[aria-pressed=true]{background:#124a3a;color:var(--accent)}
 .modelPanel .local{margin:0;gap:8px;min-width:86px;justify-content:flex-end}
 #modelState:before{content:"";width:7px;height:7px;border-radius:50%;background:#428655;box-shadow:0 0 0 3px #daeada}
 #modelState.unavailable{color:#a33127}
@@ -252,4 +252,26 @@ nav{margin-bottom:0}
   .modelTabs button{min-width:40px;padding:0 7px;font-size:14px}
   .modelTabs #modelV7{min-width:78px}
   .modelPanel .local{font-size:11px;gap:5px}
+}
+
+/* Leave room for a fourth model and the live connection status. */
+@media(min-width:971px) and (max-width:1100px){
+  .modelTabs button{min-width:51px}
+  .modelPanel{gap:7px}
+}
+@media(max-width:520px){
+  .modelTitle{display:none}
+  .modelTabs{gap:2px}
+  .modelTabs button{min-width:44px;padding:0 8px}
+  .modelPanel{gap:6px}
+}
+@media(max-width:390px){
+  .modelTabs button{min-width:40px;padding:0 6px}
+  .modelTabs #modelV7{min-width:78px}
+}
+@media(max-width:355px){
+  .modelTabs button{min-width:35px;font-size:13px;padding:0 5px}
+  .modelTabs #modelV7{min-width:68px}
+  .modelPanel{gap:4px}
+  .modelPanel .local{font-size:11px;gap:4px}
 }

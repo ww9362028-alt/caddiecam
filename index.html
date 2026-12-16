@@ -10,7 +10,7 @@
   <link rel="manifest" href="app.webmanifest">
   <link rel="icon" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="style.css?rev=10b6b4a75138">
+  <link rel="stylesheet" href="style.css?rev=b9fe95fef8eb">
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -47,6 +47,7 @@
       <div class="modelTabs" role="group" aria-label="识别模型">
         <button id="modelV1" aria-pressed="true">V1</button>
         <button id="modelV5" aria-pressed="false">V5</button>
+        <button id="modelV6" aria-pressed="false">V6</button>
         <button id="modelV7" aria-pressed="false">V7-large</button>
       </div>
       <span class="local" id="modelState" role="status">本机识别</span>
@@ -147,7 +148,7 @@
       <div id="events"></div>
     </section>
   </div>
-  <footer>V1 本机识别 · V5 和 V7-large 联网识别 · 录像分享单独授权<br><span id="offline" role="status"></span></footer>
+  <footer>V1 本机识别 · V5、V6 和 V7-large 联网识别 · 录像分享单独授权<br><span id="offline" role="status"></span></footer>
 </main>
 <dialog id="permissionV5" aria-labelledby="permissionTitle">
   <h2 id="permissionTitle">使用 V5 联网识别？</h2>
@@ -160,8 +161,9 @@
 <dialog id="guide">
   <div class="row"><h2>使用帮助</h2><div class="spacer"></div><button class="icon" aria-label="关闭" id="close"><svg><use href="#close"/></svg></button></div>
   <h3>切换识别模型</h3>
-  <p>V1 在本机运行。V5 和 V7-large 使用项目服务器。内置样片直接回放对应模型预先算出的结果，不会外发手机画面。选择自己的录像或相机时，会在首次联网分析前征得你的同意。</p>
+  <p>V1 在本机运行。V5、V6 和 V7-large 使用项目服务器。内置样片直接回放对应模型预先算出的结果，不会外发手机画面。选择自己的录像或相机时，会在首次联网分析前征得你的同意。</p>
   <p>切换后，历史视频从头播放，各个模型分别保留本次记录。实时拍摄中切换，完整录像继续保存。联网识别有延迟，短片可能晚于起杆，建议保留完整录像。</p>
+  <p>V5 每秒最多分析 8 帧，V6 每秒最多分析 30 帧。两者都结合缩小画面与同步声音识别挥杆、击球和试挥，识别时仅在服务器内存处理。帧率受设备和网络影响。</p>
   <p>V7-large 每秒最多采样 30 帧，只识别准备和挥杆。触球和杆型请手动确认。联网测试会保留预测分数、事件和时间点，不保存识别画面。分享录像后可按回执号复盘。</p>
   <h3>现场拍摄</h3>
   <p>将手机固定在胸前或第一人称机位，建议横向取景。点击「开始拍摄」，站稳瞄球约 2 秒再挥杆，收杆后保持约 3 秒。使用耳机可以减少播报声干扰。</p>
@@ -190,8 +192,8 @@
 <script src="voice.js"></script>
 <script src="record.js?rev=d8bb9e185c33"></script>
 <script src="upload.js?rev=8394c79bf456"></script>
-<script src="v5.js?rev=d9e4ed8533ba"></script>
-<script src="review.js?rev=7b1e4bb80fae"></script>
-<script src="app.js?rev=63ecbfd337a7"></script>
+<script src="v5.js?rev=8308220ed77a"></script>
+<script src="review.js?rev=1f9e7bb0607b"></script>
+<script src="app.js?rev=edfc629d1812"></script>
 </body>
 </html>

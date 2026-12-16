@@ -15,7 +15,7 @@ const icon=name=>'<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
 let mode="history", source, blobURL, capture, lastPrompt, active, shots=[], state="idle", nextTick=0;
 let reviewing=false, listening=false, changing=false, timer, cameraStart, version=0;
 let pauseEach=false, lastClub=null, inFlight=null, resumeAfterEdit=false;
-let lastSample=null, frameGap=false;
+let lastSample=null, frameGap=false, cameraOffset6=null;
 let libraryURLs=[];
 let saveURL, muted=false;
 const savedName=entry=>new Date(entry.time).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});
@@ -641,12 +641,20 @@ function inspect(now,meta){
 }
 function inspectFrame(mediaTime){
   if(video.paused || video.seeking || video.readyState<2 || changing) return;
-  const t=mode==="live" ? (performance.now()-cameraStart)/1000 : mediaTime;
-  if(!Number.isFinite(t) || t+.0001<nextTick) return;
+  let t=mode==="live" ? (performance.now()-cameraStart)/1000 : mediaTime;
+  // Tie V6 samples to the camera's frame timestamps. A late animation callback must
+  // not erase the following frame or let a 60 Hz source double the inference rate.
+  if(model==="V6" && mode==="live" && Number.isFinite(mediaTime)){
+    if(lastSample===null || cameraOffset6===null || Math.abs(mediaTime+cameraOffset6-t)>.25)
+      cameraOffset6=t-mediaTime;
+    t=mediaTime+cameraOffset6;
+  }
+  if(!Number.isFinite(t) || t+(model==="V6" ? .008 : .0001)<nextTick) return;
+  if(model==="V6" && lastSample!==null && t-lastSample<=.012) return;
   if(mode==="history" && !gallery() && lastSample!==null && t-lastSample>.55) frameGap=true;
   lastSample=t;
   // One observation per presented frame. Tolerate small jitter in 29.97 fps sources.
-  nextTick=large()?Math.max(t+.012,Math.min(t+1/30,nextTick+1/30)):(Math.floor(8*t+.0008)+1)/8;
+  nextTick=model==="V6" ? ((t-nextTick>1/30 ? t : nextTick)+1/30) : large()?Math.max(t+.012,Math.min(t+1/30,nextTick+1/30)):(Math.floor(8*t+.0008)+1)/8;
   if(mode==="live") $("timer").textContent=clock(t);
   try {
     if(!gallery() && (!cloud() || (permitted===model && !v5Failed)))Review.frame(t);
@@ -873,7 +881,7 @@ async function toggleCamera(){
   $("saveStatus").hidden=true;
   $("nativeButton").hidden=true;
   $("shoot").disabled=$("historyMode").disabled=$("cameraSelect").disabled=true;
-  $("modelV1").disabled=$("modelV5").disabled=$("modelV7").disabled=true;
+  $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=true;
   let stream;
   try{
     voice.start();
@@ -916,7 +924,7 @@ async function toggleCamera(){
     say("请检查相机权限和占用情况，也可以选择历史视频。");
   }finally{
     changing=false;
-    $("modelV1").disabled=$("modelV5").disabled=$("modelV7").disabled=false;
+    $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=false;
     $("shoot").disabled=false;
   }
 }
@@ -925,7 +933,7 @@ async function stopCamera(){
   changing=true;
   $("shoot").disabled=true;
   const session=capture;
-  $("modelV1").disabled=$("modelV5").disabled=$("modelV7").disabled=true;
+  $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=true;
   const drain=cloud()?finishV5():null;
   if(model==="V1")handleEvent(analyzer.finish((performance.now()-cameraStart)/1000));
   capture=null;
@@ -948,7 +956,7 @@ async function stopCamera(){
     $("shoot").innerHTML="<i></i>开始拍摄";
     $("shoot").classList.remove("stop");
     $("historyMode").disabled=$("cameraSelect").disabled=$("shoot").disabled=false;
-    $("modelV1").disabled=$("modelV5").disabled=$("modelV7").disabled=false;
+    $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=false;
     changing=false;
   }
 }
@@ -984,11 +992,11 @@ window.addEventListener("beforeunload",e=>{
 // An inference grant is specific to this tab and this model. Video sharing is separate.
 let model="V1", remote=null, v5Failed=false, permitted=false, cursor=0, backlog=[], deferredReady=null;
 let compareRuns={},pauseAt=0,awaitingConsent=null;
-const models=["V1","V5","V7-large"];
-const modelButtons=[$("modelV1"),$("modelV5"),$("modelV7")];
+const models=["V1","V5","V6","V7-large"];
+const modelButtons=[$("modelV1"),$("modelV5"),$("modelV6"),$("modelV7")];
 const cloud=()=>model!=="V1";
 const large=()=>model==="V7-large";
-const gallery=()=>cloud() && mode==="history" && source?.key && (large()?V5Cloud.large:V5Cloud.gallery).clips[source.key];
+const gallery=()=>cloud() && mode==="history" && source?.key && V5Cloud.catalog[model].clips[source.key];
 function statusModel(text,error=false){
   if($("modelState").textContent!==text)$("modelState").textContent=text;
   $("modelState").classList.toggle("unavailable",error);
@@ -998,8 +1006,8 @@ function showModel(){
   $("modelPanel").dataset.model=model;
   $("consentOff").hidden=permitted!==model;
   $("modelInfo").textContent=!cloud()?"画面和声音在本机分析。":gallery()?
-    (large()?"样片回放 · V7-large 识别准备和挥杆，触球待确认。":"内置样片按原片时间回放 V5 已计算的结果。"):
-    (large()?"最高 30 帧/秒 · 识别准备和挥杆，触球待确认。":"每秒最多采样 8 帧，联网分析，断网可切回 V1。");
+    (large()?"样片回放 · V7-large 识别准备和挥杆，触球待确认。":"内置样片按原片时间回放 "+model+" 已计算的结果。"):
+    (large()?"最高 30 帧/秒 · 识别准备和挥杆，触球待确认。":model==="V6"?"最高 30 帧/秒 · 联网识别挥杆、击球和试挥。":"每秒最多采样 8 帧，联网分析，断网可切回 V1。");
   statusModel(!cloud()?"本机识别":gallery()?"样片回放":"联网识别");
 }
 function stopV5(){
@@ -1016,7 +1024,7 @@ function askCloud(callback,target=model){
   $("permissionTitle").textContent="使用 "+target+" 联网识别？";
   $("sendInfo").textContent=big?
     "每秒加密发送最多 30 帧缩小画面，不发送识别音频。服务器保存预测分数、事件和时间点，供项目组排查漏检和误报。":
-    "每秒加密发送最多 8 帧缩小画面和同步声音。V5 仅在内存中处理这些画面和声音。";
+    "每秒加密发送最多 "+(target==="V6"?30:8)+" 帧缩小画面和同步声音。"+target+" 仅在服务器内存中处理这些画面和声音。";
   $("shareOption").hidden=!big || (camera?$("autoUpload").checked:!entry || !!Intake.receipt(entry.id));
   $("shareTest").checked=false;
   $("shareLabel").textContent=camera?"本次停拍后分享完整录像和预测":"分享当前视频和预测";

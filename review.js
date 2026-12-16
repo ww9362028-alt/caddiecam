@@ -37,8 +37,8 @@ const Review=(()=>{
     if(!doc || run)return;
     if(doc.runs.length>=160){doc.truncated=true;return}
     const large=model==="V7-large";
-    const build=model==="V1"?"f6594d83a63ef6b7f2022d791b8b39e925a01508da27e16cf249a949f2d035c4":(large?V5Cloud.large:V5Cloud.gallery).model;
-    run={model,build,profile:large?"strict":model==="V5"?"standard":"local",mode,
+    const build=model==="V1"?"f6594d83a63ef6b7f2022d791b8b39e925a01508da27e16cf249a949f2d035c4":V5Cloud.catalog[model].model;
+    run={model,build,profile:large?"strict":model==="V1"?"local":"standard",mode,
       start:ms(t),captured:0,frames:0,gaps:0,maxDelay:0,events:[],state:"started"};
     doc.runs.push(run);previous=null;
   }

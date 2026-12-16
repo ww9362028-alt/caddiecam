@@ -4,6 +4,9 @@
   "use strict";
   const gallery={"model":"36cdcba7493690a665adab7bf14c8b9de9f514871e749a850cf867690c641bd8","clips":{"D17":{"sha256":"4be79c21349c69cf7d145b939b36879e203f7f03bd10df5a69abddb6b101b560","count":108,"events":[{"kind":"ready","at":6.0,"club":null},{"kind":"swing","at":9.0,"ready":6.0},{"kind":"result","at":10.25,"onset":9.0,"ready":6.0,"club":null,"outcome":"hit","reason":"挥杆动作与击球声一致","contact":9.420000076293945}]},"D57":{"sha256":"d7b7bb6b0ca3a3ce8a40c47fb1372e919fa9dc456185dd463be87532e8adabd0","count":80,"events":[{"kind":"ready","at":1.125,"club":"iron"},{"kind":"swing","at":6.375,"ready":1.125},{"kind":"result","at":7.625,"onset":6.375,"ready":1.125,"club":"iron","outcome":"hit","reason":"挥杆动作与击球声一致","contact":6.414999961853027}]},"D62":{"sha256":"7735d6ea182f42949f3fb7a4d85c1541194dfa847ed5eadbf05c941cabc0a584","count":109,"events":[{"kind":"swing","at":2.125,"ready":null},{"kind":"ready","at":4.75,"club":"iron"},{"kind":"result","at":4.875,"onset":2.125,"ready":null,"club":"iron","outcome":"unknown","reason":"触球证据不足，请确认","contact":null},{"kind":"swing","at":9.125,"ready":4.75},{"kind":"result","at":10.375,"onset":9.125,"ready":4.75,"club":"iron","outcome":"hit","reason":"挥杆动作与击球声一致","contact":9.489999771118164}]},"M1":{"sha256":"f54714139a541de0f15eeb7d4f9a3d65815ea01c979c0339e823d4645d79955b","count":72,"events":[{"kind":"ready","at":2.125,"club":null},{"kind":"swing","at":5.375,"ready":2.125},{"kind":"result","at":6.625,"onset":5.375,"ready":2.125,"club":null,"outcome":"hit","reason":"挥杆动作与击球声一致","contact":5.619999885559082}]},"M14":{"sha256":"f569dc065d2d0be7737cac6c23b2129ea6068e41f94ae49d470c5a9066bf99c4","count":140,"events":[{"kind":"ready","at":2.375,"club":"iron"},{"kind":"swing","at":4.125,"ready":2.375},{"kind":"result","at":6.875,"onset":4.125,"ready":2.375,"club":"iron","outcome":"unknown","reason":"触球证据不足，请确认","contact":null},{"kind":"ready","at":7.5,"club":null},{"kind":"swing","at":9.25,"ready":7.5},{"kind":"result","at":12.0,"onset":9.25,"ready":7.5,"club":"iron","outcome":"unknown","reason":"触球证据不足，请确认","contact":null},{"kind":"ready","at":12.25,"club":"iron"},{"kind":"swing","at":13.125,"ready":12.25},{"kind":"result","at":14.375,"onset":13.125,"ready":12.25,"club":"iron","outcome":"hit","reason":"挥杆动作与击球声一致","contact":13.3100004196167}]}}};
   const large={"model":"40d07d21e11db51903c40bb40d87a614dd72638762442397d1e20f9c8407bf1b","profile":"strict","clips":{"D17":{"sha256":"4be79c21349c69cf7d145b939b36879e203f7f03bd10df5a69abddb6b101b560","count":324,"events":[{"kind":"ready","at":0.25,"club":null,"score":0.878972},{"kind":"swing","at":1.2083333333333333,"ready":0.25,"score":0.775082},{"kind":"result","at":2.3333333333333335,"onset":1.2083333333333333,"score":0.775082,"ready":0.25,"outcome":"unknown","reason":"已检测到挥杆，请确认是否击中。","club":null},{"kind":"ready","at":5.0,"club":null,"score":0.789754},{"kind":"swing","at":8.833333333333334,"ready":5.0,"score":0.811153},{"kind":"result","at":9.958333333333334,"onset":8.833333333333334,"score":0.811153,"ready":5.0,"outcome":"unknown","reason":"已检测到挥杆，请确认是否击中。","club":null}]},"D57":{"sha256":"d7b7bb6b0ca3a3ce8a40c47fb1372e919fa9dc456185dd463be87532e8adabd0","count":240,"events":[{"kind":"ready","at":0.8333333333333334,"club":null,"score":0.77056},{"kind":"swing","at":1.6666666666666667,"ready":0.8333333333333334,"score":0.769857},{"kind":"result","at":2.7916666666666665,"onset":1.6666666666666667,"score":0.769857,"ready":0.8333333333333334,"outcome":"unknown","reason":"已检测到挥杆，请确认是否击中。","club":null},{"kind":"ready","at":4.333333333333333,"club":null,"score":0.748269},{"kind":"swing","at":6.208333333333333,"ready":4.333333333333333,"score":0.812682},{"kind":"result","at":7.333333333333333,"onset":6.208333333333333,"score":0.812682,"ready":4.333333333333333,"outcome":"unknown","reason":"已检测到挥杆，请确认是否击中。","club":null}]},"D62":{"sha256":"7735d6ea182f42949f3fb7a4d85c1541194dfa847ed5eadbf05c941cabc0a584","count":327,"events":[{"kind":"ready","at":0.25,"club":null,"score":0.901021},{"kind":"swing","at":2.0,"ready":0.25,"score":0.822905},{"kind":"result","at":3.125,"onset":2.0,"score":0.822905,"ready":0.25,"outcome":"unknown","reason":"已检测到挥杆，请确认是否击中。","club":null},{"kind":"ready","at":5.0,"club":null,"score":0.84226},{"kind":"swing","at":9.041666666666666,"ready":5.0,"score":0.769698},{"kind":"result","at":10.166666666666666,"onset":9.041666666666666,"score":0.769698,"ready":5.0,"outcome":"unknown","reason":"已检测到挥杆，请确认是否击中。","club":null}]},"M1":{"sha256":"f54714139a541de0f15eeb7d4f9a3d65815ea01c979c0339e823d4645d79955b","count":216,"events":[{"kind":"ready","at":2.5,"club":null,"score":0.789969},{"kind":"swing","at":5.208333333333333,"ready":2.5,"score":0.859878},{"kind":"result","at":6.333333333333333,"onset":5.208333333333333,"score":0.859878,"ready":2.5,"outcome":"unknown","reason":"已检测到挥杆，请确认是否击中。","club":null}]},"M14":{"sha256":"f569dc065d2d0be7737cac6c23b2129ea6068e41f94ae49d470c5a9066bf99c4","count":420,"events":[{"kind":"ready","at":2.0833333333333335,"club":null,"score":0.775005},{"kind":"swing","at":4.083333333333333,"ready":2.0833333333333335,"score":0.834276},{"kind":"result","at":5.208333333333333,"onset":4.083333333333333,"score":0.834276,"ready":2.0833333333333335,"outcome":"unknown","reason":"已检测到挥杆，请确认是否击中。","club":null},{"kind":"ready","at":7.375,"club":null,"score":0.778706},{"kind":"swing","at":9.0,"ready":7.375,"score":0.823215},{"kind":"result","at":10.125,"onset":9.0,"score":0.823215,"ready":7.375,"outcome":"unknown","reason":"已检测到挥杆，请确认是否击中。","club":null},{"kind":"ready","at":11.875,"club":null,"score":0.795508},{"kind":"swing","at":12.958333333333334,"ready":11.875,"score":0.867173},{"kind":"result","at":14.083333333333334,"onset":12.958333333333334,"score":0.867173,"ready":11.875,"outcome":"unknown","reason":"已检测到挥杆，请确认是否击中。","club":null}]}}};
+  const v6={"model":"4cea1d53114f2d5bdd596963193cc37ff2731bb06dd2532f732eb8fac6d81b7f","profile":"standard","clips":{"D17":{"sha256":"4be79c21349c69cf7d145b939b36879e203f7f03bd10df5a69abddb6b101b560","count":324,"events":[{"kind":"swing","at":9.0,"ready":null},{"kind":"result","at":10.25,"onset":9.0,"ready":null,"club":"iron","outcome":"hit","contact":9.420000076293945,"reason":"挥杆动作与击球声一致"}]},"D57":{"sha256":"d7b7bb6b0ca3a3ce8a40c47fb1372e919fa9dc456185dd463be87532e8adabd0","count":240,"events":[{"kind":"ready","at":0.625,"club":null},{"kind":"swing","at":5.958333333333333,"ready":0.625},{"kind":"result","at":7.208333333333333,"onset":5.958333333333333,"ready":0.625,"club":"iron","outcome":"hit","contact":6.414999961853027,"reason":"挥杆动作与击球声一致"}]},"D62":{"sha256":"7735d6ea182f42949f3fb7a4d85c1541194dfa847ed5eadbf05c941cabc0a584","count":327,"events":[{"kind":"ready","at":0.9166666666666666,"club":null},{"kind":"swing","at":2.0,"ready":0.9166666666666666},{"kind":"result","at":4.791666666666667,"onset":2.0,"ready":0.9166666666666666,"club":"iron","outcome":"unknown","contact":null,"reason":"触球证据不足，请确认"},{"kind":"ready","at":5.083333333333333,"club":null},{"kind":"swing","at":8.958333333333334,"ready":5.083333333333333},{"kind":"result","at":10.208333333333334,"onset":8.958333333333334,"ready":5.083333333333333,"club":"iron","outcome":"hit","contact":9.489999771118164,"reason":"挥杆动作与击球声一致"}]},"M1":{"sha256":"f54714139a541de0f15eeb7d4f9a3d65815ea01c979c0339e823d4645d79955b","count":216,"events":[{"kind":"ready","at":2.875,"club":null},{"kind":"swing","at":4.958333333333333,"ready":2.875},{"kind":"result","at":6.208333333333333,"onset":4.958333333333333,"ready":2.875,"club":null,"outcome":"hit","contact":5.619999885559082,"reason":"挥杆动作与击球声一致"}]},"M14":{"sha256":"f569dc065d2d0be7737cac6c23b2129ea6068e41f94ae49d470c5a9066bf99c4","count":420,"events":[{"kind":"ready","at":2.9166666666666665,"club":null},{"kind":"swing","at":3.875,"ready":2.9166666666666665},{"kind":"result","at":6.666666666666667,"onset":3.875,"ready":2.9166666666666665,"club":"iron","outcome":"unknown","contact":null,"reason":"触球证据不足，请确认"},{"kind":"ready","at":7.375,"club":null},{"kind":"swing","at":8.833333333333334,"ready":7.375},{"kind":"result","at":11.625,"onset":8.833333333333334,"ready":7.375,"club":"iron","outcome":"practice","contact":null,"reason":"挥杆后白球仍在原位"},{"kind":"ready","at":12.125,"club":null},{"kind":"swing","at":12.666666666666666,"ready":12.125},{"kind":"result","at":13.916666666666666,"onset":12.666666666666666,"ready":12.125,"club":"iron","outcome":"hit","contact":13.3100004196167,"reason":"挥杆动作与击球声一致"}]}}};
+  const catalog={"V5":gallery,"V6":v6,"V7-large":large};
+  const paths={"V5":"v5","V6":"v6","V7-large":"v7"};
   const endpoint="https://caddiecamgolf.nat100.top/";
   const spki="MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1ZNueAh5seq1nzqNpbu8tjEK7NlArf0P0G7vIVXg/LZtiHM7YmHZ/mfBRWCX0nTqkr+FUpPe5ipF7pwKEkTTsovEJn9HvMB4M+JBbTt7UDOeiPVDiGS40sMmddskZyHiyBnzJ27k7IcwTMA+WrXNgY/Ohia5YOcUat82Jp2Ve0jNBGGVvtJ4fAalgd6nKHQROVBMiv4gVoJnqOTelIuJ4Rf/f5pdQlrQjQqVLYDXrTkF2y9rnYTB4h8rgN5y+hfeY7i9Reu9KAjFs7KtPSr0RuoAQKUFHJ+7gslsu1lY0Z5nQYYRz31E5yRHC416IJfYTc/mNnebTqINxpbYqC90IwIDAQAB";
   const te=new TextEncoder();
@@ -15,7 +18,7 @@
     return data;
   }
   async function keys(version){
-    const label=version==="V7-large"?"caddie-v7":"caddie-v5";
+    const label="caddie-"+paths[version];
     if(!self.crypto?.subtle) throw failure("请在 HTTPS 公网页面联网识别");
     const pub=await crypto.subtle.importKey("spki",Uint8Array.from(atob(spki),c=>c.charCodeAt(0)),{name:"RSA-OAEP",hash:"SHA-256"},false,["encrypt"]);
     const raw=crypto.getRandomValues(new Uint8Array(32));
@@ -36,8 +39,8 @@
     const result=await crypto.subtle.decrypt({name:"AES-GCM",iv,additionalData:te.encode(keys.label+"/out")},keys.aes,bytes.slice(12));
     const value=JSON.parse(new TextDecoder().decode(result));
     if(value.error)throw failure(value.error==="busy"?keys.version+" 当前繁忙，请稍后重试":keys.version+" 连接已结束，请重试");
-    const expected=keys.version==="V7-large"?large:gallery;
-    if(value.version!==keys.version || value.model!==expected.model.slice(0,12) || (expected===large && value.profile!=="strict"))throw failure(keys.version+" 版本已更新，请刷新网页");
+    const expected=catalog[keys.version];
+    if(value.version!==keys.version || value.model!==expected.model.slice(0,12) || (expected.profile && expected.profile!==value.profile))throw failure(keys.version+" 版本已更新，请刷新网页");
     return value;
   }
   function sound(voice,t,last){
@@ -55,7 +58,7 @@
   }
   class Channel {
     constructor(version){
-      this.url=endpoint+(version==="V7-large"?"v7/":"v5/");
+      this.url=endpoint+paths[version]+"/";
       this.pending=[];this.aborts=new Set();this.closed=false;
       this.key=keys(version);this.ready=this.open();
       this.ready.catch(()=>{});
@@ -120,7 +123,7 @@
   }
   class Session {
     constructor(update,failed,version="V5"){
-      this.version=version;this.large=version==="V7-large";
+      this.version=version;this.large=version==="V7-large";this.highRate=this.large || version==="V6";
       this.channel=new Channel(version);
       this.update=update;this.failed=failed;
       this.canvas=document.createElement("canvas");
@@ -155,7 +158,7 @@
       if(this.closed || this.final || (this.last!=null && t<=this.last+.012))return;
       const a=video.videoWidth,b=video.videoHeight;
       if(!a || !b)return;
-      if(this.queue.length>=(this.large?85:36)){this.error(this.version+" 网络积压，请重试");return}
+      if(this.queue.length>=(this.highRate?85:36)){this.error(this.version+" 网络积压，请重试");return}
       const scale=192/Math.max(a,b);
       let w=2*Math.max(24,Math.round(a*scale)),h=2*Math.max(24,Math.round(b*scale));
       if(this.large){
@@ -181,12 +184,18 @@
         }catch{this.error("无法读取当前画面")}
       },"image/jpeg",this.large?.86:.9);
     }
-    pump(){
-      if(this.closed || this.finalSent || this.inProgress>=(this.large?4:3))return;
+    pump(flush=false){
+      if(this.closed || this.finalSent || this.inProgress>=(this.highRate?4:3))return;
       const available=this.queue.findIndex(j=>!j.bytes);
-      let n=Math.min(this.large?8:4,available<0?this.queue.length:available);
+      let n=Math.min(this.highRate?8:4,available<0?this.queue.length:available);
       while(n>1 && this.queue.slice(0,n).reduce((s,x)=>s+x.bytes.length,5)>300000)n--;
       if(!n && (!this.final || this.queue.length))return;
+      // V6 uses a bounded microbatch. Flush the tail on pause, sparse cameras or end of file.
+      if(this.version==="V6" && n<5 && !this.final && !flush){
+        if(!this.debounce)this.debounce=setTimeout(()=>{this.debounce=0;this.pump(true)},150);
+        return;
+      }
+      clearTimeout(this.debounce);this.debounce=0;
       const batch=this.queue.splice(0,n);
       const done=this.final && !this.queue.length;
       const seq=this.seq++;
@@ -220,7 +229,8 @@
     }
     stop(){
       if(this.closed)return;
-      if(this.large && !this.ack && this.seq>0){
+      clearTimeout(this.debounce);
+      if(this.highRate && !this.ack && this.seq>0){
         // Best-effort cancellation frees GPU state on an in-camera model change.
         const c=this.channel,seq=this.seq;
         c.key.then(k=>packet(k,seq,2,[])).then(body=>fetch(c.url+"analyze",{method:"POST",body,headers:{"Content-Type":"text/plain"},cache:"no-store",keepalive:true,credentials:"omit",redirect:"error",referrerPolicy:"no-referrer"})).catch(()=>{});
@@ -234,5 +244,5 @@
       this.failed(msg?.startsWith(this.version)?msg:this.version+" 连接失败，请重试或选择 V1 本机识别");
     }
   }
-  self.V5Cloud={Session,gallery,large};
+  self.V5Cloud={Session,gallery,large,v6,catalog};
 })();
