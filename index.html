@@ -154,6 +154,7 @@
   <h2 id="permissionTitle">使用 V5 联网识别？</h2>
   <p id="sendInfo"></p>
   <p id="permissionScope"></p>
+  <label class="switch" id="impactOption" hidden><input type="checkbox" id="impactSound" autocomplete="off" checked>结合声音判断是否击中（推荐）</label>
   <label class="switch" id="shareOption" hidden><input type="checkbox" id="shareTest" autocomplete="off"><span id="shareLabel"></span></label>
   <p id="shareDetail"></p>
   <div class="row"><button id="cancelV5">使用 V1</button><button id="approveV5" class="primary">同意并继续</button></div>
@@ -164,7 +165,7 @@
   <p>V1 在本机运行。V5、V6 和 V7-large 使用项目服务器。内置样片直接回放对应模型预先算出的结果，不会外发手机画面。选择自己的录像或相机时，会在首次联网分析前征得你的同意。</p>
   <p>切换后，历史视频从头播放，各个模型分别保留本次记录。实时拍摄中切换，完整录像继续保存。联网识别有延迟，短片可能晚于起杆，建议保留完整录像。</p>
   <p>V5 每秒最多分析 8 帧，V6 每秒最多分析 30 帧。两者都结合缩小画面与同步声音识别挥杆、击球和试挥，识别时仅在服务器内存处理。帧率受设备和网络影响。</p>
-  <p>V7-large 每秒最多采样 30 帧，只识别准备和挥杆。触球和杆型请手动确认。联网测试会保留预测分数、事件和时间点，不保存识别画面。分享录像后可按回执号复盘。</p>
+  <p>V7-large 每秒最多采样 30 帧。挥杆后结合画面、球位和击球声判断是否击中，请等约 1 至 3 秒。关掉声音识别后只用画面。证据不足会标为待确认，可点记录修改，杆型选填。联网测试保留预测分数、事件和时间点，识别画面和声音只在内存中处理。另行分享原片后可按回执号复盘。</p>
   <h3>现场拍摄</h3>
   <p>将手机固定在胸前或第一人称机位，建议横向取景。点击「开始拍摄」，站稳瞄球约 2 秒再挥杆，收杆后保持约 3 秒。使用耳机可以减少播报声干扰。</p>
   <h3>保存与回放</h3>
@@ -192,8 +193,8 @@
 <script src="voice.js"></script>
 <script src="record.js?rev=d8bb9e185c33"></script>
 <script src="upload.js?rev=8394c79bf456"></script>
-<script src="v5.js?rev=8308220ed77a"></script>
-<script src="review.js?rev=1f9e7bb0607b"></script>
-<script src="app.js?rev=edfc629d1812"></script>
+<script src="v5.js?rev=332ca05107e7"></script>
+<script src="review.js?rev=6ccc21cc18af"></script>
+<script src="app.js?rev=eb895b26a825"></script>
 </body>
 </html>

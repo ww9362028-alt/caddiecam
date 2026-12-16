@@ -53,13 +53,20 @@ function stage(title,badge,on=true) {
   $("stageStatus").textContent=badge;
   $("stageStatus").classList.toggle("active",on);
 }
+function missingDecision(s){
+  return !s || s.outcome==="unknown" || (s.model!=="V7-large" && !s.club);
+}
+function decisionText(s){
+  if(s?.model==="V7-large")return {hit:"已击中",practice:"空挥",unknown:"待确认"}[s.outcome];
+  return outcomes[s?.outcome];
+}
 function readout(shot){
-  $("outcome").textContent=outcomes[shot?.outcome] || "—";
-  $("club").textContent=shot ? shot.name || clubNames[shot.club] || "待补充" : "—";
+  $("outcome").textContent=decisionText(shot) || "—";
+  $("club").textContent=shot ? shot.name || clubNames[shot.club] || (shot.model==="V7-large"?"选填":"待补充") : "—";
   $("changeClub").hidden=!shot || !!active;
 }
 function formatShot(shot) {
-  return outcomes[shot.outcome]+" · "+(shot.name || clubNames[shot.club] || "未识别杆型");
+  return decisionText(shot)+(shot.model==="V7-large" && !shot.club?"":" · "+(shot.name || clubNames[shot.club] || "未识别杆型"));
 }
 function renderLog(){
   const log=$("events");
@@ -72,7 +79,7 @@ function renderLog(){
   if(!shots.length) log.append(node("p","挥杆后可在这里查看记录、修改结果。","empty"));
   shots.forEach((s,i)=>{
     const item=action("",()=>beginEdit(s),"item");
-    const pending=(!s.club || s.outcome==="unknown" || s===active) && !s.feedback;
+    const pending=(missingDecision(s) || s===active) && !s.feedback;
     const reason=s.outcome===s.detectedOutcome ? s.reason : "原判断为"+outcomes[s.detectedOutcome];
     item.append(node("b",(s.model||"V1")+" · "+clock(s.onset)),node("span",formatShot(s)),node("small",reason),node("span","","spacer"),
       node("em",s.feedback || (pending?"待确认":"已记录"),pending?"pending":""));
@@ -113,7 +120,7 @@ function showPending(shot){
   const ready=state==="ready";
   stage(ready ? messages.ready : messages.swing,ready ? "准备中" : "挥杆中");
   readout(shot);
-  if(!ready) return say(large()?"已检测到挥杆，触球待确认。":"正在判断空挥或击球。");
+  if(!ready) return say(large()?"检测到挥杆，正在判断是否击中。":"正在判断空挥或击球。");
   if(shot.feedback) return say("当前用杆已更新，等待起杆。");
   say(shot.question || "正在观察起杆动作。");
 }
@@ -151,7 +158,7 @@ function beginPreparation(e){
   });
 }
 function showResult(shot){
-  stage(messages[shot.outcome],outcomes[shot.outcome]);
+  stage(shot.model==="V7-large" && shot.outcome==="hit"?"已击中球":messages[shot.outcome],decisionText(shot));
   readout(shot);
   if(!shot.manualClub && shot.readyClub && shot.readyClub!==shot.club){
     return say("挥杆后已将"+clubNames[shot.readyClub]+"修正为"+clubNames[shot.club]+"。");
@@ -197,7 +204,7 @@ function handleEvent(e){
     hideChoices();
     if(wait){
       video.pause();
-      $("yes").disabled=!shot.club || shot.outcome==="unknown";
+      $("yes").disabled=missingDecision(shot);
       $("confirmBox").hidden=false;
       if($("yes").disabled) edit();
     }
@@ -225,7 +232,7 @@ function beginEdit(shot){
   readout(shot);
   edit();
   stage(shot===inFlight ? "修改当前用杆" : "修改第 "+(shots.indexOf(shot)+1)+" 次挥杆","修改中");
-  say("选择球杆，或直接说出杆号。");
+  say(shot.model==="V7-large"?"请选择击球或空挥，球杆可选填。":"选择球杆，或直接说出杆号。");
   updatePlay();
   $("editBox").scrollIntoView?.({block:"nearest"});
 }
@@ -241,7 +248,7 @@ function resolveShot(feedback,voiceKey){
   if(!active) return;
   const shot=active;
   const underway=shot===inFlight;
-  if(feedback!=="已跳过" && (!shot.club || shot.outcome==="unknown")) {
+  if(feedback!=="已跳过" && missingDecision(shot)) {
     edit();
     say(shot.outcome==="unknown" ? "请补充是空挥还是击球。" : "请补充球杆类型。");
     return;
@@ -315,7 +322,7 @@ function command(input){
       shot.outcome=parsed.outcome;
       break;
   }
-  if(shot!==inFlight && (!shot.club || shot.outcome==="unknown"))Review.correction({...shot,feedback:"修改中"});
+  if(shot!==inFlight && missingDecision(shot))Review.correction({...shot,feedback:"修改中"});
   renderLog();
   readout(shot);
   resolveShot("已修改","updated");
@@ -334,7 +341,7 @@ $("cancelEdit").onclick=()=>{
   }
   $("editBox").hidden=true;
   $("confirmBox").hidden=false;
-  $("yes").disabled=!active?.club || active?.outcome==="unknown";
+  $("yes").disabled=missingDecision(active);
   say("可以确认、跳过或输入杆号。","again");
 };
 document.querySelectorAll(".quick button").forEach(b=>b.onclick=()=>command(b.textContent));
@@ -445,7 +452,7 @@ function setPlaybackMode(step){
     showResult(shot);
     renderLog();
   }else if(state==="idle"){
-    say(step?"每杆结束后暂停，确认或修改后继续。":"准备时播报杆型，同一杆型只问一次。");
+    say(step?"每杆结束后暂停，确认或修改后继续。":large()?"挥杆后自动判断是否击中，点记录可以修改。":"准备时播报杆型，同一杆型只问一次。");
   }
 }
 $("continuous").onclick=()=>setPlaybackMode(false);
@@ -1006,8 +1013,8 @@ function showModel(){
   $("modelPanel").dataset.model=model;
   $("consentOff").hidden=permitted!==model;
   $("modelInfo").textContent=!cloud()?"画面和声音在本机分析。":gallery()?
-    (large()?"样片回放 · V7-large 识别准备和挥杆，触球待确认。":"内置样片按原片时间回放 "+model+" 已计算的结果。"):
-    (large()?"最高 30 帧/秒 · 识别准备和挥杆，触球待确认。":model==="V6"?"最高 30 帧/秒 · 联网识别挥杆、击球和试挥。":"每秒最多采样 8 帧，联网分析，断网可切回 V1。");
+    (large()?"样片回放 · V7-large 自动区分击球和空挥。":"内置样片按原片时间回放 "+model+" 已计算的结果。"):
+    (large()?(permitted===model && !impactEnabled?"仅用画面 · 自动判断击球和空挥。":"最高 30 帧/秒 · 自动判断击球和空挥。"):model==="V6"?"最高 30 帧/秒 · 联网识别挥杆、击球和试挥。":"每秒最多采样 8 帧，联网分析，断网可切回 V1。");
   statusModel(!cloud()?"本机识别":gallery()?"样片回放":"联网识别");
 }
 function stopV5(){
@@ -1021,9 +1028,11 @@ function askCloud(callback,target=model){
   }
   const big=target==="V7-large",camera=mode==="live";
   const entry=Review.owner();
+  $("impactOption").hidden=!big;
+  $("impactSound").checked=true;
   $("permissionTitle").textContent="使用 "+target+" 联网识别？";
   $("sendInfo").textContent=big?
-    "每秒加密发送最多 30 帧缩小画面，不发送识别音频。服务器保存预测分数、事件和时间点，供项目组排查漏检和误报。":
+    "每秒加密发送最多 30 帧缩小画面。勾选声音识别后，也会发送同步声音。识别画面和声音只在内存中处理，项目组保留分数和时间点用于复盘。":
     "每秒加密发送最多 "+(target==="V6"?30:8)+" 帧缩小画面和同步声音。"+target+" 仅在服务器内存中处理这些画面和声音。";
   $("shareOption").hidden=!big || (camera?$("autoUpload").checked:!entry || !!Intake.receipt(entry.id));
   $("shareTest").checked=false;
@@ -1031,16 +1040,17 @@ function askCloud(callback,target=model){
   $("shareDetail").textContent="视频含原声。分享后项目组可查看原片、模型、时间点与本次测试的修改。请先取得拍摄和分享许可。";
   if($("shareOption").hidden)$("shareDetail").textContent=camera && $("autoUpload").checked?
     "你已开启拍完自动上传，停拍后会分享含原声的完整录像、预测和修改。":"原视频上传单独授权。请先取得画面和声音中其他人的同意。";
-  $("permissionScope").textContent="识别授权仅在本页有效，切回 V1 可停止联网识别。"+(big?" V7-large 不判断是否击球。":"");
+  $("permissionScope").textContent="识别授权仅在本页有效，切回 V1 可停止联网识别。"+(big?" 取消声音识别后仅用画面，证据不足会提示待确认。":"");
   awaitingConsent={callback,target,camera,entry};
   $("permissionV5").showModal();
 }
-let shareNextCapture=false;
+let shareNextCapture=false,impactEnabled=false;
 $("approveV5").onclick=()=>{
   const request=awaitingConsent;awaitingConsent=null;
   $("permissionV5").close();
   if(!request)return;
   permitted=request.target;
+  impactEnabled=permitted==="V7-large" && $("impactSound").checked;
   const share=!$("shareOption").hidden && $("shareTest").checked;
   if(share && request.camera)shareNextCapture=true;
   showModel();request.callback();
@@ -1138,9 +1148,9 @@ function analyzeV5(t){
       if(mode==="history")video.pause();
       say(msg+(capture?"。完整录像仍在本机保存。":"。点播放重试，或切换 V1。"));
       toast(model+" 连接中断，可切回 V1");
-    },serving);
+    },serving,!large() || impactEnabled);
     remote=session;statusModel("正在连接…");
-    if(!large() && mode==="history" && source?.blob)session.useFileClock(source.blob,video.duration);
+    if(mode==="history" && source?.blob)session.useFileClock(source.blob,video.duration);
   }
   remote.capture(video,voice,t);
 }
