@@ -233,7 +233,7 @@
   if (typeof model === "undefined" || typeof video === "undefined") return;
   const el = id => document.getElementById(id);
   const toggle=el("headToggle"), info=el("headInfo"), result=el("headResult"), consent=el("headConsent");
-  const clips={"D62":"iiiiiii-------------iiii-------ii---------i-----i------","D57":"pppppppppppppppppppppppppppppp-ppp-p----","D17":"---w-------w----------------------------p-ww----------","M1":"---wwwwwwwwwwwwwwwww----------------","M14":"iiiiiiiiiiiiiiii--------i-i-iiiiiiii------iiiiiiii--------------------"};
+  const clips={"D62":"iiiiiii----------------i------------------i-----i------","D57":"-ppppppppppppppppppppppppppppp-pp--p----","D17":"---w-------w----------------------------p-ww----------","M1":"---wwwwwwwwwwwwwwwww----------------","M14":"-iiiiiiiiiiiiiii--------i-i-iiiiiiii------iiiiiiii--------------------"};
   const names={i:"铁杆", w:"木杆", p:"推杆"};
   const icons={i:"M14 2 10 17 4 17 Q2 21 5 21 L11 20 Q13 20 13 17",w:"M15 2 11 15 Q2 13 3 18 Q3 23 10 21 Q15 20 13 16",p:"M14 2 10 17 M4 17 H15 V20 H4 Z"};
   const galleryKey=()=>mode==="history" && !source?.blob && Object.prototype.hasOwnProperty.call(clips,source?.key) ? source.key : null;
@@ -242,7 +242,7 @@
   const canvas=document.createElement("canvas");
   let enabled=new URLSearchParams(location.search).get("head")==="head-V1";
   let granted=false, key=null, task=null, series=0, sequence=0, timer=null, error=false;
-  let point=-1, last=-1, stable="", seen=[], after=0, previous=null;
+  let point=-1, last=-1, stable="", confirmed="", seen=[], after=0, previous=null;
   const active=()=>enabled && (!!galleryKey() || granted);
   function display(code) {
     if (result.dataset.family===code) return;
@@ -267,7 +267,7 @@
     series++;
     task?.abort();
     task=null;
-    seen=[];stable="";point=last=-1;after=0;error=false;
+    seen=[];stable=confirmed="";point=last=-1;after=0;error=false;
     display("");describe();
   }
   function off(){
@@ -290,9 +290,11 @@
     if(!code)return;
     if(code!==stable && stable){stable="";display("")}
     if(seen.length && seen[seen.length-1].code!==code)seen=[];
-    if(seen.length)stable=code;
+    // Require an extra confirmation to change clubs shortly after a confident reading.
+    const changingClub=confirmed && confirmed!==code && t>=last && t-last<=6;
+    if(seen.length>=(changingClub?2:1))stable=code;
     seen.push({t,code});
-    if(stable){last=t;display(stable)}
+    if(stable){last=t;confirmed=stable;display(stable)}
   }
   function bytes(...pieces){
     const v=new Uint8Array(pieces.reduce((s,p)=>s+p.byteLength,0));
@@ -351,7 +353,7 @@
       if(performance.now()-started<1100 && Math.abs(video.currentTime-t)<1.1)
         observe(t,({iron:"i",wood:"w",putter:"p"})[r.club]||"");
     } catch {
-      if(epoch===series){error=true;key=null;seen=[];stable="";display("");after=performance.now()+2200;describe()}
+      if(epoch===series){error=true;key=null;seen=[];stable=confirmed="";display("");after=performance.now()+2200;describe()}
     } finally {
       clearTimeout(timeout);
       if(task===ctrl)task=null;

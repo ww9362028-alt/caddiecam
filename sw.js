@@ -1,4 +1,4 @@
-const NAME="caddie-mobile-e5661e5a0036";
+const NAME="caddie-mobile-fd1a34be50da";
 // Only save resources the visitor has actually used. Never request the entire
 // gallery during install, and leave the currently playing media stream alone.
 self.addEventListener("install",event=>event.waitUntil(self.skipWaiting()));
