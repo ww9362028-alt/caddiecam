@@ -85,7 +85,7 @@ function hideChoices(){
   $("numbers").replaceChildren();
 }
 function clearRun(){
-  stopV5();
+  Review.end();stopV5();
   version++;
   voice.stopListening?.();
   voice.silence();
@@ -113,7 +113,7 @@ function showPending(shot){
   const ready=state==="ready";
   stage(ready ? messages.ready : messages.swing,ready ? "准备中" : "挥杆中");
   readout(shot);
-  if(!ready) return say("正在判断空挥或击球。");
+  if(!ready) return say(large()?"已检测到挥杆，触球待确认。":"正在判断空挥或击球。");
   if(shot.feedback) return say("当前用杆已更新，等待起杆。");
   say(shot.question || "正在观察起杆动作。");
 }
@@ -124,7 +124,7 @@ function beginPreparation(e){
   hideChoices();
   const same=e.club && lastClub?.club===e.club;
   const shot=inFlight={readyClub:e.club,club:e.club,name:same ? lastClub.name : undefined};
-  if(!same) {
+  if(!same && !large()) {
     shot.question=e.club ? "使用的是"+clubNames[e.club]+"，您需要修改吗？" : "暂时没看清球杆，请补充杆号。";
   }
   showPending(shot);
@@ -160,6 +160,7 @@ function showResult(shot){
 }
 function handleEvent(e){
   if(!e) return;
+  if(!cloud())Review.add(e);
   state=e.kind;
   if(state==="ready"){
     beginPreparation(e);
@@ -173,7 +174,7 @@ function handleEvent(e){
     inFlight=null;
     // Late visual evidence may refine the estimate, but a correction entered
     // at address belongs to this shot and has priority over both estimates.
-    const shot={...e,...swing,model,detectedClub:e.club,detectedOutcome:e.outcome};
+    const shot={...e,...swing,model,runIndex:Review.index(),detectedClub:e.club,detectedOutcome:e.outcome};
     if(!shot.manualClub && e.club && shot.club!==e.club) {
       shot.club=e.club;
       delete shot.name;
@@ -247,6 +248,7 @@ function resolveShot(feedback,voiceKey){
   }
   const resume=resumeAfterEdit || !reviewing;
   shot.feedback=feedback;
+  Review.correction(shot);
   if(underway || shot===shots.at(-1)) rememberClub(shot);
   Recordings.amend(shot).catch(()=>toast("记录已修改，无法更新本机短片标签。"));
   stage(feedback,feedback);
@@ -313,6 +315,7 @@ function command(input){
       shot.outcome=parsed.outcome;
       break;
   }
+  if(shot!==inFlight && (!shot.club || shot.outcome==="unknown"))Review.correction({...shot,feedback:"修改中"});
   renderLog();
   readout(shot);
   resolveShot("已修改","updated");
@@ -415,7 +418,7 @@ $("helpButton").onclick=()=>{
 };
 $("close").onclick=()=>$("guide").close();
 $("downloadLog").onclick=()=>{
-  const blob=new Blob([JSON.stringify({video:$("sourceTitle").textContent,model,shots},null,2)],{type:"application/json"});
+  const blob=new Blob([JSON.stringify({video:$("sourceTitle").textContent,model,shots,test:Review.current()},null,2)],{type:"application/json"});
   const link=node("a");
   link.download="CaddieCam-"+Date.now()+".json";
   link.href=URL.createObjectURL(blob);
@@ -491,6 +494,7 @@ function selectSource(item,auto=false) {
   resetVideo();
   modeUI("history");
   source=item;
+  Review.open(item.entry||null);
   showModel();
   $("sourceTitle").textContent=item.title;
   if(item.key) video.poster=asset("assets/clips/"+item.key+".jpg");
@@ -505,9 +509,9 @@ function selectSource(item,auto=false) {
 }
 async function play(){
   if(mode!=="history") return;
-  if(model==="V5" && !gallery() && !permitted)return askCloud(play);
-  if(model==="V5" && (v5Failed || (remote && pauseAt && Date.now()-pauseAt>34000))){
-    stopV5();inFlight=null;state="idle";lastSample=null;nextTick=0;showModel();
+  if(cloud() && !gallery() && permitted!==model)return askCloud(play);
+  if(cloud() && (v5Failed || (remote && pauseAt && Date.now()-pauseAt>34000))){
+    Review.end("restart");stopV5();inFlight=null;state="idle";lastSample=null;nextTick=0;showModel();
   }
   pauseAt=0;
   if(active){
@@ -550,7 +554,7 @@ video.onplay=()=>{
   if(mode==="history" && active) video.pause();
   updatePlay();
 };
-video.onpause=()=>{pauseAt=Date.now();buffering();updatePlay()};
+video.onpause=()=>{if(mode==="history" && !video.ended)Review.pause();pauseAt=Date.now();buffering();updatePlay()};
 video.onwaiting=()=>{if(mode==="history" && !video.paused) buffering("正在缓冲…")};
 video.onprogress=()=>{
   if(mode!=="history" || video.paused || $("bufferHint").hidden || !video.buffered?.length || !Number.isFinite(video.duration))return;
@@ -579,8 +583,8 @@ video.ontimeupdate=()=>{
 $("seek").oninput=()=>{
   version++;
   analyzer.reset();
-  stopV5();showModel();
-  if(model==="V5" && gallery()){
+  Review.end("seek");stopV5();showModel();
+  if(gallery()){
     const start=Number($("seek").value);
     cursor=gallery().events.filter(e=>e.at<start).length;
   }
@@ -599,12 +603,13 @@ $("seek").oninput=()=>{
 };
 video.onended=async()=>{
   if(mode!=="history") return;
-  if(model==="V5"){
+  if(cloud()){
     const epoch=version;
     await finishV5();
     if(version!==epoch || v5Failed)return;
   }else if(video.currentTime-(lastSample ?? 0)>.55) frameGap=true;
   else handleEvent(analyzer.finish(video.currentTime));
+  Review.end("complete");
   if(!active){
     inFlight=null;
     if(frameGap) {
@@ -622,7 +627,7 @@ video.onended=async()=>{
   updatePlay();
 };
 video.onerror=()=>{
-  buffering();
+  Review.end("interrupted");buffering();
   if(mode==="history" && video.getAttribute("src")){
     stage("视频无法播放","读取失败",false);
     say(source?.key ? "样片加载失败，点播放重试。" : "请选择手机支持的 MP4、MOV 或 WebM 文件。");
@@ -638,12 +643,14 @@ function inspectFrame(mediaTime){
   if(video.paused || video.seeking || video.readyState<2 || changing) return;
   const t=mode==="live" ? (performance.now()-cameraStart)/1000 : mediaTime;
   if(!Number.isFinite(t) || t+.0001<nextTick) return;
-  if(mode==="history" && !(model==="V5" && gallery()) && lastSample!==null && t-lastSample>.55) frameGap=true;
+  if(mode==="history" && !gallery() && lastSample!==null && t-lastSample>.55) frameGap=true;
   lastSample=t;
-  nextTick=(Math.floor(8*t+.0008)+1)/8;
+  // One observation per presented frame. Tolerate small jitter in 29.97 fps sources.
+  nextTick=large()?Math.max(t+.012,Math.min(t+1/30,nextTick+1/30)):(Math.floor(8*t+.0008)+1)/8;
   if(mode==="live") $("timer").textContent=clock(t);
   try {
-    if(model==="V5"){analyzeV5(t);return}
+    if(!gallery() && (!cloud() || (permitted===model && !v5Failed)))Review.frame(t);
+    if(cloud()){analyzeV5(t);return}
     ctx.drawImage(video,0,0,canvas.width,canvas.height);
     const rgba=ctx.getImageData(0,0,canvas.width,canvas.height).data;
     handleEvent(analyzer.frame(rgba,t,voice.impact()));
@@ -676,20 +683,23 @@ if(!intakeReady){
 }
 function offerUpload(entry){
   if(transferring || needsRetry)return;
+  $("delivery").dataset.owner=entry.id;
   const receipt=Intake.receipt(entry.id);
   $("delivery").hidden=false;
   $("uploadProgress").hidden=true;
   $("uploadTitle").textContent=(entry.picked?"本机视频":entry.shot?"挥杆短片":"完整录像")+" · "+sizeLabel(entry);
-  $("uploadMessage").textContent=receipt?"后台已收到 · "+receipt:"仅在本机，上传后项目组可查看。";
+  $("uploadMessage").textContent=receipt?"后台已收到 · "+receipt:"视频仅保存在本机。分享后项目组可复盘原片、预测和修改。";
   $("uploadAction").hidden=!!receipt;
-  $("uploadAction").textContent=intakeReady?"上传到后台":"打开公网版";
+  $("uploadAction").textContent=intakeReady?"分享测试":"打开公网版";
   $("uploadAction").onclick=()=>intakeReady?enqueueUpload(entry):window.open("https://ww9362028-alt.github.io/caddiecam/play.html","_blank","noopener");
 }
 function enqueueUpload(entry,auto=false){
   if(!intakeReady)return toast("请用 HTTPS 公网版上传。");
   if(Intake.receipt(entry.id))return toast("这段录像已上传。");
   if(uploads.some(e=>e.id===entry.id))return toast("这段录像正在上传或排队。");
-  if(!auto && !confirm("将这段视频和现场声音加密上传给项目组？请确认已获得拍摄和分享许可。"))return;
+  if(!auto && !confirm("将原视频（含声音）、本次测试的模型、预测和修改加密分享给项目组？仅分享这段视频，请确认已获得拍摄和分享许可。"))return;
+  if(Review.owner()?.id===entry.id)entry=Review.owner();
+  Review.prepare(entry);
   uploads.push(entry);
   if(transferring)return toast("已加入上传队列。");
   runUploads();
@@ -700,6 +710,7 @@ async function runUploads(){
   let failed;
   while(uploads.length){
     const entry=uploads[0];
+    $("delivery").dataset.owner=entry.id;
     const progress=$("uploadProgress"),message=$("uploadMessage"),btn=$("uploadAction");
     $("delivery").hidden=false;
     $("uploadTitle").textContent=(entry.shot?"挥杆短片":entry.picked?"本机视频":"完整录像")+" · "+sizeLabel(entry);
@@ -712,7 +723,7 @@ async function runUploads(){
         progress.value=percent;
         message.textContent=(retry?"正在重连":"正在上传")+" "+percent+"% · 请保持页面打开";
       });
-      message.textContent="后台已收到 · 回执 "+receipt;
+      showReceipt(entry,receipt);
       toast("录像已上传");
     }catch(err){
       failed={entry,msg:err.publicMessage||"上传未完成，可重试。"};
@@ -734,6 +745,26 @@ async function runUploads(){
     toast("上传失败，录像仍在本机");
   }
 }
+function showReceipt(entry,receipt){
+  if($("delivery").dataset.owner!==entry.id)return;
+  const active=entry.test?.runs.at(-1)?.state==="started";
+  $("uploadMessage").textContent=!receipt || Intake.updating()?"预测记录同步中，请保持页面打开…":
+    (active?"视频已收到，分析结束后会更新预测":"视频与测试记录已收到")+" · 回执 "+receipt;
+}
+function pendingReview(entry){
+  if(!entry)return;
+  $("delivery").hidden=false;
+  $("uploadTitle").textContent="视频已收到，预测记录待更新";
+  $("uploadMessage").textContent="请保持页面打开，重试只会补传记录。";
+  const button=$("uploadAction");
+  button.hidden=false;button.textContent="补传记录";
+  button.onclick=async()=>{
+    try{
+      const receipt=await Intake.sync(entry);
+      if(receipt){button.hidden=true;$("uploadMessage").textContent="预测已更新 · 回执 "+receipt}
+    }catch{toast("记录补传失败，请检查网络")}
+  };
+}
 function notifySaved(entry){
   const link=downloadLink(entry);
   if(saveURL) URL.revokeObjectURL(saveURL);
@@ -743,7 +774,10 @@ function notifySaved(entry){
     (entry.shot?"已保存挥杆短片":"已保存完整录像"),link);
   toast(entry.temporary?"仅保留在本页，请下载":"录像已存入历史视频");
   if(!entry.shot){
-    if($("autoUpload").checked)enqueueUpload(entry,true);
+    if(mode==="live")Review.attached(entry);
+    const share=shareNextCapture || $("autoUpload").checked;
+    shareNextCapture=false;showShareOnce();
+    if(share)enqueueUpload(entry,true);
     else{needsRetry=false;offerUpload(entry)}
   }
 }
@@ -788,7 +822,7 @@ async function renderSaved(){
     const upload=action(sent?"已上传":"上传",()=>enqueueUpload(e));
     upload.disabled=!!sent;
     row.append(node("span",title+(e.temporary?"（临时）":"")+(sent?" · 回执 "+sent:"")),
-      action("回放",()=>{selectSource({title,blob:e.blob},true);offerUpload(e)}),
+      action("回放",()=>{selectSource({title,blob:e.blob,entry:e},true);offerUpload(e)}),
       link,upload,
       action("删除",async()=>{
         if(uploads.some(x=>x.id===e.id))return toast("请等上传完成后再删除。");
@@ -806,9 +840,9 @@ $("choose").onclick=()=>$("file").click();
 $("file").onchange=e=>{
   const file=e.target.files[0];
   if(file){
-    selectSource({blob:file,title:file.name},true);
-    needsRetry=false;
     const entry={id:"file-"+Date.now(),blob:file,picked:true};
+    selectSource({blob:file,title:file.name,entry},true);
+    needsRetry=false;
     if(transferring){toast("请等上传完成后再选择要上传的文件。"); e.target.value=""; return}
     offerUpload(entry);
   }
@@ -817,17 +851,19 @@ $("file").onchange=e=>{
 $("nativeCapture").onchange=async e=>{
   const file=e.target.files[0];
   if(!file) return;
-  selectSource({blob:file,title:"手机拍摄"},true);
-  notifySaved(await Recordings.save(file));
+  const entry=await Recordings.save(file,null,{schema:1,kind:"native",runs:[],edits:[],revision:0});
+  selectSource({blob:file,title:"手机拍摄",entry},true);
+  notifySaved(entry);
   e.target.value="";
 };
 
 async function toggleCamera(){
   if(changing) return;
   if(capture) return stopCamera();
-  if(model==="V5" && !permitted)return askCloud(toggleCamera);
+  if(cloud() && permitted!==model)return askCloud(toggleCamera);
   if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){
     toast("当前浏览器不支持实时取流，改用系统相机拍摄后分析。");
+    shareNextCapture=false;showShareOnce();
     $("nativeCapture").click();
     return;
   }
@@ -837,7 +873,7 @@ async function toggleCamera(){
   $("saveStatus").hidden=true;
   $("nativeButton").hidden=true;
   $("shoot").disabled=$("historyMode").disabled=$("cameraSelect").disabled=true;
-  $("modelV1").disabled=$("modelV5").disabled=true;
+  $("modelV1").disabled=$("modelV5").disabled=$("modelV7").disabled=true;
   let stream;
   try{
     voice.start();
@@ -854,6 +890,7 @@ async function toggleCamera(){
     await video.play();
     voice.setCamera(stream);
     capture=new Recordings.Capture(stream,notifySaved);
+    Review.open(null,"camera");
     cameraStart=performance.now();
     stream.getVideoTracks()[0].onended=()=>stopCamera();
     $("placeholder").hidden=true;
@@ -874,11 +911,12 @@ async function toggleCamera(){
     voice.setCamera(null);
     video.srcObject=null;
     $("nativeButton").hidden=false;
+    shareNextCapture=false;showShareOnce();
     stage("未能开启相机","相机未连接",false);
     say("请检查相机权限和占用情况，也可以选择历史视频。");
   }finally{
     changing=false;
-    $("modelV1").disabled=$("modelV5").disabled=false;
+    $("modelV1").disabled=$("modelV5").disabled=$("modelV7").disabled=false;
     $("shoot").disabled=false;
   }
 }
@@ -887,8 +925,8 @@ async function stopCamera(){
   changing=true;
   $("shoot").disabled=true;
   const session=capture;
-  $("modelV1").disabled=$("modelV5").disabled=true;
-  const drain=model==="V5"?finishV5():null;
+  $("modelV1").disabled=$("modelV5").disabled=$("modelV7").disabled=true;
+  const drain=cloud()?finishV5():null;
   if(model==="V1")handleEvent(analyzer.finish((performance.now()-cameraStart)/1000));
   capture=null;
   voice.setCamera(null);
@@ -897,19 +935,20 @@ async function stopCamera(){
   $("shoot").textContent="正在保存";
   try{
     // Stop all tracks immediately. Wait for any remaining recognition replies afterwards.
-    await Promise.all([session.stop(),drain]);
+    const finalize=Promise.resolve(drain).then(()=>Review.end(v5Failed?"interrupted":"complete"));
+    await session.stop(finalize,Review.current());
     if(!active) stage("拍摄结束","已结束",false);
-    if(v5Failed)say("V5 识别中断，已保留完整录像。");
+    if(v5Failed)say(model+" 识别中断，已保留完整录像。");
     else if(!shots.length) say("没有识别到完整挥杆，已保留原录像。");
   }catch(e){
-    toast("录像保存失败，请检查储存空间。");
+    shareNextCapture=false;showShareOnce();toast("录像保存失败，请检查储存空间。");
   }finally{
     video.srcObject=null;
     $("placeholder").hidden=false;
     $("shoot").innerHTML="<i></i>开始拍摄";
     $("shoot").classList.remove("stop");
     $("historyMode").disabled=$("cameraSelect").disabled=$("shoot").disabled=false;
-    $("modelV1").disabled=$("modelV5").disabled=false;
+    $("modelV1").disabled=$("modelV5").disabled=$("modelV7").disabled=false;
     changing=false;
   }
 }
@@ -919,7 +958,7 @@ $("live").onclick=()=>{
   if(mode==="live") return;
   clearRun();
   resetVideo();
-  modeUI("live");
+  Review.open(null);modeUI("live");
   showModel();
   $("sourceTitle").textContent="第一人称";
   stage("等待拍摄","相机待机",false);
@@ -927,6 +966,7 @@ $("live").onclick=()=>{
 };
 $("historyMode").onclick=()=>{
   if(mode==="history" || changing || capture) return;
+  shareNextCapture=false;showShareOnce();
   const saved=!$("saveStatus").hidden;
   selectSource(source);
   if(saved) renderSaved();
@@ -939,65 +979,91 @@ document.addEventListener("visibilitychange",()=>{
   }
 });
 window.addEventListener("beforeunload",e=>{
-  if(capture || changing || transferring){e.preventDefault();e.returnValue=""}
+  if(capture || changing || transferring || Intake.updating()){e.preventDefault();e.returnValue=""}
 });
-// V1 runs synchronously on the phone. V5 results never enter the V1 analyzer.
+// An inference grant is specific to this tab and this model. Video sharing is separate.
 let model="V1", remote=null, v5Failed=false, permitted=false, cursor=0, backlog=[], deferredReady=null;
-let compareRuns={},pauseAt=0, awaitingConsent=null;
-const gallery=()=>mode==="history" && source?.key && V5Cloud.gallery.clips[source.key];
+let compareRuns={},pauseAt=0,awaitingConsent=null;
+const models=["V1","V5","V7-large"];
+const modelButtons=[$("modelV1"),$("modelV5"),$("modelV7")];
+const cloud=()=>model!=="V1";
+const large=()=>model==="V7-large";
+const gallery=()=>cloud() && mode==="history" && source?.key && (large()?V5Cloud.large:V5Cloud.gallery).clips[source.key];
 function statusModel(text,error=false){
-  const status=$("modelState");
-  status.textContent=text;
-  status.classList.toggle("unavailable",error);
+  if($("modelState").textContent!==text)$("modelState").textContent=text;
+  $("modelState").classList.toggle("unavailable",error);
 }
 function showModel(){
-  const cloud=model==="V5";
-  $("modelV1").setAttribute("aria-pressed",!cloud);
-  $("modelV5").setAttribute("aria-pressed",cloud);
+  modelButtons.forEach((b,i)=>b.setAttribute("aria-pressed",models[i]===model));
   $("modelPanel").dataset.model=model;
-  $("consentOff").hidden=!permitted || !cloud;
-  $("modelInfo").textContent=cloud?(gallery()?"内置样片按原片时间回放 V5 已计算的结果。":"每秒最多采样 8 帧，联网分析，断网可切回 V1。"):"画面和声音在本机分析。";
-  statusModel(!cloud?"本机识别":gallery()?"样片回放":"联网识别");
+  $("consentOff").hidden=permitted!==model;
+  $("modelInfo").textContent=!cloud()?"画面和声音在本机分析。":gallery()?
+    (large()?"样片回放 · V7-large 识别准备和挥杆，触球待确认。":"内置样片按原片时间回放 V5 已计算的结果。"):
+    (large()?"最高 30 帧/秒 · 识别准备和挥杆，触球待确认。":"每秒最多采样 8 帧，联网分析，断网可切回 V1。");
+  statusModel(!cloud()?"本机识别":gallery()?"样片回放":"联网识别");
 }
 function stopV5(){
   const old=remote;remote=null;old?.stop();
   v5Failed=false;cursor=0;backlog=[];deferredReady=null;pauseAt=0;
 }
-function askCloud(callback){
-  if(!self.crypto?.subtle){
-    toast("请打开 HTTPS 公网版使用 V5 联网识别");
+function askCloud(callback,target=model){
+  if(!self.crypto?.subtle || !intakeReady){
+    toast("请打开 HTTPS 公网版使用联网识别");
     return;
   }
-  awaitingConsent=callback;
+  const big=target==="V7-large",camera=mode==="live";
+  const entry=Review.owner();
+  $("permissionTitle").textContent="使用 "+target+" 联网识别？";
+  $("sendInfo").textContent=big?
+    "每秒加密发送最多 30 帧缩小画面，不发送识别音频。服务器保存预测分数、事件和时间点，供项目组排查漏检和误报。":
+    "每秒加密发送最多 8 帧缩小画面和同步声音。V5 仅在内存中处理这些画面和声音。";
+  $("shareOption").hidden=!big || (camera?$("autoUpload").checked:!entry || !!Intake.receipt(entry.id));
+  $("shareTest").checked=false;
+  $("shareLabel").textContent=camera?"本次停拍后分享完整录像和预测":"分享当前视频和预测";
+  $("shareDetail").textContent="视频含原声。分享后项目组可查看原片、模型、时间点与本次测试的修改。请先取得拍摄和分享许可。";
+  if($("shareOption").hidden)$("shareDetail").textContent=camera && $("autoUpload").checked?
+    "你已开启拍完自动上传，停拍后会分享含原声的完整录像、预测和修改。":"原视频上传单独授权。请先取得画面和声音中其他人的同意。";
+  $("permissionScope").textContent="识别授权仅在本页有效，切回 V1 可停止联网识别。"+(big?" V7-large 不判断是否击球。":"");
+  awaitingConsent={callback,target,camera,entry};
   $("permissionV5").showModal();
 }
+let shareNextCapture=false;
 $("approveV5").onclick=()=>{
-  const action=awaitingConsent;awaitingConsent=null;
-  $("permissionV5").close();permitted=true;showModel();action?.();
-};
-function declineV5(){
-  awaitingConsent=null;
+  const request=awaitingConsent;awaitingConsent=null;
   $("permissionV5").close();
-  if(model==="V5")chooseModel("V1");
+  if(!request)return;
+  permitted=request.target;
+  const share=!$("shareOption").hidden && $("shareTest").checked;
+  if(share && request.camera)shareNextCapture=true;
+  showModel();request.callback();
+  if(share && !request.camera && request.entry)enqueueUpload(request.entry,true);
+  if(share && request.camera)showShareOnce();
+};
+function showShareOnce(){
+  $("onceShare").hidden=!shareNextCapture;
+}
+$("cancelShare").onclick=()=>{shareNextCapture=false;showShareOnce();toast("已取消本次分享")};
+function declineV5(){
+  awaitingConsent=null;$("permissionV5").close();
+  if(cloud())chooseModel("V1");
 }
 $("cancelV5").onclick=declineV5;
 $("permissionV5").oncancel=e=>{e.preventDefault();declineV5()};
 $("consentOff").onclick=()=>{
   if(changing)return;
-  permitted=false;
-  chooseModel("V1");
+  permitted=false;chooseModel("V1");
   toast("已停止联网识别，已切回 V1");
 };
 function chooseModel(name){
-  if(name===model || changing)return;
-  if(name==="V5" && capture && !permitted)return askCloud(()=>chooseModel(name));
+  if(!models.includes(name) || name===model || changing)return;
+  if(name!=="V1" && capture && permitted!==name)return askCloud(()=>chooseModel(name),name);
   const running=mode==="history" && !video.paused && !video.ended;
+  Review.end("switched");
   if(mode==="history"){
-    video.pause();
-    compareRuns[model]=shots;
+    video.pause();compareRuns[model]=shots;
   }else capture?.finish(null);
   const keep=mode==="history" ? compareRuns[name]||[] : shots;
-  if(name==="V1")permitted=false;
+  if(name!==permitted)permitted=false;
   model=name;
   try{localStorage.setItem("caddie-recognizer",name)}catch{}
   try{
@@ -1011,26 +1077,24 @@ function chooseModel(name){
     if(video.readyState>=1)video.currentTime=0;
     $("elapsed").textContent=clock(0);$("seek").value=0;
     stage("等待播放",model+" 已选",false);
-    say(model+" 已选。点播放即可从头对比。");
-    updatePlay();
+    say(model+" 已选。点播放即可从头对比。");updatePlay();
     if(running)play();
   }else{
     stage(capture?"正在观察":"等待拍摄",model+" 已选",!!capture);
     say(capture?"已切换模型，完整录像继续保存。":"开始拍摄后将使用 "+model+" 识别。");
   }
 }
-$("modelV1").onclick=()=>chooseModel("V1");
-$("modelV5").onclick=()=>chooseModel("V5");
+modelButtons.forEach((b,i)=>b.onclick=()=>chooseModel(models[i]));
 function initModel(){
   let preferred;
-  try{preferred=new URLSearchParams(location.search).get("model")?.toUpperCase() || localStorage.getItem("caddie-recognizer")}catch{}
-  if(preferred==="V5")chooseModel("V5");else showModel();
+  try{preferred=new URLSearchParams(location.search).get("model") || localStorage.getItem("caddie-recognizer")}catch{}
+  const selected=models.find(m=>m.toLowerCase()===preferred?.toLowerCase());
+  if(selected && selected!==model)chooseModel(selected);else showModel();
 }
 function deliverV5(events=[]){
   backlog.push(...events);
   while(backlog.length && !(mode==="history" && active)){
     const e=backlog.shift();
-    // V5 may enter the next setup while the previous swing awaits its outcome.
     if(e.kind==="ready" && inFlight?.onset!=null){deferredReady=e;continue}
     if(e.kind==="reset" && inFlight?.onset!=null){deferredReady=null;continue}
     if(e.kind==="swing" && !inFlight)capture?.begin();
@@ -1048,24 +1112,27 @@ function replayV5(t){
 }
 function analyzeV5(t){
   if(gallery()){replayV5(t);return}
-  if(!permitted || v5Failed || (mode==="live" && !capture))return;
+  if(permitted!==model || v5Failed || (mode==="live" && !capture))return;
   if(!remote){
+    const serving=model;
     const session=new V5Cloud.Session((answer,delay)=>{
-      if(remote!==session || model!=="V5")return;
+      if(remote!==session || model!==serving)return;
+      Review.answer(answer,delay);
       if(answer.done)statusModel("分析完成");
       else statusModel(delay>1?"延迟 "+delay.toFixed(1)+" 秒":"联网识别中");
       deliverV5(answer.events);
     },msg=>{
-      if(remote!==session || model!=="V5")return;
+      if(remote!==session || model!==serving)return;
       remote=null;v5Failed=true;
+      Review.end("interrupted");
       statusModel("连接中断",true);
-      stage("V5 暂不可用","识别中断",false);
+      stage(model+" 暂不可用","识别中断",false);
       if(mode==="history")video.pause();
       say(msg+(capture?"。完整录像仍在本机保存。":"。点播放重试，或切换 V1。"));
-      toast("V5 连接中断，可切回 V1");
-    });
+      toast(model+" 连接中断，可切回 V1");
+    },serving);
     remote=session;statusModel("正在连接…");
-    if(mode==="history" && source?.blob)session.useFileClock(source.blob,video.duration);
+    if(!large() && mode==="history" && source?.blob)session.useFileClock(source.blob,video.duration);
   }
   remote.capture(video,voice,t);
 }

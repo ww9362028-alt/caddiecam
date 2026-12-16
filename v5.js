@@ -3,9 +3,10 @@
 (()=>{
   "use strict";
   const gallery={"model":"36cdcba7493690a665adab7bf14c8b9de9f514871e749a850cf867690c641bd8","clips":{"D17":{"sha256":"4be79c21349c69cf7d145b939b36879e203f7f03bd10df5a69abddb6b101b560","count":108,"events":[{"kind":"ready","at":6.0,"club":null},{"kind":"swing","at":9.0,"ready":6.0},{"kind":"result","at":10.25,"onset":9.0,"ready":6.0,"club":null,"outcome":"hit","reason":"挥杆动作与击球声一致","contact":9.420000076293945}]},"D57":{"sha256":"d7b7bb6b0ca3a3ce8a40c47fb1372e919fa9dc456185dd463be87532e8adabd0","count":80,"events":[{"kind":"ready","at":1.125,"club":"iron"},{"kind":"swing","at":6.375,"ready":1.125},{"kind":"result","at":7.625,"onset":6.375,"ready":1.125,"club":"iron","outcome":"hit","reason":"挥杆动作与击球声一致","contact":6.414999961853027}]},"D62":{"sha256":"7735d6ea182f42949f3fb7a4d85c1541194dfa847ed5eadbf05c941cabc0a584","count":109,"events":[{"kind":"swing","at":2.125,"ready":null},{"kind":"ready","at":4.75,"club":"iron"},{"kind":"result","at":4.875,"onset":2.125,"ready":null,"club":"iron","outcome":"unknown","reason":"触球证据不足，请确认","contact":null},{"kind":"swing","at":9.125,"ready":4.75},{"kind":"result","at":10.375,"onset":9.125,"ready":4.75,"club":"iron","outcome":"hit","reason":"挥杆动作与击球声一致","contact":9.489999771118164}]},"M1":{"sha256":"f54714139a541de0f15eeb7d4f9a3d65815ea01c979c0339e823d4645d79955b","count":72,"events":[{"kind":"ready","at":2.125,"club":null},{"kind":"swing","at":5.375,"ready":2.125},{"kind":"result","at":6.625,"onset":5.375,"ready":2.125,"club":null,"outcome":"hit","reason":"挥杆动作与击球声一致","contact":5.619999885559082}]},"M14":{"sha256":"f569dc065d2d0be7737cac6c23b2129ea6068e41f94ae49d470c5a9066bf99c4","count":140,"events":[{"kind":"ready","at":2.375,"club":"iron"},{"kind":"swing","at":4.125,"ready":2.375},{"kind":"result","at":6.875,"onset":4.125,"ready":2.375,"club":"iron","outcome":"unknown","reason":"触球证据不足，请确认","contact":null},{"kind":"ready","at":7.5,"club":null},{"kind":"swing","at":9.25,"ready":7.5},{"kind":"result","at":12.0,"onset":9.25,"ready":7.5,"club":"iron","outcome":"unknown","reason":"触球证据不足，请确认","contact":null},{"kind":"ready","at":12.25,"club":"iron"},{"kind":"swing","at":13.125,"ready":12.25},{"kind":"result","at":14.375,"onset":13.125,"ready":12.25,"club":"iron","outcome":"hit","reason":"挥杆动作与击球声一致","contact":13.3100004196167}]}}};
-  const endpoint="https://caddiecamgolf.nat100.top/v5/";
+  const large={"model":"40d07d21e11db51903c40bb40d87a614dd72638762442397d1e20f9c8407bf1b","profile":"strict","clips":{"D17":{"sha256":"4be79c21349c69cf7d145b939b36879e203f7f03bd10df5a69abddb6b101b560","count":324,"events":[{"kind":"ready","at":0.25,"club":null,"score":0.878972},{"kind":"swing","at":1.2083333333333333,"ready":0.25,"score":0.775082},{"kind":"result","at":2.3333333333333335,"onset":1.2083333333333333,"score":0.775082,"ready":0.25,"outcome":"unknown","reason":"已检测到挥杆，请确认是否击中。","club":null},{"kind":"ready","at":5.0,"club":null,"score":0.789754},{"kind":"swing","at":8.833333333333334,"ready":5.0,"score":0.811153},{"kind":"result","at":9.958333333333334,"onset":8.833333333333334,"score":0.811153,"ready":5.0,"outcome":"unknown","reason":"已检测到挥杆，请确认是否击中。","club":null}]},"D57":{"sha256":"d7b7bb6b0ca3a3ce8a40c47fb1372e919fa9dc456185dd463be87532e8adabd0","count":240,"events":[{"kind":"ready","at":0.8333333333333334,"club":null,"score":0.77056},{"kind":"swing","at":1.6666666666666667,"ready":0.8333333333333334,"score":0.769857},{"kind":"result","at":2.7916666666666665,"onset":1.6666666666666667,"score":0.769857,"ready":0.8333333333333334,"outcome":"unknown","reason":"已检测到挥杆，请确认是否击中。","club":null},{"kind":"ready","at":4.333333333333333,"club":null,"score":0.748269},{"kind":"swing","at":6.208333333333333,"ready":4.333333333333333,"score":0.812682},{"kind":"result","at":7.333333333333333,"onset":6.208333333333333,"score":0.812682,"ready":4.333333333333333,"outcome":"unknown","reason":"已检测到挥杆，请确认是否击中。","club":null}]},"D62":{"sha256":"7735d6ea182f42949f3fb7a4d85c1541194dfa847ed5eadbf05c941cabc0a584","count":327,"events":[{"kind":"ready","at":0.25,"club":null,"score":0.901021},{"kind":"swing","at":2.0,"ready":0.25,"score":0.822905},{"kind":"result","at":3.125,"onset":2.0,"score":0.822905,"ready":0.25,"outcome":"unknown","reason":"已检测到挥杆，请确认是否击中。","club":null},{"kind":"ready","at":5.0,"club":null,"score":0.84226},{"kind":"swing","at":9.041666666666666,"ready":5.0,"score":0.769698},{"kind":"result","at":10.166666666666666,"onset":9.041666666666666,"score":0.769698,"ready":5.0,"outcome":"unknown","reason":"已检测到挥杆，请确认是否击中。","club":null}]},"M1":{"sha256":"f54714139a541de0f15eeb7d4f9a3d65815ea01c979c0339e823d4645d79955b","count":216,"events":[{"kind":"ready","at":2.5,"club":null,"score":0.789969},{"kind":"swing","at":5.208333333333333,"ready":2.5,"score":0.859878},{"kind":"result","at":6.333333333333333,"onset":5.208333333333333,"score":0.859878,"ready":2.5,"outcome":"unknown","reason":"已检测到挥杆，请确认是否击中。","club":null}]},"M14":{"sha256":"f569dc065d2d0be7737cac6c23b2129ea6068e41f94ae49d470c5a9066bf99c4","count":420,"events":[{"kind":"ready","at":2.0833333333333335,"club":null,"score":0.775005},{"kind":"swing","at":4.083333333333333,"ready":2.0833333333333335,"score":0.834276},{"kind":"result","at":5.208333333333333,"onset":4.083333333333333,"score":0.834276,"ready":2.0833333333333335,"outcome":"unknown","reason":"已检测到挥杆，请确认是否击中。","club":null},{"kind":"ready","at":7.375,"club":null,"score":0.778706},{"kind":"swing","at":9.0,"ready":7.375,"score":0.823215},{"kind":"result","at":10.125,"onset":9.0,"score":0.823215,"ready":7.375,"outcome":"unknown","reason":"已检测到挥杆，请确认是否击中。","club":null},{"kind":"ready","at":11.875,"club":null,"score":0.795508},{"kind":"swing","at":12.958333333333334,"ready":11.875,"score":0.867173},{"kind":"result","at":14.083333333333334,"onset":12.958333333333334,"score":0.867173,"ready":11.875,"outcome":"unknown","reason":"已检测到挥杆，请确认是否击中。","club":null}]}}};
+  const endpoint="https://caddiecamgolf.nat100.top/";
   const spki="MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1ZNueAh5seq1nzqNpbu8tjEK7NlArf0P0G7vIVXg/LZtiHM7YmHZ/mfBRWCX0nTqkr+FUpPe5ipF7pwKEkTTsovEJn9HvMB4M+JBbTt7UDOeiPVDiGS40sMmddskZyHiyBnzJ27k7IcwTMA+WrXNgY/Ohia5YOcUat82Jp2Ve0jNBGGVvtJ4fAalgd6nKHQROVBMiv4gVoJnqOTelIuJ4Rf/f5pdQlrQjQqVLYDXrTkF2y9rnYTB4h8rgN5y+hfeY7i9Reu9KAjFs7KtPSr0RuoAQKUFHJ+7gslsu1lY0Z5nQYYRz31E5yRHC416IJfYTc/mNnebTqINxpbYqC90IwIDAQAB";
-  const te=new TextEncoder(), additionalData=te.encode("caddie-v5/in");
+  const te=new TextEncoder();
   const failure=msg=>new Error(msg);
   function join(...parts){
     const data=new Uint8Array(parts.reduce((n,x)=>n+x.byteLength,0));
@@ -13,28 +14,30 @@
     for(const x of parts){data.set(x instanceof Uint8Array?x:new Uint8Array(x),at);at+=x.byteLength}
     return data;
   }
-  async function keys(){
-    if(!self.crypto?.subtle) throw failure("请在 HTTPS 公网页面使用 V5 联网识别");
+  async function keys(version){
+    const label=version==="V7-large"?"caddie-v7":"caddie-v5";
+    if(!self.crypto?.subtle) throw failure("请在 HTTPS 公网页面联网识别");
     const pub=await crypto.subtle.importKey("spki",Uint8Array.from(atob(spki),c=>c.charCodeAt(0)),{name:"RSA-OAEP",hash:"SHA-256"},false,["encrypt"]);
     const raw=crypto.getRandomValues(new Uint8Array(32));
     const aes=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"]);
-    const wrap=await crypto.subtle.encrypt({name:"RSA-OAEP",label:te.encode("caddie-v5")},pub,raw);
-    return {aes,wrap};
+    const wrap=await crypto.subtle.encrypt({name:"RSA-OAEP",label:te.encode(label)},pub,raw);
+    return {aes,wrap,label,version};
   }
   async function packet(keys,seq,flag,frames){
     const head=new Uint8Array(5);
     new DataView(head.buffer).setUint32(0,seq);
     head[4]=flag;
     const iv=crypto.getRandomValues(new Uint8Array(12));
-    const encrypted=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData},keys.aes,join(head,...frames));
+    const encrypted=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:te.encode(keys.label+"/in")},keys.aes,join(head,...frames));
     return join(keys.wrap,iv,encrypted);
   }
   async function receipt(keys,bytes){
     const iv=new Uint8Array(bytes,0,12);
-    const result=await crypto.subtle.decrypt({name:"AES-GCM",iv,additionalData:te.encode("caddie-v5/out")},keys.aes,bytes.slice(12));
+    const result=await crypto.subtle.decrypt({name:"AES-GCM",iv,additionalData:te.encode(keys.label+"/out")},keys.aes,bytes.slice(12));
     const value=JSON.parse(new TextDecoder().decode(result));
-    if(value.error)throw failure(value.error==="busy"?"V5 当前繁忙，请稍后重试":"本次 V5 连接已结束，请重试");
-    if(value.version!=="V5" || value.model!==gallery.model.slice(0,12)) throw failure("V5 版本已更新，请刷新网页");
+    if(value.error)throw failure(value.error==="busy"?keys.version+" 当前繁忙，请稍后重试":keys.version+" 连接已结束，请重试");
+    const expected=keys.version==="V7-large"?large:gallery;
+    if(value.version!==keys.version || value.model!==expected.model.slice(0,12) || (expected===large && value.profile!=="strict"))throw failure(keys.version+" 版本已更新，请刷新网页");
     return value;
   }
   function sound(voice,t,last){
@@ -51,16 +54,17 @@
     return data;
   }
   class Channel {
-    constructor(){
+    constructor(version){
+      this.url=endpoint+(version==="V7-large"?"v7/":"v5/");
       this.pending=[];this.aborts=new Set();this.closed=false;
-      this.key=keys();this.ready=this.open();
+      this.key=keys(version);this.ready=this.open();
       this.ready.catch(()=>{});
     }
     async open(){
       await this.key;
       if(this.closed || !self.WebSocket)return;
       await new Promise(resolve=>{
-        const ws=this.ws=new WebSocket(endpoint.replace(/^https:/,"wss:")+"stream");
+        const ws=this.ws=new WebSocket(this.url.replace(/^https:/,"wss:")+"stream");
         ws.binaryType="arraybuffer";
         const timer=setTimeout(()=>{this.offline(ws);resolve()},2800);
         const finish=()=>{clearTimeout(timer); resolve()};
@@ -76,7 +80,7 @@
       if(ws!==this.ws)return;
       this.ws=null;
       try{ws.close()}catch{}
-      for(const p of this.pending.splice(0)){clearTimeout(p.timer);p.reject(failure("V5 连接中断"))}
+      for(const p of this.pending.splice(0)){clearTimeout(p.timer);p.reject(failure("连接中断"))}
     }
     close(){
       this.closed=true;
@@ -88,10 +92,10 @@
       this.aborts.add(controller);
       const timer=setTimeout(()=>controller.abort(),13000);
       try{
-        const res=await fetch(endpoint+"analyze",{method:"POST",body,cache:"no-store",
+        const res=await fetch(this.url+"analyze",{method:"POST",body,cache:"no-store",
           headers:{"Content-Type":"text/plain"},credentials:"omit",redirect:"error",
           referrerPolicy:"no-referrer",signal:controller.signal});
-        if(!res.ok)throw failure("V5 服务暂时不可用");
+        if(!res.ok)throw failure("服务暂时不可用");
         return await res.arrayBuffer();
       }finally{clearTimeout(timer);this.aborts.delete(controller)}
     }
@@ -110,13 +114,14 @@
       }
       if(!bytes)bytes=await this.http(body);
       const r=await receipt(await this.key,bytes);
-      if(r.seq!==seq)throw failure("V5 返回顺序异常");
+      if(r.seq!==seq)throw failure("返回顺序异常");
       return r;
     }
   }
   class Session {
-    constructor(update,failed){
-      this.channel=new Channel();
+    constructor(update,failed,version="V5"){
+      this.version=version;this.large=version==="V7-large";
+      this.channel=new Channel(version);
       this.update=update;this.failed=failed;
       this.canvas=document.createElement("canvas");
       this.ctx=this.canvas.getContext("2d",{alpha:false});
@@ -150,14 +155,18 @@
       if(this.closed || this.final || (this.last!=null && t<=this.last+.012))return;
       const a=video.videoWidth,b=video.videoHeight;
       if(!a || !b)return;
-      if(this.queue.length>=36){this.error("V5 处理速度跟不上，请检查网络后重试");return}
+      if(this.queue.length>=(this.large?85:36)){this.error(this.version+" 网络积压，请重试");return}
       const scale=192/Math.max(a,b);
-      const w=2*Math.max(24,Math.round(a*scale)),h=2*Math.max(24,Math.round(b*scale));
+      let w=2*Math.max(24,Math.round(a*scale)),h=2*Math.max(24,Math.round(b*scale));
+      if(this.large){
+        const metric=([x,y])=>Math.abs(Math.log((x/y)/(a/b)));
+        [w,h]=[[288,160],[256,192],[224,224],[192,256],[160,288]].sort((l,r)=>metric(l)-metric(r))[0];
+      }
       let c=this.canvas;
       if(c.width!==w)c.width=w;
       if(c.height!==h)c.height=h;
       this.ctx.drawImage(video,0,0,w,h);
-      const pcm=this.track?this.localPcm(t):sound(voice,t,this.last);
+      const pcm=this.large?new Uint8Array(0):this.track?this.localPcm(t):sound(voice,t,this.last);
       this.last=t;
       const job={at:t};
       this.queue.push(job);
@@ -170,12 +179,13 @@
           job.bytes=join(header,await blob.arrayBuffer(),pcm);
           this.pump();
         }catch{this.error("无法读取当前画面")}
-      },"image/jpeg",.9);
+      },"image/jpeg",this.large?.86:.9);
     }
     pump(){
-      if(this.closed || this.finalSent || this.inProgress>=3)return;
+      if(this.closed || this.finalSent || this.inProgress>=(this.large?4:3))return;
       const available=this.queue.findIndex(j=>!j.bytes);
-      const n=Math.min(4,available<0?this.queue.length:available);
+      let n=Math.min(this.large?8:4,available<0?this.queue.length:available);
+      while(n>1 && this.queue.slice(0,n).reduce((s,x)=>s+x.bytes.length,5)>300000)n--;
       if(!n && (!this.final || this.queue.length))return;
       const batch=this.queue.splice(0,n);
       const done=this.final && !this.queue.length;
@@ -200,7 +210,7 @@
         const r=this.answers.get(this.next);
         this.answers.delete(this.next++);
         this.update(r,Math.max(0,this.last-(r.through??0)));
-        if(r.done){this.stop();return}
+        if(r.done){this.ack=true;this.stop();return}
       }
       this.pump();
     }
@@ -209,14 +219,20 @@
       return this.completed;
     }
     stop(){
+      if(this.closed)return;
+      if(this.large && !this.ack && this.seq>0){
+        // Best-effort cancellation frees GPU state on an in-camera model change.
+        const c=this.channel,seq=this.seq;
+        c.key.then(k=>packet(k,seq,2,[])).then(body=>fetch(c.url+"analyze",{method:"POST",body,headers:{"Content-Type":"text/plain"},cache:"no-store",keepalive:true,credentials:"omit",redirect:"error",referrerPolicy:"no-referrer"})).catch(()=>{});
+      }
       this.closed=true;this.track=null;this.queue.length=0;this.answers.clear();this.channel.close();
       this.resolve();
     }
     error(msg){
       if(this.closed)return;
       this.stop();
-      this.failed(msg?.startsWith("V5")?msg:"V5 连接失败，请重试或选择 V1 本机识别");
+      this.failed(msg?.startsWith(this.version)?msg:this.version+" 连接失败，请重试或选择 V1 本机识别");
     }
   }
-  self.V5Cloud={Session,gallery};
+  self.V5Cloud={Session,gallery,large};
 })();

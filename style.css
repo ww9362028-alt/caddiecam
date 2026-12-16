@@ -227,3 +227,29 @@ nav{margin-bottom:0}
 }
 @media(max-width:355px){.modelTabs button{min-width:44px;padding:0 8px}.modelPanel{gap:7px}.modelPanel .local{min-width:65px}}
 @media(min-width:761px) and (max-height:850px){.modelTabs button{height:36px}.modelHint{margin-bottom:8px}}
+
+.modelTabs #modelV7{white-space:nowrap;min-width:101px}
+.modelTabs #modelV7[aria-pressed=true]{background:#124a3a;color:var(--accent)}
+#permissionV5 #shareOption{display:flex;gap:10px;padding:12px 14px;align-items:center;background:#edf4e9;border-radius:12px;color:var(--green);font-weight:650}
+#permissionV5 #shareDetail{color:var(--muted);font-size:13px}
+#shareTest{flex-shrink:0;accent-color:var(--green);width:19px;height:19px}
+#cancelShare{color:var(--green);text-decoration:underline}
+.modelHint button,.modelPanel .local{white-space:nowrap;flex-shrink:0}
+@media(max-width:970px){
+  nav{display:flex;flex-wrap:wrap;gap:8px}
+  .modelPanel{flex:1 0 100%;margin:0}
+  .modelPanel .local{margin-left:auto}
+  .modelTabs #modelV7{min-width:92px}
+  .modelTabs button{min-width:48px}
+}
+@media(max-width:470px){
+  .modelTitle{display:none}
+  .modelTabs button{padding:0 10px}
+  .modelPanel{gap:6px}
+  .modelPanel .local{min-width:0}
+}
+@media(max-width:355px){
+  .modelTabs button{min-width:40px;padding:0 7px;font-size:14px}
+  .modelTabs #modelV7{min-width:78px}
+  .modelPanel .local{font-size:11px;gap:5px}
+}

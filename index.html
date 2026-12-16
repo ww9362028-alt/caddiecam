@@ -10,7 +10,7 @@
   <link rel="manifest" href="app.webmanifest">
   <link rel="icon" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="style.css?rev=071b91568dba">
+  <link rel="stylesheet" href="style.css?rev=10b6b4a75138">
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -47,6 +47,7 @@
       <div class="modelTabs" role="group" aria-label="识别模型">
         <button id="modelV1" aria-pressed="true">V1</button>
         <button id="modelV5" aria-pressed="false">V5</button>
+        <button id="modelV7" aria-pressed="false">V7-large</button>
       </div>
       <span class="local" id="modelState" role="status">本机识别</span>
     </div>
@@ -85,9 +86,10 @@
         <input id="nativeCapture" type="file" accept="video/*" capture="environment" hidden>
       </div>
       <div class="delivery" id="uploadOptions" hidden>
-        <label class="switch"><input type="checkbox" id="autoUpload" autocomplete="off">拍完自动上传完整录像</label>
-        <p id="uploadNotice">仅本页有效。开启后，停拍会将含现场声音的完整录像加密发送给项目组。单段上限 512 MB。</p>
+        <label class="switch"><input type="checkbox" id="autoUpload" autocomplete="off">拍完自动分享完整录像和预测</label>
+        <p id="uploadNotice">仅本页有效。将含原声的完整录像、所选模型、预测和修改加密分享给项目组。单段上限 512 MB。</p>
       </div>
+      <div class="delivery" id="onceShare" hidden>本次停拍后将分享录像和预测。<button class="subtle" id="cancelShare">取消本次分享</button></div>
       <button id="nativeButton" hidden>使用系统相机拍完再识别</button>
       <p id="saveStatus" role="status" hidden></p>
       <div class="delivery" id="delivery" hidden>
@@ -145,20 +147,22 @@
       <div id="events"></div>
     </section>
   </div>
-  <footer>V1 本机识别 · V5 联网识别 · 录像上传单独授权<br><span id="offline" role="status"></span></footer>
+  <footer>V1 本机识别 · V5 和 V7-large 联网识别 · 录像分享单独授权<br><span id="offline" role="status"></span></footer>
 </main>
 <dialog id="permissionV5" aria-labelledby="permissionTitle">
   <h2 id="permissionTitle">使用 V5 联网识别？</h2>
-  <p>本页分析本机视频或实时拍摄时，会将缩小的画面（每秒约 8 帧）和同步声音加密发送到项目服务器，持续使用网络流量。</p>
-  <p>识别服务只在内存中处理，不保存录像。完整录像的上传仍由你单独控制。请确认已获得画面和声音中其他人的同意。</p>
-  <p>同意仅在本页有效。切回 V1 或点击「停止联网」可随时结束。</p>
+  <p id="sendInfo"></p>
+  <p id="permissionScope"></p>
+  <label class="switch" id="shareOption" hidden><input type="checkbox" id="shareTest" autocomplete="off"><span id="shareLabel"></span></label>
+  <p id="shareDetail"></p>
   <div class="row"><button id="cancelV5">使用 V1</button><button id="approveV5" class="primary">同意并继续</button></div>
 </dialog>
 <dialog id="guide">
   <div class="row"><h2>使用帮助</h2><div class="spacer"></div><button class="icon" aria-label="关闭" id="close"><svg><use href="#close"/></svg></button></div>
   <h3>切换识别模型</h3>
-  <p>V1 在本机运行。V5 使用项目服务器。内置样片直接回放 V5 对这一份视频算出的结果，不会外发手机画面。选择自己的录像或相机时，会在首次联网分析前征得你的同意。</p>
-  <p>切换后，历史视频从头播放，两种模型各自保留本次记录。实时拍摄中切换，完整录像继续保存。V5 有网络延迟，短片可能晚于起杆，建议保留完整录像。</p>
+  <p>V1 在本机运行。V5 和 V7-large 使用项目服务器。内置样片直接回放对应模型预先算出的结果，不会外发手机画面。选择自己的录像或相机时，会在首次联网分析前征得你的同意。</p>
+  <p>切换后，历史视频从头播放，各个模型分别保留本次记录。实时拍摄中切换，完整录像继续保存。联网识别有延迟，短片可能晚于起杆，建议保留完整录像。</p>
+  <p>V7-large 每秒最多采样 30 帧，只识别准备和挥杆。触球和杆型请手动确认。联网测试会保留预测分数、事件和时间点，不保存识别画面。分享录像后可按回执号复盘。</p>
   <h3>现场拍摄</h3>
   <p>将手机固定在胸前或第一人称机位，建议横向取景。点击「开始拍摄」，站稳瞄球约 2 秒再挥杆，收杆后保持约 3 秒。使用耳机可以减少播报声干扰。</p>
   <h3>保存与回放</h3>
@@ -166,7 +170,7 @@
   <p>默认连续播放。首次用杆或换杆时，进入击球准备就报杆型，可以马上修改。起杆后播报挥杆和结果。不回答也会继续记录。需要逐杆核对时，选择「逐杆暂停」。</p>
   <p>点「修改」或直接输入杆号。说出「七号铁」后，同类铁杆会沿用这个杆号，换杆型或刷新页面后重置。选择本机视频后可单独上传。</p>
   <h3>上传录像</h3>
-  <p>默认保存在本机。打开「拍完自动上传完整录像」后，本页每次停拍都会把完整录像和现场声音发送给项目组，刷新后开关重置。也可以在「已保存」里单独上传短片。请确认已获画面中其他人的同意。</p>
+  <p>默认保存在本机。打开「拍完自动分享完整录像和预测」后，本页每次停拍都会把完整录像、现场声音、模型预测和本次修改发送给项目组，刷新后开关重置。也可以在「已保存」里单独上传短片。请确认已获画面中其他人的同意。</p>
   <p>上传期间请保持页面打开。完成时会显示回执编号。删除本机副本不会删除服务器副本，需移除上传记录时请将编号交给项目组。</p>
   <h3>球童能听懂什么</h3>
   <p>点麦克风，一次说一句，例如「确认」「不对」「七号铁」「三号木」「再说一遍」「当前状态」「跳过」。语音识别只匹配常用短句，嘈杂时可直接打字或点选。</p>
@@ -184,9 +188,10 @@
 <script src="inference.js"></script>
 <script src="assets/commands.js"></script>
 <script src="voice.js"></script>
-<script src="record.js"></script>
-<script src="upload.js"></script>
-<script src="v5.js?rev=6a4d7306ebdf"></script>
-<script src="app.js?rev=cd0ca85eca4a"></script>
+<script src="record.js?rev=d8bb9e185c33"></script>
+<script src="upload.js?rev=8394c79bf456"></script>
+<script src="v5.js?rev=d9e4ed8533ba"></script>
+<script src="review.js?rev=7b1e4bb80fae"></script>
+<script src="app.js?rev=63ecbfd337a7"></script>
 </body>
 </html>

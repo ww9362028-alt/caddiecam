@@ -48,6 +48,67 @@
   function receipt(id){
     try{return done.get(id)||localStorage.getItem("caddie-sent:"+id)}catch{return done.get(id)}
   }
+  // Report updates use the upload key in memory and an independent authenticated message domain.
+  const shared=new Map();
+  let updates=0;
+  const updating=()=>updates>0;
+  async function sendReport(state,entry){
+    const doc=entry.test;
+    if(!doc)return;
+    const snapshot={...doc,revision:++state.rev};
+    let plain=bytes(JSON.stringify(snapshot));
+    if(plain.length>280000){
+      // A bounded summary always keeps model changes, session IDs and corrections.
+      snapshot.truncated=true;
+      snapshot.runs=doc.runs.map(r=>({...r,events:[]}));
+      let left=1100;
+      for(let i=doc.runs.length-1;i>=0 && left>0;i--){
+        snapshot.runs[i].events=doc.runs[i].events.slice(-left);
+        left-=snapshot.runs[i].events.length;
+      }
+      plain=bytes(JSON.stringify(snapshot));
+      if(plain.length>280000){
+        for(const r of snapshot.runs)r.events=r.events.slice(-1);
+        plain=bytes(JSON.stringify(snapshot));
+      }
+    }
+    const digest=hex(await crypto.subtle.digest("SHA-256",plain));
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const encrypted=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:bytes("caddiecam-report-1")},state.aes,plain);
+    const body=new Blob([state.wrapped,iv,encrypted],{type:"text/plain"});
+    const proof=hex(await crypto.subtle.sign("HMAC",state.mac,bytes("test:"+digest)));
+    let url=state.url||primary;
+    for(let n=0;n<3;n++){
+      try{
+        if(!url)url=await route(false);
+        const headers={"Content-Type":"text/plain"};
+        if(url!==primary)headers["X-Pinggy-No-Screen"]="true";
+        const r=await request(url.replace(/\/upload$/,"/report"),{method:"POST",body,headers},25000);
+        if(r.proof!==proof || r.receipt!==state.receipt)throw error("预测回执无法核对");
+        state.url=url;
+        return r.receipt;
+      }catch(e){
+        if(n===2 || e.publicMessage)throw error("视频已收到，预测记录待补传。请点重试。");
+        url=n===0?primary:null;
+      }
+    }
+  }
+  function sync(entry){
+    const state=shared.get(entry.id);
+    if(!state || !entry.test)return null;
+    updates++;
+    state.chain=(state.chain||Promise.resolve()).catch(()=>{}).then(()=>sendReport(state,entry)).finally(()=>updates--);
+    return state.chain;
+  }
+  async function complete(entry,state,onProgress){
+    const {id}=entry;
+    shared.set(id,state);
+    await sync(entry);
+    done.set(id,state.receipt);
+    try{if(!entry.picked)localStorage.setItem("caddie-sent:"+id,state.receipt)}catch{}
+    pending.delete(id);onProgress(100,false);
+    return state.receipt;
+  }
   async function send(entry,onProgress){
     const {id,blob}=entry;
     if(receipt(id))return receipt(id);
@@ -56,6 +117,7 @@
     if(blob.size<128)throw error("录像为空或未保存完整。");
     const state=pending.get(id)||await create();
     pending.set(id,state);
+    if(state.pos===blob.size && state.receipt)return complete(entry,state,onProgress);
     let url=primary;
     const progress=(retry=false)=>onProgress(Math.floor(100*state.pos/blob.size),retry);
     while(state.pos<blob.size){
@@ -78,11 +140,8 @@
           if(n!==state.pos+part.size || result.proof!==hex(await crypto.subtle.sign("HMAC",state.mac,bytes("saved:"+n))))throw new Error("receipt");
           state.pos=n;
           if(n===blob.size){
-            done.set(id,result.receipt);
-            try{if(!entry.picked)localStorage.setItem("caddie-sent:"+id,result.receipt)}catch{}
-            pending.delete(id);
-            onProgress(100,false);
-            return result.receipt;
+            state.rev=0;state.receipt=result.receipt;state.url=url;
+            return complete(entry,state,onProgress);
           }
           break;
         }catch(e){
@@ -96,5 +155,5 @@
       }
     }
   }
-  self.Intake={send,receipt};
+  self.Intake={send,receipt,sync,updating};
 })();

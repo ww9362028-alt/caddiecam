@@ -21,10 +21,10 @@
       tx.onabort=tx.onerror=()=>reject(tx.error);
     });
   }
-  async function save(blob,shot=null) {
+  async function save(blob,shot=null,test=null) {
     const id=Date.now()+"-"+Math.random().toString(36).slice(2,9);
     if(shot) shot.recording=id;
-    const entry={id, time:Date.now(), blob, shot};
+    const entry={id, time:Date.now(), blob,shot,test};
     try {
       await transaction(s=>s.put(entry),"readwrite");
     } catch {
@@ -32,6 +32,16 @@
       memory.set(entry.id,entry);
     }
     return entry;
+  }
+  async function note(entry){
+    if(entry.temporary || memory.has(entry.id))return;
+    const dbref=await db();
+    return new Promise((resolve,reject)=>{
+      const tx=dbref.transaction("clips","readwrite"),store=tx.objectStore("clips");
+      const req=store.get(entry.id);
+      req.onsuccess=()=>{if(req.result)store.put({...req.result,test:entry.test})};
+      tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error);
+    });
   }
   async function amend(shot){
     if(!shot.recording || memory.has(shot.recording)) return;
@@ -94,7 +104,7 @@
         }));
       }
     }
-    async stop() {
+    async stop(finalize,test) {
 
       this.finish(null);
       const backup=this.backup();
@@ -102,8 +112,10 @@
       await Promise.all(this.pending);
       const raw=await backup;
       if(!raw) throw new Error("相机没有返回录像，请检查设备储存空间。");
-      this.notify(await save(raw));
+      // Stop the actual recording immediately, then attach any last network decisions.
+      if(finalize)await finalize;
+      this.notify(await save(raw,null,test));
     }
   }
-  self.Recordings={all,remove,save,amend,Capture};
+  self.Recordings={all,remove,save,amend,note,Capture};
 })();
