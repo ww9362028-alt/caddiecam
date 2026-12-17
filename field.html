@@ -2130,6 +2130,7 @@ function clearRun(){
   inFlight=null;
   resumeAfterEdit=false;
   lastSample=null;
+  if(capture)liveSince=(performance.now()-cameraStart)/1000;
   frameGap=false;
   reviewing=false;
   shots=[];
@@ -2705,9 +2706,66 @@ function inspectFrame(mediaTime){
     say("读不到画面，请从本机选择视频，或通过应用地址打开。");
   }
 }
+// A live preview can keep advancing after the browser stops calling inspect.
+// Only sample newly presented frames, and yield immediately to normal callbacks.
+let liveSince=0, frameTicket=null;
+function liveAge(){
+  return (performance.now()-cameraStart)/1000 - (lastSample??liveSince);
+}
 function schedule(){
-  if(video.requestVideoFrameCallback) video.requestVideoFrameCallback(inspect);
-  else requestAnimationFrame(inspect);
+  if(video.requestVideoFrameCallback)frameTicket=video.requestVideoFrameCallback(inspect);
+  else frameTicket=requestAnimationFrame(inspect);
+}
+function rearmFrames(){
+  if(frameTicket!==null){
+    if(video.requestVideoFrameCallback)video.cancelVideoFrameCallback?.(frameTicket);
+    else cancelAnimationFrame(frameTicket);
+  }
+  schedule();
+}
+function guardLiveFrames(){
+  liveSince=0;
+  const owner=capture;
+  let observed=null, fallback=false, counter=0, media=video.currentTime, warned=false;
+  function check(){
+    if(owner!==capture){
+      if(fallback)rearmFrames();
+      return;
+    }
+    if(!changing && large() && permitted===model && !v5Failed){
+      const age=liveAge();
+      if(lastSample!==observed){
+        fallback=false;
+        counter=video.getVideoPlaybackQuality?.().totalVideoFrames||0;
+        media=video.currentTime;
+      }
+      if(age>.12 && !fallback){
+        fallback=true;
+        rearmFrames();
+      }
+      if(fallback && age>.021 && !video.paused && !video.seeking && video.readyState>=2){
+        const count=video.getVideoPlaybackQuality?.().totalVideoFrames||0;
+        const time=video.currentTime;
+        if(count>0 ? count!==counter : time>media+.021){
+          counter=count;media=time;
+          inspectFrame(time);
+        }
+      }
+      if(liveAge()>.8){
+        if(!warned)statusModel("采样中断",true);
+        warned=true;
+      }else if(warned){
+        statusModel("联网识别中");
+        warned=false;
+      }
+      observed=lastSample;
+    }else{
+      fallback=false;
+      warned=false;
+    }
+    setTimeout(check,fallback?16:64);
+  }
+  setTimeout(check,64);
 }
 schedule();
 
@@ -2974,7 +3032,7 @@ async function toggleCamera(){
     voice.setCamera(stream);
     capture=new Recordings.Capture(stream,notifySaved);
     Review.open(null,"camera");
-    cameraStart=performance.now();window.FieldNotes?.("start");
+    cameraStart=performance.now();window.FieldNotes?.("start");guardLiveFrames();
     stream.getVideoTracks()[0].onended=()=>stopCamera();
     $("placeholder").hidden=true;
     $("recording").hidden=$("timer").hidden=false;
@@ -3007,6 +3065,7 @@ async function stopCamera(){
   if(!capture || changing) return;
   changing=true;
   $("shoot").disabled=true;
+  const stale=large() && liveAge()>.8;
   const session=capture;window.FieldNotes?.("stop");
   $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=true;
   const drain=cloud()?finishV5():null;
@@ -3018,10 +3077,16 @@ async function stopCamera(){
   $("shoot").textContent="正在保存";
   try{
     // Stop all tracks immediately. Wait for any remaining recognition replies afterwards.
-    const finalize=Promise.resolve(drain).then(()=>Review.end(v5Failed?"interrupted":"complete"));
+    const finalize=Promise.resolve(drain).then(()=>{
+      if(stale && !v5Failed){
+        Review.begin(liveSince);
+        statusModel("采样中断",true);
+      }
+      Review.end(v5Failed || stale?"interrupted":"complete");
+    });
     await session.stop(finalize,Review.current());
     if(!active) stage("拍摄结束","已结束",false);
-    if(v5Failed)say(model+" 识别中断，已保留完整录像。");
+    if(v5Failed || stale)say(model+" 识别中断，已保留完整录像。");
     else if(!shots.length) say("没有识别到完整挥杆，已保留原录像。");
   }catch(e){
     toast("录像保存失败，请检查储存空间。");
@@ -3565,7 +3630,7 @@ if(window.localAssets){
 (() => {
   "use strict";
   const el=id=>document.getElementById(id);
-  const details={"没报准备": ["一直没报", "只显示没声音", "长瞄后没报"], "没报挥杆": ["实击没报", "试挥没报", "只显示没声音"], "漏记击球": ["当成空挥", "显示待确认", "没出结果", "没加杆"], "提示太晚": ["准备晚", "挥杆晚", "击球晚", "声音比画面晚"], "空挥算击球": ["试挥", "打到地面", "碰到别的球"], "误报多报": ["没动却提示", "没打却加杆", "同杆重复", "准备太早", "挥杆太早"], "杆型不对": ["认错杆", "没显示", "换杆没更新"], "绿框异常": ["没框", "框错物体", "跟丢", "抖动", "框偏了"], "卡顿或其他": ["识别中断", "画面卡住", "没有声音", "相机打不开", "保存失败", "上传失败", "其他"], "先记一下": []}, page="b9cacd1", mark="先记一下";
+  const details={"没报准备": ["一直没报", "只显示没声音", "长瞄后没报"], "没报挥杆": ["实击没报", "试挥没报", "只显示没声音"], "漏记击球": ["当成空挥", "显示待确认", "没出结果", "没加杆"], "提示太晚": ["准备晚", "挥杆晚", "击球晚", "声音比画面晚"], "空挥算击球": ["试挥", "打到地面", "碰到别的球"], "误报多报": ["没动却提示", "没打却加杆", "同杆重复", "准备太早", "挥杆太早"], "杆型不对": ["认错杆", "没显示", "换杆没更新"], "绿框异常": ["没框", "框错物体", "跟丢", "抖动", "框偏了"], "卡顿或其他": ["识别中断", "画面卡住", "没有声音", "相机打不开", "保存失败", "上传失败", "其他"], "先记一下": []}, page="3de8bea", mark="先记一下";
   const reviewTag="录像标注";
   const prefix="caddie-field-1:", label="caddie-field-1";
   const store=new Map(), memoryOnly=new Set(), waiting=new Map();
