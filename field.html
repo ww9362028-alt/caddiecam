@@ -312,15 +312,13 @@ nav{margin-bottom:14px}
 #fieldPanel{width:100%;margin-top:15px;background:#fff;border:1px solid #d5e1d6;border-radius:18px;padding:12px}
 .fn-line,.fn-actions,.fn-opts{display:flex;align-items:center;gap:8px}
 .fn-line{justify-content:space-between}
-#fnMark{height:48px;flex:1;font-size:17px;letter-spacing:.04em;gap:9px}
-#fnMark svg{stroke:var(--accent);fill:#c3f37826;width:21px;height:21px}
 #fnList{background:none;border:none;color:var(--green);padding:0 0 0 6px;gap:6px;height:48px;font-size:14px}
 #fnList svg{width:15px;height:15px}
 #fnCount{font-size:13px;min-width:23px;line-height:24px;background:var(--soft);border-radius:10px;padding:0 6px}
 #fnCount[data-pending="true"]{color:var(--warm);background:#fff1d2}
 #fnGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 #fnGrid button{padding:0 2px;color:#103e32;border-color:#dbe7dd;background:#f2f7f1;font-size:15px;height:46px;border-radius:10px}
-#fnGrid button:active,#fnGrid button.fn-tapped,#fnMark.fn-tapped{background:#d2f2a2;color:#14382e;transform:scale(.97)}
+#fnGrid button:active,#fnGrid button.fn-tapped{background:#d2f2a2;color:#14382e;transform:scale(.97)}
 #fnGrid button:last-child{background:#fff7e7;border-color:#f2e0bb;color:#764211}
 #fnPrivacy{font-size:12px;margin:9px 0;color:var(--faint)}
 #fnNotice{font-size:13px;color:var(--green);border-top:1px solid #e3ebe3;margin-top:10px;padding-top:6px;gap:4px}
@@ -358,7 +356,6 @@ nav{margin-bottom:14px}
   #fnPrivacy{font-size:clamp(11px,3.06vw,13px)}
   #fnList{font-size:13px;gap:4px}
   #fnList svg{width:12px}
-  #fnMark{padding:0 5px}
   #toast{pointer-events:none;bottom:auto;top:max(8px,env(safe-area-inset-top));font-size:14px}
   html.fn-live .screen{max-height:clamp(150px,calc(100svh - 520px),320px)}
 }
@@ -370,7 +367,7 @@ nav{margin-bottom:14px}
   html.fn-live #fnGrid button{height:44px}
   html.fn-live #fnPrivacy{margin:6px 0}
 }
-@media(max-width:350px){#fnMark{font-size:15px}#fnGrid{gap:5px}#fnList{padding-left:0}.fn-sheet{padding:12px}}
+@media(max-width:350px){#fnGrid{gap:5px}#fnList{padding-left:0}.fn-sheet{padding:12px}}
 /* During capture the source tabs are disabled. Keep stop, permissions and model controls available. */
 .fn-live .modes{display:none}
 @media(max-width:970px){
@@ -394,7 +391,7 @@ nav{margin-bottom:14px}
   html.fn-live header{height:41px}
   html.fn-live .brand img{width:31px;height:31px}
   html.fn-live .layout{gap:6px}
-  html.fn-live #fnMark,html.fn-live #fnList{height:44px}
+  html.fn-live #fnList{height:44px}
 }
 #fnRail{min-width:0;display:flex;flex-direction:column;gap:14px}
 #fnRail #fieldPanel{margin:0}
@@ -412,6 +409,73 @@ nav{margin-bottom:14px}
   html.fn-live #fnPrivacy{margin:6px 0}
   html.fn-live #fnGrid{gap:5px}
   html.fn-live #fnGrid button{height:44px}
+}
+
+/* Local review within the issue editor */
+#fnNotice #fnMessage{height:auto;min-height:40px;white-space:normal;text-align:left;justify-content:flex-start;background:none;padding:0 3px;font-size:13px;color:var(--green)}
+#fnEditor{max-height:94vh;max-height:94dvh;max-width:min(96vw,480px);padding:14px 16px 0}
+#fnEditor>.fn-actions{position:sticky;bottom:0;padding:10px 0 max(12px,env(safe-area-inset-bottom));background:#fff;box-shadow:0 -8px 9px #fff}
+#fnEditor>.fn-actions button{font-size:15px}
+#fnWhen{margin:1px 0 8px;font-variant-numeric:tabular-nums}
+#fnPreview{background:#092d25;color:#fff;border-radius:11px;overflow:hidden}
+#fnPicture{position:relative;background:#081d19;height:clamp(160px,30vh,310px);height:clamp(160px,30dvh,310px);cursor:pointer}
+#fnMovie{width:100%;height:100%;display:block;object-fit:contain}
+#fnSource{position:absolute;left:8px;top:8px;color:white;background:#0b271fe0;border-radius:6px;font-size:12px;padding:4px 7px;pointer-events:none}
+#fnTransport{display:flex;align-items:center;gap:3px;padding:0 3px;white-space:nowrap}
+#fnTransport button{color:#fff;background:none;border:0;height:43px;min-width:36px;padding:0 6px;font-size:14px;font-weight:550}
+#fnTransport svg{width:19px;height:19px}
+#fnTransport #fnRewind{margin-left:auto;color:#d1f99d}
+#fnNow{font:600 13px/1 ui-monospace,monospace}
+#fnTiming{margin-top:6px;padding:9px}
+#fnTiming .fn-line{margin:0 2px 7px;justify-content:flex-start}
+#fnTiming .fn-actions{gap:5px}
+#fnTiming .fn-actions button{font-size:14px;padding:0 4px}
+#fnUse{margin-left:auto;background:none;color:#105740;font-size:14px;height:35px;padding:0 8px;border:1px solid #abc8af}
+#fnSeek{display:block;height:33px;cursor:pointer;touch-action:pan-y}
+#fnObserved{margin:7px 2px 0;color:#406152}
+#fnPick,#fnSample{width:100%;font-size:14px}
+#fnHint{margin:3px 4px 6px}
+@media(max-width:355px){
+ #fnEditor{padding:10px 11px 0}
+ #fnTiming{padding:7px}
+ #fnTiming .fn-actions button{font-size:13px;padding:0 2px}
+ #fnTransport{gap:1px}
+ #fnTransport button{min-width:32px;padding:0 4px;font-size:13px}
+ #fnNow{font-size:12px}
+}
+@media(max-height:480px){
+ #fnEditor>.fn-actions{position:static}
+ #fnPicture{height:140px}
+}
+#fnStartHint{font-weight:600;color:#264c3e;font-size:14px}
+#fnQuick{margin:0;padding:0;background:none;border-radius:0;border-top:1px solid var(--rule)}
+#fnQuick summary{padding:10px 2px 3px;font-weight:600;font-size:14px;color:#2d6251}
+#fnRecent{padding:11px 12px;margin-bottom:3px;background:#edf6e7;border-radius:12px}
+#fnRecent b,#fnRecent small{display:block}
+#fnRecent small{font-size:12px;color:#4d6557;margin-top:3px}
+#fnReview{height:48px;font-size:16px;padding:0 18px}
+#fnTrack{position:relative}
+#fnTicks{position:absolute;left:8px;right:8px;top:5px;height:0;pointer-events:none}
+#fnTicks i{position:absolute;width:3px;height:9px;border-radius:3px;background:#b06428}
+#fnTicks .selected{background:#0b493b}
+#fnTags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#fnTags button,#fnPoints button{background:#f3f7f2;color:var(--green);font-size:14px;padding:0 3px;border-color:#dce5db;height:43px;border-radius:10px}
+#fnTags button[aria-pressed=true],#fnPoints button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+#fnBatch>.fn-line{min-height:36px;margin:6px 0;font-size:14px}
+#fnDrop{color:#a33923;height:35px;background:none;padding:0 6px;font-size:14px;border:none}
+#fnFooter{flex-wrap:wrap;row-gap:5px}
+#fnFinishInfo{width:100%;margin:0;text-align:center;font-size:12px}
+#fnPoints{position:relative;display:flex;overflow-x:auto;gap:6px;padding:9px 0 0}
+#fnPoints button{padding:0 10px;height:36px;font-size:13px}
+#fnEditor{padding-top:11px;max-width:min(96vw,470px)}
+#fnEditor #fnPicture{height:clamp(140px,27dvh,305px)}
+#fnEditor #fnTiming{margin-top:4px}
+#fnEditor #fnTiming #fnTransport{justify-content:space-between}
+#fnEditor #fnBack3{white-space:nowrap}
+@media(max-width:370px){
+ #fnStartHint{font-size:13px}#fnReview{padding:0 12px}
+ #fnTags button{height:39px;font-size:13px}
+ #fnList{font-size:12px;height:39px}
 }
 </style>
 </head>
@@ -509,25 +573,28 @@ nav{margin-bottom:14px}
         <input id="nativeCapture" type="file" accept="video/*" capture="environment" hidden>
       </div>
 <section id="fieldPanel" aria-label="现场问题">
+  <div class="fn-line" id="fnRecent" hidden>
+    <div><b id="fnRecentTitle"></b><small id="fnRecentInfo"></small></div>
+    <button id="fnReview" class="primary">待补充</button>
+  </div>
   <div class="fn-line">
-    <button id="fnMark" class="primary">
-      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 21V4c5-4 8 4 15 0v10c-7 4-10-4-15 0"/></svg>
-      先记一下
-    </button>
-    <button id="fnList">问题记录 <span id="fnCount">0</span>
+    <span id="fnStartHint">停拍后可回看标注</span>
+    <button id="fnList">标注记录 <span id="fnCount">0</span>
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
     </button>
   </div>
+  <details id="fnQuick"><summary>快捷上报</summary>
   <p id="fnPrivacy">点选即报给项目组，附时间和识别状态，不含音视频。</p>
   <div id="fnGrid" aria-label="点选问题上报"></div>
+  </details>
   <div class="fn-line" id="fnNotice" hidden>
-    <span id="fnMessage" role="status"></span>
+    <button id="fnMessage" aria-live="polite" title="查看原片并补充问题"></button>
     <button id="fnAdd">补充</button><button id="fnUndo">撤销</button>
   </div>
   <p id="fnWarn" role="alert" hidden></p>
 </section>
 <dialog id="fnHistory" class="fn-sheet" aria-labelledby="fnLogTitle">
-  <div class="fn-line"><h2 id="fnLogTitle">问题记录</h2><button class="icon" id="fnClose" aria-label="关闭问题记录"><svg><use href="#close"/></svg></button></div>
+  <div class="fn-line"><h2 id="fnLogTitle">标注记录</h2><button class="icon" id="fnClose" aria-label="关闭问题记录"><svg><use href="#close"/></svg></button></div>
   <p id="fnTotal"></p>
   <div class="fn-actions"><button id="fnRetry" class="primary">重试待传</button><button id="fnExport">导出问题</button></div>
   <div id="fnRows"></div>
@@ -536,18 +603,49 @@ nav{margin-bottom:14px}
   <div class="fn-line"><h2 id="fnEditTitle">补充问题</h2><button class="icon" id="fnCancel" aria-label="关闭补充"><svg><use href="#close"/></svg></button></div>
   <p id="fnWhen"></p>
   <div id="fnTiming">
-    <div class="fn-line"><b>问题发生在</b><output id="fnPos"></output></div>
-    <input type="range" min="0" step="100" value="0" id="fnSeek" aria-label="问题发生的录像时间">
-    <div class="fn-actions"><button id="fnBack10">前 10 秒</button><button id="fnBack3">前 3 秒</button><button id="fnAt">标记时</button></div>
+    <div id="fnPreview" hidden>
+      <div id="fnPicture">
+        <video id="fnMovie" playsinline webkit-playsinline muted preload="auto" disablepictureinpicture aria-label="标记对应的原片"></video>
+        <span id="fnSource"></span>
+      </div>
+      <div id="fnTransport">
+        <button id="fnPlay" aria-label="播放回看"><svg><use href="#play"/></svg></button>
+        <span id="fnNow"></span>
+        <button id="fnRewind">回看前 5 秒</button>
+        <button id="fnSpeed" aria-label="切换回放速度">1×</button>
+        <button id="fnAudio" aria-label="打开原声"><svg><use href="#mute"/></svg></button>
+      </div>
+    </div>
+    <div id="fnFallback" hidden>
+      <p id="fnHint" role="status"></p>
+      <button id="fnPick" hidden>从本机选原片</button>
+      <input id="fnFile" type="file" accept="video/*,.mov,.m4v,.webm" hidden>
+      <select id="fnSample" aria-label="选择当时的样片" hidden><option value="">选择当时的样片</option></select>
+    </div>
+    <div id="fnTrack"><div id="fnTicks"></div><input type="range" min="0" step="1" value="0" id="fnSeek" aria-label="问题发生的录像时间"></div>
+    <div class="fn-line"><b>问题时间</b><output id="fnPos"></output><button id="fnUse" hidden>用这一帧</button></div>
+    <div class="fn-actions"><button id="fnBack10">前 10 秒</button><button id="fnBack3">前 3 秒</button><button id="fnPrev" hidden>−0.1 秒</button><button id="fnNext" hidden>+0.1 秒</button><button id="fnAt">标记时</button></div>
   </div>
-  <label for="fnKind">问题类型</label><select id="fnKind"></select>
+  <p id="fnObserved" hidden></p>
+  <div id="fnBatch" hidden>
+    <div id="fnPoints" aria-label="本段标注点"></div>
+    <div class="fn-line"><b id="fnPrompt">拖到问题位置，再选类型</b><button id="fnDrop">删除这处</button></div>
+    <div id="fnTags"></div>
+  </div>
+  <label for="fnKind" id="fnKindLabel">问题类型</label><select id="fnKind"></select>
+  <div id="fnExtras">
   <div id="fnDetail" class="fn-opts" role="group" aria-label="具体问题"></div>
   <label>当时动作</label><div id="fnActual" class="fn-opts" role="group" aria-label="当时动作"></div>
   <label>实际用杆</label><div id="fnClub" class="fn-opts" role="group" aria-label="实际用杆"></div>
   <label for="fnNote">备注（选填）</label>
   <input id="fnNote" type="text" maxlength="120" autocomplete="off" placeholder="如第 3 洞，换推杆后仍显示铁杆">
   <p>只写现场现象，不填姓名或联系方式。补充不会改动记杆。</p>
-  <div class="fn-actions"><button id="fnRemove">撤销这条</button><button id="fnUpdate" class="primary">保存并上报</button></div>
+  </div>
+  <div class="fn-actions" id="fnFooter">
+    <p id="fnFinishInfo" role="status" hidden></p>
+    <button id="fnMore" hidden>＋ 再标一处</button>
+    <button id="fnFinish" class="primary" hidden>已完成</button>
+    <button id="fnRemove">撤销这条</button><button id="fnUpdate" class="primary">保存并上报</button></div>
 </dialog>
       <div class="delivery" id="uploadOptions" hidden>
         <label class="switch"><input type="checkbox" id="autoUpload" autocomplete="off">拍完自动分享完整录像和预测</label>
@@ -630,8 +728,9 @@ nav{margin-bottom:14px}
   <p>V5 每秒最多分析 8 帧，V6 每秒最多分析 30 帧。两者都结合缩小画面与同步声音识别挥杆、击球和试挥，识别时仅在服务器内存处理。帧率受设备和网络影响。</p>
   <p>V7-large 每秒最多采样 30 帧。挥杆后结合画面、球位和击球声判断是否击中，请等约 1 至 3 秒。关掉声音识别后只用画面。证据不足会标为待确认，可点记录修改，杆型选填。联网测试保留预测分数、事件和时间点，识别画面和声音只在内存中处理。另行分享原片后可按回执号复盘。</p>
   <h3>现场问题</h3>
-  <p>收杆后点问题类型，来不及就点「先记一下」。没识别到挥杆也能记。点「补充」可把时间调到刚才出错的地方。停拍后可补记，开始下一段前先核对。</p>
-  <p>点选即将问题、手机时间、录像进度、识别状态与相关编号加密发送给项目组。不会上传音视频。另行分享原片后可对照回执。点「问题记录」可查看、撤销、补传或导出。断网后请用同一浏览器重新打开本页。</p>
+  <p>每次停止并保存后，点「待补充」回看刚录的整段视频。拖到出错的位置，点选问题。点「再标一处」可继续标注，最后点「已完成」。没有问题也能直接完成。</p>
+  <p>拍摄时无需操作。原片不含预览绿框。请用原浏览器查看，删除本机录像后需要重新选择原文件。</p>
+  <p>点击「已完成」后会加密上报标注和本段完成状态。拍摄中也可用「快捷上报」直接记录问题。不会上传音视频。另行分享原片后可对照回执。点「标注记录」可查看、撤销、补传或导出。断网后请用同一浏览器重新打开本页。</p>
   <h3>现场拍摄</h3>
   <p>将手机固定在胸前或第一人称机位，主测建议竖屏取景。点击「开始拍摄」，站稳瞄球约 2 秒再挥杆，收杆后保持约 3 秒。使用耳机可以减少播报声干扰。</p>
   <h3>保存与回放</h3>
@@ -1324,7 +1423,8 @@ nav{margin-bottom:14px}
       this.notify(await save(raw,null,test));
     }
   }
-  self.Recordings={all,remove,save,amend,note,Capture};
+  const get=id=>memory.get(id) || transaction(s=>s.get(id));
+  self.Recordings={all,get,remove,save,amend,note,Capture};
 })();
 
 </script>
@@ -2622,7 +2722,7 @@ function notifySaved(entry){
     (entry.shot?"已保存挥杆短片":"已保存完整录像"),link);
   toast(entry.temporary?"仅保留在本页，请下载":"录像已存入历史视频");
   if(!entry.shot){
-    if(mode==="live"){Review.attached(entry);window.FieldNotes?.("saved",entry.id)}
+    if(mode==="live"){Review.attached(entry);window.FieldNotes?.("saved",entry)}
     const share=shareNextCapture || $("autoUpload").checked;
     shareNextCapture=false;showShareOnce();
     if(share)enqueueUpload(entry,true);
@@ -2672,6 +2772,7 @@ async function renderSaved(){
     row.append(node("span",title+(e.temporary?"（临时）":"")+(sent?" · 回执 "+sent:"")),
       action("回放",()=>{selectSource({title,blob:e.blob,entry:e},true);offerUpload(e)}),
       link,upload,
+      ...(e.test?.kind==="camera" && !e.shot ? [action("录像标注",()=>window.FieldNotes?.("review",e))]:[]),
       action("删除",async()=>{
         if(uploads.some(x=>x.id===e.id))return toast("请等上传完成后再删除。");
         if(!confirm("仅删除本机的这段录像？已上传的副本不受影响。")) return;
@@ -3320,6 +3421,7 @@ if(window.localAssets){
   "use strict";
   const el=id=>document.getElementById(id);
   const details={"没报准备": ["一直没报", "只显示没声音", "长瞄后没报"], "没报挥杆": ["实击没报", "试挥没报", "只显示没声音"], "漏记击球": ["当成空挥", "显示待确认", "没出结果", "没加杆"], "提示太晚": ["准备晚", "挥杆晚", "击球晚", "声音比画面晚"], "空挥算击球": ["试挥", "打到地面", "碰到别的球"], "误报多报": ["没动却提示", "没打却加杆", "同杆重复", "准备太早", "挥杆太早"], "杆型不对": ["认错杆", "没显示", "换杆没更新"], "绿框异常": ["没框", "框错物体", "跟丢", "抖动", "框偏了"], "卡顿或其他": ["识别中断", "画面卡住", "没有声音", "相机打不开", "保存失败", "上传失败", "其他"], "先记一下": []}, page="48287f7", mark="先记一下";
+  const reviewTag="录像标注";
   const prefix="caddie-field-1:", label="caddie-field-1";
   const store=new Map(), memoryOnly=new Set(), waiting=new Map();
   const hex=data=>Array.from(new Uint8Array(data),x=>x.toString(16).padStart(2,"0")).join("");
@@ -3333,7 +3435,10 @@ if(window.localAssets){
   const stamp=d=>Number.isFinite(d.ms)?position(d.target??d.ms):localTime(d.at).slice(-8);
   const scopes={camera:"拍摄中", stopped:"停拍后", file:"录像回放", sample:"样片", idle:"未开拍"};
   const sorted=()=>Array.from(store.values()).sort((a,b)=>b.data.at-a.data.at);
-  const visible=()=>sorted().filter(r=>!r.data.withdrawn);
+  const activeRows=()=>sorted().filter(r=>!r.data.withdrawn);
+  const visible=()=>activeRows().filter(r=>r.data.tag!==reviewTag);
+  const groups=()=>activeRows().filter(r=>r.data.tag===reviewTag);
+  let batch=null;
   const pending=r=>r.ack!==r.data.rev;
   const counted=()=>sorted().filter(pending);
   const element=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
@@ -3360,7 +3465,7 @@ if(window.localAssets){
     try{
       const row=JSON.parse(localStorage.getItem(key));
       if(row && key===prefix+row.secret && /^[a-f0-9]{64}$/.test(row.secret) &&
-         Object.hasOwn(details,row.data.tag) && Number.isInteger(row.data.rev))return row;
+         (Object.hasOwn(details,row.data.tag) || row.data.tag===reviewTag) && Number.isInteger(row.data.rev))return row;
     }catch{}
   }
   function restore(){
@@ -3370,7 +3475,7 @@ if(window.localAssets){
         if(!key?.startsWith(prefix))continue;
         const row=read(key);
         if(!row)continue;
-        if(!pending(row) && Date.now()-row.data.at>30*86400000){
+        if(row.data.rev && !row.work && !pending(row) && Date.now()-(row.data.completed||row.data.at)>30*86400000){
           localStorage.removeItem(key);i--;continue;
         }
         store.set(row.secret,row);
@@ -3438,7 +3543,10 @@ if(window.localAssets){
   }
   async function flush(){
     if(busy || navigator.onLine===false || !intakeReady)return;
-    const items=counted().reverse();
+    const queue=counted().reverse();
+    // A completion receipt follows all the issue updates for that video.
+    const items=queue.filter(r=>r.data.tag!==reviewTag || !queue.some(x=>
+      x.data.tag!==reviewTag && (x.data.session||x.parentSession)===r.data.session));
     if(!items.length)return;
     const row=items.find(r=>(waiting.get(r.secret)?.after||0)<=Date.now());
     if(!row){
@@ -3493,20 +3601,24 @@ if(window.localAssets){
     }
     const owner=Review.owner()?.id;
     if(owner && Intake.receipt(owner))d.receipt=Intake.receipt(owner);
-    return {secret:random(32),data:d,owner,ack:0};
+    // The local source reference never enters the report payload.
+    return {secret:random(32),data:d,owner,ack:0,endMs:live?current?.end:undefined,...replay.reference(d.scope,owner)};
   }
   // The video receipt may arrive after several more recordings, or on a later visit.
   function link(owner,receipt,session,run){
     let changed=false;
-    for(const row of visible()){
+    for(const row of activeRows()){
       const data=row.data;
       if(!(session && data.session===session || owner && row.owner===owner))continue;
       const next={...data};
       if(receipt)next.receipt=receipt;
       if(run && !next.run && data.model==="V7-large")next.run=run;
       const linked={...row,owner:owner||row.owner};
+      if(session && current?.id===session && current.end!=null)linked.endMs=current.end;
       if(next.receipt!==data.receipt || next.run!==data.run){
-        revise(linked,next);changed=true;
+        if(data.tag===reviewTag && !data.rev)save({...linked,data:next});
+        else revise(linked,next);
+        changed=true;
       }else if(linked.owner!==row.owner)save(linked);
     }
     if(changed){render();schedule(250)}
@@ -3515,9 +3627,9 @@ if(window.localAssets){
     // Isolate all optional bookkeeping from the recording and inference control paths.
     try{
       if(event==="start"){
-        current={id:random(8),sound:!!video.srcObject?.getAudioTracks().length};
+        current={id:random(8),at:Date.now(),sound:!!video.srcObject?.getAudioTracks().length};
         document.documentElement.classList.add("fn-live");layout();
-        focusId=null;render();
+        focusId=null;el("fnQuick").open=false;render();
       }else if(event==="stop" && current){
         current.end=ms((performance.now()-cameraStart)/1000);
         current.model=model;
@@ -3526,11 +3638,15 @@ if(window.localAssets){
         current.run=value;
         link(null,null,current.id,value);
       }else if(event==="saved" && current && value){
-        link(value,null,current.id);
+        link(value.id,null,current.id);
+        registerRecording(value,current);focusId=null;el("fnQuick").open=false;render();
+        if(el("fnEditor").open && draft?.session===current.id)replay.open(store.get(editing));
+      }else if(event==="review" && value){
+        const id=registerRecording(value);render();openRecording(id);
       }else if(event==="receipt" && value && code){
         link(value,code);
       }else if(event==="reset"){
-        current=null;focusId=null;render();
+        current=null;focusId=null;el("fnQuick").open=mode==="history";render();
       }
     }catch{}
   };
@@ -3549,18 +3665,21 @@ if(window.localAssets){
     const row=store.get(id);
     if(!row || row.data.withdrawn)return;
     const {page,at,scope}=row.data;
-    revise({...row,owner:undefined},{tag:mark,withdrawn:true,at,scope,page});
+    revise({secret:id,ack:row.ack,data:row.data,parentSession:row.data.session},{tag:row.data.tag,withdrawn:true,at,scope,page});
     focusId=id;render();schedule();
   }
   const title=d=>d.tag===mark?"待补充":d.tag;
   function render(){
     const rows=visible(), left=counted().length, row=store.get(focusId);
-    el("fnCount").textContent=left?left+" 待传":rows.length;
+    const clips=groups(), waitingReview=clips.filter(g=>!complete(g));
+    recent(clips[0]);
+    el("fnCount").textContent=left?left+" 待传":waitingReview.length?waitingReview.length+" 待补充":clips.length||rows.length;
     el("fnCount").dataset.pending=String(left>0);
     el("fnNotice").hidden=!row;
     if(row){
       const d=row.data;
       el("fnAdd").hidden=el("fnUndo").hidden=!!d.withdrawn;
+      el("fnMessage").disabled=!!d.withdrawn;
       el("fnMessage").textContent=d.withdrawn?
         (pending(row)?"已撤销 · 待同步":"已撤销"):
         stamp(d)+" "+title(d)+" · "+(pending(row)?(memoryOnly.has(row.secret)?"待传":"本机待传"):"已上报");
@@ -3570,11 +3689,13 @@ if(window.localAssets){
       left && (navigator.onLine===false || waiting.size)?"有记录待传。恢复联网后，保持本页打开或重新打开补传。":"";
     el("fnWarn").textContent=warning;el("fnWarn").hidden=!warning;
     if(!el("fnHistory").open)return;
-    el("fnTotal").textContent=rows.length+" 条问题，"+left+" 条待同步。点记录补充或撤销。已同步的记录在本机保留 30 天。";
+    el("fnTotal").textContent=clips.length+" 段录像 · "+waitingReview.length+" 段待补充 · "+left+" 条待同步";
     el("fnRetry").hidden=!left;
-    el("fnExport").disabled=!rows.length;
+    el("fnExport").disabled=!rows.length && !clips.length;
     const list=el("fnRows");list.replaceChildren();
+    for(const g of clips)listRecording(list,g);
     for(const row of rows){
+      if(clips.some(g=>belongs(row,g)))continue;
       const d=row.data, b=addButton(list,"",()=>edit(row.secret));
       const status=element("em",pending(row)?"待传":"已报 "+row.code);
       status.dataset.pending=String(pending(row));
@@ -3590,40 +3711,480 @@ if(window.localAssets){
     for(const text of items){
       const b=addButton(parent,text,()=>{
         if(draft[key]===text)delete draft[key];else draft[key]=text;
+        if(batch)saveDraft();
         for(const child of parent.children)child.setAttribute("aria-pressed",String(child.textContent===draft[key]));
       });
       b.setAttribute("aria-pressed",String(draft[key]===text));
     }
   }
-  function setPos(t){
-    draft.target=Math.max(0,Math.min(draft.ms,Math.round(t)));
-    el("fnSeek").value=draft.target;
-    el("fnPos").textContent=position(draft.target)+"."+Math.floor(draft.target%1000/100);
+  // Preview is separate from the inference player and its audio meter.
+  const replay=(()=>{
+    const movie=el("fnMovie"), range=el("fnSeek"), editor=el("fnEditor");
+    const files=new Map();
+    const format=t=>position(t)+"."+Math.floor(t%1000/100);
+    const sampleExists=key=>examples.some(([id])=>id===key);
+    const localRef=row=>row.owner||row.data.session||row.secret;
+    let screen=null;
+
+    function reference(scope,id){
+      if(scope==="sample" && sampleExists(source?.key))return {sample:source.key};
+      if(scope==="file" && id && source?.entry?.picked && source.blob){
+        files.set(id,source.blob);
+        return {picked:{size:source.blob.size,modified:source.blob.lastModified}};
+      }
+      return {};
+    }
+    function currentView(s){return screen===s && editor.open}
+    function now(){
+      if(!screen?.ready)return draft.target;
+      return ms(movie.currentTime);
+    }
+    function iconButton(id,name,text){
+      const button=el(id);
+      button.querySelector("use").setAttribute("href","#"+name);
+      button.setAttribute("aria-label",text);
+    }
+    function stopped(s){
+      cancelAnimationFrame(s.raf);
+      s.playing=false;s.until=null;
+      iconButton("fnPlay","play","播放回看");
+    }
+    function pause(){
+      if(!screen)return;
+      stopped(screen);movie.pause();
+    }
+    function close(){
+      if(!screen)return;
+      const s=screen;
+      pause();screen=null;
+      clearTimeout(s.timer);
+      movie.onloadedmetadata=movie.ondurationchange=movie.onerror=movie.onseeked=movie.onended=movie.onpause=null;
+      movie.muted=true;movie.removeAttribute("src");movie.load();
+      if(s.url)URL.revokeObjectURL(s.url);
+    }
+    function display(s,t){
+      s.time=t;
+      range.value=t;
+      el("fnNow").textContent=format(t);
+      if(batch && !editing){draft.target=t;el("fnPos").textContent=format(t)}
+    }
+    function seek(t){
+      range.value=t;
+      if(!screen?.ready)return;
+      const s=screen;
+      pause();
+      t=Math.max(s.start,Math.min(t,s.end));
+      // A stopped recording may be a few frames shorter than the button clock.
+      const last=Number.isFinite(movie.duration)?Math.max(0,movie.duration-.025):s.end/1000;
+      movie.currentTime=Math.min(last,t/1000);
+      display(s,t);
+    }
+    function play(){
+      const s=screen;
+      if(!s?.ready || s.playing)return;
+      if(s.time>=s.end-50)seek(Math.max(s.start,draft.target-5000));
+      s.playing=true;
+      iconButton("fnPlay","pause","暂停回看");
+      movie.playbackRate=s.speed;
+      movie.play().catch(err=>{
+        if(!currentView(s) || err.name==="AbortError")return;
+        pause();message("无法播放，请重试或重新选择原片。",!capture);
+      });
+      function tick(){
+        if(!currentView(s) || !s.playing)return;
+        const t=ms(movie.currentTime);
+        const last=s.until??s.end;
+        if(t>=last){seek(last);return}
+        if(Math.abs(t-s.time)>=40)display(s,t);
+        s.raf=requestAnimationFrame(tick);
+      }
+      s.raf=requestAnimationFrame(tick);
+    }
+    function toggle(){if(screen?.playing)pause();else play()}
+    el("fnPlay").onclick=el("fnPicture").onclick=toggle;
+    el("fnRewind").onclick=()=>{
+      if(!screen?.ready)return;
+      const target=draft.target;
+      seek(Math.max(screen.start,target-5000));
+      screen.until=Math.min(screen.end,target+2000);
+      play();
+    };
+    el("fnSpeed").onclick=()=>{
+      if(!screen?.ready)return;
+      const s=screen, resume=s.playing, last=s.until;
+      pause();s.speed=s.speed===1 ? .5 : 1;
+      el("fnSpeed").textContent=s.speed+"×";
+      if(resume){s.until=last;play()}
+    };
+    el("fnAudio").onclick=()=>{
+      if(capture)return;
+      movie.muted=!movie.muted;
+      iconButton("fnAudio",movie.muted?"mute":"volume",movie.muted?"打开原声":"静音");
+    };
+    function controls(ready){
+      el("fnPreview").hidden=el("fnUse").hidden=el("fnPrev").hidden=el("fnNext").hidden=!ready;
+      el("fnBack10").hidden=ready;
+      el("fnFallback").hidden=ready;
+    }
+    function message(text,pick=false,choose=false){
+      el("fnFallback").hidden=false;
+      el("fnHint").textContent=text;
+      el("fnPick").hidden=!pick || !!capture;
+      el("fnSample").hidden=!choose;
+    }
+    function fail(s,text){
+      if(!currentView(s))return;
+      close();controls(false);
+      range.min=0;range.max=Math.max(s.limit||0,draft.ms,draft.target);range.value=draft.target;
+      const sample=draft.scope==="sample";
+      message(text,!sample,sample);
+    }
+    function duration(s,finish){
+      s.end=Math.max(s.start+1,finish);
+      range.max=Math.max(s.end,draft.ms,draft.target);
+      if(!batch)return;
+      const g=store.get(batch.group.secret);
+      if(!g)return;
+      el("fnWhen").textContent=[localTime(g.data.at),g.data.model,"时长 "+position(s.end)].join(" · ");
+      if(!g.data.rev && g.data.ms!==s.end && !s.manual){
+        save({...g,endMs:s.end,data:{...g.data,ms:s.end}});
+      }
+      drawPoints();
+    }
+    function ready(s,start,finish,name){
+      if(!currentView(s))return;
+      clearTimeout(s.timer);
+      s.ready=true;s.start=start;
+      range.min=Math.min(start,draft.target);
+      duration(s,finish);
+      el("fnSource").textContent=name;
+      el("fnAudio").hidden=!!capture || draft.sound===false;
+      el("fnSpeed").textContent="1×";
+      iconButton("fnAudio","mute","打开原声");
+      iconButton("fnPlay","play","播放回看");
+      controls(true);
+      seek(draft.target);
+    }
+    function load(s,src,name){
+      const fallback=
+        draft.scope==="sample"?"样片加载失败，请联网后重试。":"无法读取原片，请用同一浏览器打开，或重新选择视频。";
+      s.timer=setTimeout(()=>fail(s,fallback),15000);
+      movie.onerror=()=>fail(s,fallback);
+      movie.onloadedmetadata=()=>{
+        if(!currentView(s))return;
+        if(!movie.videoWidth)return fail(s,fallback);
+        const length=Number.isFinite(movie.duration)?ms(movie.duration):0;
+        ready(s,0,length||s.limit||draft.ms,name);
+      };
+      // Some phone WebM recordings publish their duration only after the first seek.
+      movie.ondurationchange=()=>{
+        if(!currentView(s) || !s.ready || !Number.isFinite(movie.duration) || movie.duration<=0)return;
+        duration(s,ms(movie.duration));
+      };
+      movie.onseeked=()=>{if(currentView(s) && s.ready && !s.playing)display(s,now())};
+      movie.onpause=()=>{
+        if(!currentView(s) || !movie.paused || !s.playing)return;
+        stopped(s);display(s,now());
+      };
+      movie.onended=()=>{if(currentView(s)){stopped(s);display(s,now())}};
+      movie.src=typeof src==="string"?src:(s.url=URL.createObjectURL(src));
+      movie.load();
+    }
+    function observed(d){
+      const stage=({ready:"准备中",swing:"挥杆中",interrupted:"识别中断",result:({hit:"击球",practice:"空挥",unknown:"待确认"})[d.result]})[d.phase];
+      const info=[d.model,stage,d.head==="未开"?"":d.head,d.box?"有绿框":d.head && d.head!=="未开"?"无绿框":""].filter(Boolean);
+      el("fnObserved").hidden=!info.length;
+      el("fnObserved").textContent="标记时显示　"+info.join(" · ");
+    }
+    async function open(row,manual){
+      close();
+      if(!row || !draft || !editor.open)return;
+      observed(draft);
+      if(batch && draft.scope!=="camera")el("fnObserved").hidden=true;
+      if(draft.ms==null)return;
+      if(mode==="history" && !video.paused){video.pause();voice.silence()}
+      const s=screen={speed:1,ready:false,limit:row.endMs||row.data.ms,manual:!!manual};
+      controls(false);
+      range.min=0;range.max=Math.max(s.limit||0,draft.ms,draft.target||0);
+      setPos(draft.target??draft.ms,false);
+      message("正在定位标记画面…");
+      try{
+        if(manual)return load(s,manual,"手动选择 · 本机原片");
+        if(draft.scope==="sample"){
+          if(sampleExists(row.sample))return load(s,asset("assets/clips/"+row.sample+".mp4"),"样片 · "+examples.find(x=>x[0]===row.sample)[1]);
+          return fail(s,"旧标记未记录样片名称，请选择当时播放的样片。");
+        }
+        if(draft.session && draft.session===current?.id && capture)return fail(s,"正在拍摄。停止并保存后，点「待补充」回看整段录像。");
+        const picked=files.get(localRef(row));
+        if(picked)return load(s,picked,"本机原片");
+        if(row.owner?.startsWith("file-"))return fail(s,"自选视频仅在本次打开时可用，请重新选择原文件。");
+        if(!row.owner)return fail(s,changing?"录像正在保存，完成后会自动显示。":"没有关联到本机录像，可手动选择原片。");
+        const entry=await Recordings.get(row.owner);
+        if(!currentView(s))return;
+        if(!entry?.blob || entry.id!==row.owner)return fail(s,"本机未找到这段录像。请使用拍摄时的浏览器，或选择原文件。");
+        load(s,entry.blob,entry.shot?"本机短片":"本机原片");
+      }catch{fail(s,"本机录像暂时无法读取，仍可填写问题。")}
+    }
+    el("fnPick").onclick=()=>{if(!capture)el("fnFile").click()};
+    el("fnFile").onchange=e=>{
+      const file=e.target.files[0],row=batch?.group||store.get(editing);
+      e.target.value="";
+      if(!file || !row || !editor.open)return;
+      if(row.picked && file.size!==row.picked.size)return message("文件大小与原视频不同，请重新选择。",true);
+      if(row.picked?.modified && row.picked.modified!==file.lastModified &&
+          !confirm("文件修改时间与原视频不同。确定要用这段视频核对吗？"))return;
+      files.set(localRef(row),file);open(batch?batch.group:row,file);
+    };
+    for(const [id,title] of examples)el("fnSample").add(new Option(title,id));
+    el("fnSample").onchange=e=>{
+      const row=store.get(editing), sample=e.target.value;
+      e.target.value="";
+      if(!row || !sampleExists(sample))return;
+      const linked={...row,sample};
+      save(linked);open(linked);
+    };
+    return {open,close,reference,now,seek,pause,observed,clock:format};
+  })();
+  // One review per full recording. Revision zero and unfinished work are local.
+  // Only "已完成" publishes this review and any newly annotated time points.
+  const complete=g=>g.data.rev>0 && !g.work;
+  const belongs=(r,g)=>r.data.session===g.data.session ||
+    (g.owner && r.owner===g.owner && (r.data.scope==="file" || !r.data.session));
+  const targetOf=p=>p.data.target??p.data.ms??0;
+  const groupItems=g=>g.work?.items??visible().filter(r=>belongs(r,g));
+  const newId=()=>random(32);
+  function registerRecording(entry,cam={}){
+    const old=groups().find(g=>g.owner===entry.id);
+    if(old)return old.secret;
+    const runs=(entry.test?.runs||[]).filter(r=>r.mode==="live");
+    const last=runs.at(-1);
+    const end=cam.end??Math.max(0,...runs.map(r=>ms(r.stop??r.through)));
+    const data={tag:reviewTag,scope:"stopped",page,session:cam.id||random(8),rev:0,
+      at:cam.at||entry.time-end,ms:end,model:cam.model||last?.model||model};
+    if(last?.build)data.build=last.build.slice(0,12);
+    if(last?.run)data.run=last.run;
+    if(cam.sound!=null)data.sound=cam.sound;
+    const receipt=Intake.receipt(entry.id);
+    if(receipt)data.receipt=receipt;
+    const row={secret:newId(),owner:entry.id,endMs:end,ack:0,data};
+    save(row);
+    return row.secret;
+  }
+  function migrate(){
+    // Old notes already carry a recording ID and session. Never guess by date or by the current player.
+    const ids=new Set(groups().map(g=>g.data.session));
+    for(const r of visible()){
+      const d=r.data;
+      if(!d.session || !r.owner || ids.has(d.session) || !["camera","stopped"].includes(d.scope))continue;
+      const data={tag:reviewTag,scope:"stopped",page:d.page,session:d.session,rev:0,
+        at:d.scope==="camera"?d.at-d.ms:d.at,ms:r.endMs??d.ms,model:d.model};
+      for(const k of ["run","build","sound","receipt"])if(d[k]!=null)data[k]=d[k];
+      save({secret:newId(),owner:r.owner,endMs:r.endMs,ack:0,data});
+      ids.add(d.session);
+    }
+  }
+  function recent(g){
+    const live=mode==="live", filming=!!capture;
+    el("fnRecent").hidden=!g || !live || filming;
+    el("fnStartHint").textContent=filming?"录制中 · 停拍后标注":live?"每段录像单独标注":"回放问题";
+    el("fnQuick").hidden=live && !!g && !filming;
+    if(!g || !live || filming)return;
+    const n=groupItems(g).length;
+    el("fnRecentTitle").textContent="最近录像 · "+position(g.data.ms);
+    el("fnRecentInfo").textContent=localTime(g.data.at)+" · "+(complete(g)?
+      (n?n+" 处问题":"无问题")+(pending(g)?" · 待传":" · 已同步"):n?n+" 处标记":"回看并标注");
+    el("fnReview").textContent=complete(g)?"已完成":"待补充";
+    el("fnReview").classList.toggle("primary",!complete(g));
+    el("fnReview").onclick=()=>openRecording(g.secret);
+  }
+  function listRecording(list,g){
+    const points=groupItems(g), b=addButton(list,"",()=>openRecording(g.secret));
+    const label=element("em",complete(g)?(pending(g)?"已完成 · 待传":"已完成"):"待补充");
+    label.dataset.pending=String(!complete(g)||pending(g));
+    b.append(label,element("strong",localTime(g.data.at)),
+      element("small",[g.data.model,position(g.data.ms),points.length?points.length+" 处标记":complete(g)?"无问题":"点击回看原片"].join(" · ")));
+    if(points.length)b.append(element("small",points.slice(0,4).map(p=>title(p.data)).join("、")+(points.length>4?"…":"")));
+    if(g.data.receipt)b.append(element("small","录像回执 "+g.data.receipt));
+  }
+  function setMode(videoReview){
+    for(const k of ["fnKind","fnKindLabel","fnRemove","fnUpdate"])el(k).hidden=videoReview;
+    for(const k of ["fnBatch","fnMore","fnFinish","fnFinishInfo"])el(k).hidden=!videoReview;
+    el("fnExtras").hidden=false;
+    el("fnTicks").replaceChildren();
+    el("fnEditTitle").textContent=videoReview?"录像标注":"补充问题";
+    el("fnAt").textContent=videoReview?"回到开头":"标记时";
+  }
+  function openRecording(id,point){
+    const g=store.get(id);
+    if(!g || g.data.tag!==reviewTag)return;
+    const items=groupItems(g).map(r=>({secret:r.secret,data:{...r.data}})).sort((a,b)=>targetOf(a)-targetOf(b));
+    batch={group:g,items,removed:[...(g.work?.removed||[])]};
+    setMode(true);
+    el("fnWhen").textContent=[localTime(g.data.at),g.data.model,"时长 "+position(g.data.ms)].join(" · ");
+    el("fnTiming").hidden=false;
+    el("fnSeek").min=0;el("fnSeek").max=g.data.ms;
+    const pick=items.find(p=>p.secret===point)||items.find(p=>p.data.tag===mark)||items[0];
+    selectPoint(pick,0,false);
+    el("fnEditor").showModal();el("fnEditor").scrollTop=0;
+    replay.open(g);
+  }
+  function selectPoint(item,t=0,seek=true){
+    const g=batch.group;
+    editing=item?.secret||null;
+    draft=item?{...item.data}:{scope:"stopped",model:g.data.model,session:g.data.session,
+      page,at:Date.now(),ms:t,target:t,sound:g.data.sound};
+    draft.target=draft.target??draft.ms??0;
+    if(seek)setPos(draft.target,false);
+    el("fnNote").value=draft.note||"";
+    options("fnDetail","detail",details[draft.tag]||[]);
+    options("fnClub","club",["木杆","铁杆","推杆","挖起杆"]);
+    options("fnActual","actual",["实击","试挥","没挥杆","放弃"]);
+    if(draft.scope==="camera")replay.observed(draft);
+    else el("fnObserved").hidden=true;
+    drawPoints();
+    el("fnEditor").scrollTop=0;
+  }
+  function drawPoints(){
+    if(!batch)return;
+    const chips=el("fnPoints"), ticks=el("fnTicks"), count=batch.items.length;
+    chips.replaceChildren();ticks.replaceChildren();
+    for(const item of [...batch.items].sort((a,b)=>targetOf(a)-targetOf(b))){
+      const t=targetOf(item), selected=item.secret===editing;
+      const chip=addButton(chips,replay.clock(t)+" "+title(item.data),()=>selectPoint(item));
+      chip.setAttribute("aria-pressed",String(selected));
+      const pin=element("i","");
+      pin.style.left=Math.min(100,100*t/Math.max(1,+el("fnSeek").max))+"%";
+      pin.classList.toggle("selected",selected);ticks.append(pin);
+    }
+    const active=chips.querySelector('[aria-pressed="true"]');
+    if(active)chips.scrollLeft=Math.max(0,active.offsetLeft-chips.clientWidth/3);
+    chips.hidden=!count;
+    el("fnDrop").hidden=!editing;
+    el("fnAt").textContent=editing?"标记时":"回到开头";
+    el("fnPrompt").textContent=editing?(draft.tag===mark?"补充这处问题":"修改当前标注"):"拖到出错位置，再选问题";
+    el("fnExtras").hidden=!editing;
+    for(const b of el("fnTags").children)b.setAttribute("aria-pressed",String(b.textContent===draft.tag));
+    el("fnMore").disabled=!editing;
+    el("fnFinishInfo").textContent=count?count+" 处标注 · 完成后上报，不含音视频":"没有问题可直接完成 · 仅上报标注结果";
+  }
+  function saveDraft(){
+    if(!batch)return;
+    if(editing){
+      const item=batch.items.find(p=>p.secret===editing);
+      if(item)item.data={...draft};
+    }
+    const g=store.get(batch.group.secret);
+    if(!g)return;
+    save({...g,work:{items:batch.items,removed:batch.removed}});
+    drawPoints();
+    if(memoryOnly.has(g.secret))el("fnFinishInfo").textContent="本机空间不足，请在关闭前完成并核对同步。";
+  }
+  function chooseTag(tag){
+    if(!batch)return;
+    const t=replay.now();
+    replay.pause();
+    if(!editing){
+      editing=newId();
+      draft.target=draft.ms=t;
+      draft.at=Date.now();
+      batch.items.push({secret:editing,data:{}});
+      setPos(t,false);
+    }
+    if(draft.tag!==tag)delete draft.detail;
+    draft.tag=tag;
+    options("fnDetail","detail",details[tag]);
+    saveDraft();
+  }
+  el("fnNote").oninput=()=>{
+    if(!batch || !editing)return;
+    const note=el("fnNote").value.replace(/[\p{C}\p{Z}]/gu," ").trim();
+    if(note)draft.note=note;else delete draft.note;
+    saveDraft();
+  };
+  el("fnMore").onclick=()=>selectPoint(null,replay.now());
+  el("fnDrop").onclick=()=>{
+    if(!editing)return;
+    const id=editing,t=replay.now();
+    batch.items=batch.items.filter(p=>p.secret!==id);
+    if(store.has(id))batch.removed.push(id);
+    selectPoint(null,t);saveDraft();
+  };
+  el("fnFinish").onclick=()=>{
+    if(!batch)return;
+    const outstanding=batch.items.find(p=>p.data.tag===mark);
+    if(outstanding){
+      selectPoint(outstanding);
+      el("fnFinishInfo").textContent="这处旧标记还没有类型，请选择或删除这处。";
+      return;
+    }
+    const g=store.get(batch.group.secret), info=g.data;
+    for(const id of batch.removed){
+      const old=store.get(id);
+      if(old && !old.data.withdrawn && belongs(old,g))undo(id);
+    }
+    for(const item of batch.items){
+      const old=store.get(item.secret);
+      if(old && (!belongs(old,g)||old.data.withdrawn))continue;
+      const data={...item.data,session:info.session};
+      if(info.receipt)data.receipt=info.receipt;
+      if(!old){
+        for(const k of ["run","build"])if(info[k])data[k]=info[k];
+        save({secret:item.secret,ack:0,owner:g.owner,endMs:info.ms,data:{...data,rev:1}});
+      }else{
+        if(old.data.receipt)data.receipt=old.data.receipt;
+        if(old.data.run)data.run=old.data.run;
+        if(JSON.stringify(old.data)!==JSON.stringify(data))revise(old,data);
+      }
+    }
+    const latest={...g};delete latest.work;
+    revise(latest,{...info,issues:batch.items.length,completed:Date.now()});
+    const n=batch.items.length;
+    el("fnEditor").close();
+    focusId=null;render();schedule();
+    toast(n?"本段标注已完成 · "+n+" 处问题":"本段已完成 · 无问题");
+  };
+  function setPos(t,update=true){
+    draft.target=Math.max(+el("fnSeek").min,Math.min(+el("fnSeek").max,Math.round(t)));
+    el("fnPos").textContent=replay.clock(draft.target);
+    replay.seek(draft.target);
+    if(batch && update && editing)saveDraft();
   }
   function edit(id){
     const row=store.get(id);
     if(!row || row.data.withdrawn)return;
+    const group=groups().find(g=>belongs(row,g));
+    if(group)return openRecording(group.secret,id);
+    batch=null;setMode(false);
     editing=id;draft={...row.data};
     el("fnWhen").textContent=localTime(draft.at)+" · "+scopes[draft.scope]+(draft.ms!=null?" · 标记于 "+position(draft.ms):"");
     el("fnTiming").hidden=draft.ms==null;
-    if(draft.ms!=null){
-      el("fnSeek").max=draft.ms;setPos(draft.target??draft.ms);
-    }
     el("fnKind").value=draft.tag;
     options("fnDetail","detail",details[draft.tag]);
     options("fnClub","club",["木杆","铁杆","推杆","挖起杆"]);
     options("fnActual","actual",["实击","试挥","没挥杆","放弃"]);
     el("fnNote").value=draft.note||"";
     el("fnEditor").showModal();el("fnEditor").scrollTop=0;
+    replay.open(row);
   }
+  el("fnEditor").addEventListener("close",()=>{
+    if(!el("fnEditor").open){replay.close();batch=null;editing=null;draft=null;render()}
+  });
   el("fnKind").onchange=()=>{
     draft.tag=el("fnKind").value;delete draft.detail;
     options("fnDetail","detail",details[draft.tag]);
   };
-  el("fnSeek").oninput=e=>setPos(+e.target.value);
+  // Once a point is selected, scrubbing should never silently move it.
+  function browse(t){
+    if(batch && editing && !el("fnPreview").hidden)replay.seek(t);
+    else setPos(t);
+  }
+  el("fnSeek").oninput=e=>browse(+e.target.value);
   el("fnBack10").onclick=()=>setPos(draft.target-10000);
-  el("fnBack3").onclick=()=>setPos(draft.target-3000);
-  el("fnAt").onclick=()=>setPos(draft.ms);
+  el("fnBack3").onclick=()=>browse(replay.now()-3000);
+  el("fnPrev").onclick=()=>browse(replay.now()-100);
+  el("fnNext").onclick=()=>browse(replay.now()+100);
+  el("fnUse").onclick=()=>setPos(replay.now());
+  el("fnAt").onclick=()=>browse(batch?(editing?draft.target:0):draft.ms);
   el("fnUpdate").onclick=()=>{
     const row=store.get(editing);
     if(row && !row.data.withdrawn){
@@ -3642,30 +4203,42 @@ if(window.localAssets){
   el("fnRetry").onclick=retry;
   el("fnList").onclick=()=>{el("fnHistory").showModal();render();el("fnHistory").scrollTop=0};
   el("fnClose").onclick=()=>el("fnHistory").close();
-  el("fnMark").onclick=()=>flag(mark,el("fnMark"));
-  el("fnAdd").onclick=()=>edit(focusId);
+  el("fnMessage").onclick=el("fnAdd").onclick=()=>edit(focusId);
   el("fnUndo").onclick=()=>undo(focusId);
   el("fnExport").onclick=()=>{
-    const rows=visible().map(r=>{
+    const rows=[], clips=groups();
+    function line(r,isDraft=false){
       const d=r.data;
       return [
-        localTime(d.at),scopes[d.scope],d.ms!=null?"录像 "+stamp(d):"",title(d),d.detail,d.actual,d.club,d.note,
-        d.model, d.head?"显示 "+d.head:"", d.box?"有绿框":"", d.run?"识别 "+d.run:"",
-        d.receipt?"录像回执 "+d.receipt:"",pending(r)?"待传":"已报 "+r.code
+        localTime(d.at),scopes[d.scope],d.ms!=null?"录像 "+replay.clock(targetOf(r)):"",title(d),d.detail,d.actual,d.club,d.note,
+        d.model,d.session, d.head?"显示 "+d.head:"", d.box?"有绿框":"", d.run?"识别 "+d.run:"",
+        d.receipt?"录像回执 "+d.receipt:"",isDraft?"本机草稿":pending(r)?"待传":"已报 "+r.code
       ].filter(Boolean).join(" ｜ ");
-    });
+    }
+    for(const g of clips){
+      const items=groupItems(g);
+      rows.push([localTime(g.data.at),g.data.session,complete(g)?"已完成":"待补充",items.length+" 处",
+        pending(g)?"待传":g.code?"已报 "+g.code:""].filter(Boolean).join(" ｜ "));
+      for(const item of [...items].sort((a,b)=>targetOf(a)-targetOf(b)))rows.push(line(item,!!g.work));
+    }
+    for(const r of visible())if(!clips.some(g=>belongs(r,g)))rows.push(line(r));
     const a=document.createElement("a");
     a.href=URL.createObjectURL(new Blob(["\ufeff随行球童 · 现场问题\n"+rows.join("\n")],{type:"text/plain;charset=utf-8"}));
     a.download="现场问题-"+Date.now()+".txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   };
   for(const tag of Object.keys(details)){
-    el("fnKind").add(new Option(tag===mark?"待补充":tag,tag));
+    const option=new Option(tag===mark?"待补充":tag,tag);
+    // Keep old drafts readable, without offering the generic choice again.
+    if(tag===mark)option.hidden=option.disabled=true;
+    el("fnKind").add(option);
     if(tag!==mark){
       const btn=addButton(el("fnGrid"),tag,()=>flag(tag,btn));
+      addButton(el("fnTags"),tag,()=>chooseTag(tag));
     }
   }
   restore();
-  for(const owner of new Set(visible().filter(r=>r.owner && !r.data.receipt).map(r=>r.owner))){
+  migrate();
+  for(const owner of new Set(activeRows().filter(r=>r.owner && !r.data.receipt).map(r=>r.owner))){
     const receipt=Intake.receipt(owner);
     if(receipt)link(owner,receipt);
   }
