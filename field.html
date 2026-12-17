@@ -477,6 +477,32 @@ nav{margin-bottom:14px}
  #fnTags button{height:39px;font-size:13px}
  #fnList{font-size:12px;height:39px}
 }
+
+/* Saved camera overlay uses the same centered aspect-fit rectangle as the movie. */
+#fnOutline,#fnPlane{position:absolute;inset:0;width:100%;height:100%;fill:none;pointer-events:none}
+#fnClubRead,#fnSpoken{position:absolute;background:#062e27eb;color:#fff;border-radius:6px;pointer-events:none;font-weight:600}
+#fnClubRead{top:8px;right:8px;padding:4px 8px;font-size:13px;color:#c5ffa4}
+#fnSpoken{left:50%;transform:translateX(-50%);bottom:7px;padding:5px 9px;width:max-content;max-width:94%;text-align:center;font-size:13px;line-height:1.3}
+#fnTransport #fnJump{color:#d1f99d}
+#fnLayers{display:flex;gap:5px;padding:0 7px 7px}
+#fnLayers:empty,#fnLayers:not(:has(button:not([hidden]))){display:none}
+#fnTiming #fnLayers button{flex:1;padding:0 4px;border:1px solid #ffffff40;color:#e8f1ef;background:#ffffff0b;height:35px;min-height:35px;font-size:13px;gap:5px;border-radius:9px;font-weight:550}
+#fnLayers svg{width:16px;height:16px}
+#fnLayers button:not(#fnAudio)::before{content:"";width:8px;height:8px;background:transparent;border:1px solid currentColor;border-radius:50%}
+#fnLayers button[aria-pressed=true]:not(#fnAudio)::before{background:currentColor}
+#fnTiming #fnLayers button[aria-pressed=true]{background:#cef4ad;color:#123c2d;border-color:transparent}
+#fnTiming #fnLayers button:disabled{opacity:1;background:none;border-color:transparent;color:#aac1b9;font-weight:400}
+#fnLayers button:disabled:not(#fnAudio)::before{display:none}
+#fnTrackHint{font-size:12px;line-height:1.45;color:#dcf2e2;text-align:center;padding:1px 7px 7px}
+/* While picking a new point the playback counter already shows its position. */
+#fnEditor:has(#fnBatch:not([hidden]) #fnDrop[hidden]) #fnTiming:has(#fnPreview:not([hidden]))>.fn-line{display:none}
+#fnEditor #fnBatch>.fn-line{margin:4px 0;min-height:31px}
+#fnEditor #fnBatch #fnDrop{height:31px}
+#fnEditor #fnFooter{margin-top:6px}
+@media(max-width:350px){
+ #fnTiming #fnTransport button{padding:0 2px;font-size:12px}
+ #fnTiming #fnLayers button{font-size:12px;padding:0 2px}
+}
 </style>
 </head>
 <body>
@@ -607,14 +633,28 @@ nav{margin-bottom:14px}
       <div id="fnPicture">
         <video id="fnMovie" playsinline webkit-playsinline muted preload="auto" disablepictureinpicture aria-label="标记对应的原片"></video>
         <span id="fnSource"></span>
+        <div id="fnOutline" hidden aria-hidden="true">
+          <svg id="fnPlane" preserveAspectRatio="xMidYMid meet">
+            <rect rx="5" stroke="#002411bd" stroke-width="4" vector-effect="non-scaling-stroke"/>
+            <rect rx="5" stroke="#34ff77" stroke-width="2.2" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </div>
+        <span id="fnClubRead" hidden></span>
+        <span id="fnSpoken" hidden></span>
       </div>
       <div id="fnTransport">
         <button id="fnPlay" aria-label="播放回看"><svg><use href="#play"/></svg></button>
         <span id="fnNow"></span>
-        <button id="fnRewind">回看前 5 秒</button>
+        <button id="fnRewind">前 5 秒</button>
+        <button id="fnJump" hidden>下条播报</button>
         <button id="fnSpeed" aria-label="切换回放速度">1×</button>
-        <button id="fnAudio" aria-label="打开原声"><svg><use href="#mute"/></svg></button>
       </div>
+      <div id="fnLayers" role="group" aria-label="回放内容">
+        <button id="fnBoxes" aria-pressed="false" hidden>绿框</button>
+        <button id="fnSpeech" aria-pressed="false" hidden>播报</button>
+        <button id="fnAudio" aria-pressed="false"><svg><use href="#mute"/></svg>原声</button>
+      </div>
+      <div id="fnTrackHint" hidden></div>
     </div>
     <div id="fnFallback" hidden>
       <p id="fnHint" role="status"></p>
@@ -729,7 +769,7 @@ nav{margin-bottom:14px}
   <p>V7-large 每秒最多采样 30 帧。挥杆后结合画面、球位和击球声判断是否击中，请等约 1 至 3 秒。关掉声音识别后只用画面。证据不足会标为待确认，可点记录修改，杆型选填。联网测试保留预测分数、事件和时间点，识别画面和声音只在内存中处理。另行分享原片后可按回执号复盘。</p>
   <h3>现场问题</h3>
   <p>每次停止并保存后，点「待补充」回看刚录的整段视频。拖到出错的位置，点选问题。点「再标一处」可继续标注，最后点「已完成」。没有问题也能直接完成。</p>
-  <p>拍摄时无需操作。原片不含预览绿框。请用原浏览器查看，删除本机录像后需要重新选择原文件。</p>
+  <p>拍摄时打开「杆型识别」和「播报」。回看时绿框、杆型和播报按当时的时间显示，现场原声可单独打开。请用拍摄时的浏览器回看，下载的原片不带这些提示。旧录像无法恢复当时的绿框和播报。</p>
   <p>点击「已完成」后会加密上报标注和本段完成状态。拍摄中也可用「快捷上报」直接记录问题。不会上传音视频。另行分享原片后可对照回执。点「标注记录」可查看、撤销、补传或导出。断网后请用同一浏览器重新打开本页。</p>
   <h3>现场拍摄</h3>
   <p>将手机固定在胸前或第一人称机位，主测建议竖屏取景。点击「开始拍摄」，站稳瞄球约 2 秒再挥杆，收杆后保持约 3 秒。使用耳机可以减少播报声干扰。</p>
@@ -1207,7 +1247,7 @@ nav{margin-bottom:14px}
       this.sequence++;
       this.tail=Promise.resolve();
       if("speechSynthesis" in window) speechSynthesis.cancel();
-      this.current?.stop();
+      window.FieldTrack?.("cancel");this.current?.stop();
       this.current=null;
       document.body.classList.remove("talking");
     }
@@ -1231,6 +1271,7 @@ nav{margin-bottom:14px}
           if(!this.prompts.has(key)){
             const url=self.asset("assets/voice/"+key+".wav");
             const bytes=await (await fetch(url)).arrayBuffer();
+            window.FieldTrack?.("asset",key,bytes);
             this.prompts.set(key,await this.ctx.decodeAudioData(bytes));
           }
           if(sequence!==this.sequence) return;
@@ -1238,7 +1279,8 @@ nav{margin-bottom:14px}
           src.buffer=this.prompts.get(key);
           src.connect(this.ctx.destination);
           this.current=src;
-          await new Promise(resolve=>{src.onended=resolve;src.start()});
+          await new Promise(resolve=>{src.onended=()=>{window.FieldTrack?.("end",src);resolve()};
+            src.start();window.FieldTrack?.("sound",src,key)});
           if(sequence!==this.sequence) return;
           this.current=null;
         }
@@ -1252,8 +1294,9 @@ nav{margin-bottom:14px}
           u.voice=local;
           speechSynthesis.cancel();
           return await new Promise(resolve=>{
-            u.onend=()=>resolve(true);
-            u.onerror=()=>resolve(false);
+            u.onstart=()=>window.FieldTrack?.("system",u);
+            u.onend=()=>{window.FieldTrack?.("end",u);resolve(true)};
+            u.onerror=()=>{window.FieldTrack?.("end",u);resolve(false)};
             speechSynthesis.speak(u);
           });
         }
@@ -1327,10 +1370,11 @@ nav{margin-bottom:14px}
       tx.onabort=tx.onerror=()=>reject(tx.error);
     });
   }
-  async function save(blob,shot=null,test=null) {
+  async function save(blob,shot=null,test=null,fieldTrack=null) {
     const id=Date.now()+"-"+Math.random().toString(36).slice(2,9);
     if(shot) shot.recording=id;
     const entry={id, time:Date.now(), blob,shot,test};
+    if(fieldTrack)entry.fieldTrack=fieldTrack;
     try {
       await transaction(s=>s.put(entry),"readwrite");
     } catch {
@@ -1420,7 +1464,7 @@ nav{margin-bottom:14px}
       if(!raw) throw new Error("相机没有返回录像，请检查设备储存空间。");
       // Stop the actual recording immediately, then attach any last network decisions.
       if(finalize)await finalize;
-      this.notify(await save(raw,null,test));
+      this.notify(await save(raw,null,test,this.fieldTrack));
     }
   }
   const get=id=>memory.get(id) || transaction(s=>s.get(id));
@@ -3139,9 +3183,9 @@ if(window.localAssets){
   const patch=document.createElement("canvas");
   let target=null, callback=null, shownAt=0;
   function paint(box){
-    if(!box){overlay.hidden=true;return}
+    if(!box){overlay.hidden=true;window.FieldTrack?.('box',null);return}
     const w=video.videoWidth, h=video.videoHeight, unit=Math.max(w,h)/672;
-    if(!unit){overlay.hidden=true;return}
+    if(!unit){overlay.hidden=true;window.FieldTrack?.('box',null);return}
     const vx=w/unit, vy=h/unit;
     const [l,t,r,b]=box;
     const x=Math.max(1,l*vx-3), y=Math.max(1,t*vy-3);
@@ -3152,7 +3196,7 @@ if(window.localAssets){
       rect.setAttribute("width",width);rect.setAttribute("height",height);
     }
     overlay.hidden=false;
-    shownAt=performance.now();
+    shownAt=performance.now();window.FieldTrack?.('box',[vx,vy,x,y,width,height]);
   }
   function drop(){
     target=null;
@@ -3267,12 +3311,12 @@ if(window.localAssets){
     if (result.dataset.family===code) return;
     result.hidden=!code;
     result.dataset.family=code;
-    el("headName").textContent=names[code]||"";
+    el("headName").textContent=names[code]||"";window.FieldTrack?.("head");
     el("headShape").setAttribute("d",icons[code]||"");
   }
   function describe(){
     const sample=galleryKey(), on=active();
-    toggle.setAttribute("aria-checked",String(on));
+    toggle.setAttribute("aria-checked",String(on));window.FieldTrack?.("head");
     const text=sample ? (on?"样片回放 · 仅显示":"可与意图模型同时使用") :
       !available ? "联网需打开公网版" :
       !on ? "单独授权 · 仅画面" : error ? "联网中断 · 自动重试" : "联网中 · 仅画面";
@@ -3628,10 +3672,12 @@ if(window.localAssets){
     try{
       if(event==="start"){
         current={id:random(8),at:Date.now(),sound:!!video.srcObject?.getAudioTracks().length};
+        track.start();
         document.documentElement.classList.add("fn-live");layout();
         focusId=null;el("fnQuick").open=false;render();
       }else if(event==="stop" && current){
         current.end=ms((performance.now()-cameraStart)/1000);
+        capture.fieldTrack=track.finish(current.end);
         current.model=model;
         document.documentElement.classList.remove("fn-live");layout();
       }else if(event==="run" && current && value && current.run!==value){
@@ -3717,6 +3763,76 @@ if(window.localAssets){
       b.setAttribute("aria-pressed",String(draft[key]===text));
     }
   }
+  // The full clip owns the playback data. Only store prompt files that actually
+  // played, once per key, independently of the camera's microphone recording.
+  const track=(()=>{
+    const assets=new Map();
+    let log=null, speaker=null;
+    const stamp=()=>Math.max(0,Math.round(performance.now()-cameraStart));
+    function head(t){
+      const on=el("headToggle").getAttribute("aria-checked")==="true";
+      const text=!on || el("headResult").hidden?"":el("headName").textContent;
+      log.enabled ||= on;
+      if(text!==(log.clubs.at(-1)?.text||""))log.clubs.push({at:t,text});
+    }
+    function end(t){
+      if(!speaker)return;
+      const last=log.cues.at(-1);
+      last.end=Math.min(t,last.end);
+      speaker=null;
+    }
+    function record(type,value,arg){
+      if(type==="asset"){
+        // decodeAudioData takes ownership of the input buffer.
+        assets.set(value,new Blob([arg],{type:"audio/wav"}));
+        return;
+      }
+      if(!log)return;
+      const t=stamp();
+      if(type==="box"){
+        // Save exactly the live SVG viewBox and rectangle, including padding.
+        // A blank record explicitly erases the previous box. No interpolation.
+        const a=log.frames;
+        if(!value && !(a.length && a[a.length-6]))return;
+        if(value && a.length && value.every((v,i)=>Math.round(v*100)===a[a.length-6+i]))return;
+        if(a.at(-7)===t)a.length-=7;
+        a.push(t);
+        if(value)for(const v of value)a.push(Math.round(v*100));
+        else a.push(0,0,0,0,0,0);
+      }else if(type==="head")head(t);
+      else if(type==="cancel" || (type==="end" && speaker===value))end(t);
+      else if(type==="sound" || type==="system"){
+        end(t);
+        if(type==="sound"){
+          if(value.context.state!=="running")return;
+          if(assets.has(arg))log.wav[arg]=assets.get(arg);
+          log.cues.push({at:t,end:t+ms(value.buffer.duration),key:arg});
+        }else{
+          // The OS speech fallback supplies timing and text, never a waveform.
+          log.cues.push({at:t,end:Infinity,text:value.text.slice(0,120)});
+        }
+        speaker=value;
+      }
+    }
+    window.FieldTrack=(...args)=>{try{record(...args)}catch{/* Never interrupt live capture. */}};
+    function start(){
+      speaker=null;
+      log={version:1,frames:[],clubs:[],enabled:false,cues:[],wav:{}};
+      head(0);
+    }
+    function finish(t){
+      if(!log)return;
+      const result=log;
+      try{
+        end(t);
+        result.cues=result.cues.filter(c=>c.end>c.at);
+        result.frames=new Blob([Int32Array.from(result.frames)]);
+        return result;
+      }catch{return null}
+      finally{log=null;speaker=null}
+    }
+    return {start,finish};
+  })();
   // Preview is separate from the inference player and its audio meter.
   const replay=(()=>{
     const movie=el("fnMovie"), range=el("fnSeek"), editor=el("fnEditor");
@@ -3725,6 +3841,174 @@ if(window.localAssets){
     const sampleExists=key=>examples.some(([id])=>id===key);
     const localRef=row=>row.owner||row.data.session||row.secret;
     let screen=null;
+    // A local timeline is authoritative. Older clips have prediction times only.
+    const layers=(()=>{
+      const boxes=el("fnBoxes"), speech=el("fnSpeech"), jump=el("fnJump");
+      const outline=el("fnOutline"), plane=el("fnPlane"), club=el("fnClubRead"), subtitle=el("fnSpoken");
+      const labels={...messages,...clubNames,unknown:"没有看清是否击中",ask:"您需要修改吗？",
+        missing:"没有看清球杆，请说杆号",confirmed:"好的，已确认",correct:"请说出正确的球杆，比如七号铁",
+        updated:"好的，记录已更新",idle:"我在，等你准备击球",retry:"没听清，请再说一次",
+        help:"你可以说，确认，不对，七号铁，或者再说一遍",again:"请确认球杆，或说出杆号",skip:"好的，先跳过"};
+      for(const [k,name] of Object.entries(clubNames))labels["ask_"+k]="使用的是"+name+"，您需要修改吗？";
+      let aux;
+      const press=(b,on)=>b.setAttribute("aria-pressed",String(!!on));
+      function hint(text){
+        el("fnTrackHint").hidden=!text;
+        el("fnTrackHint").textContent=text;
+      }
+      function reset(){
+        boxes.hidden=speech.hidden=jump.hidden=outline.hidden=club.hidden=subtitle.hidden=true;
+        press(el("fnAudio"),false);
+        hint("");
+      }
+      function legacy(entry){
+        const rows=[];
+        for(const run of entry.test?.runs||[]){
+          if(run.mode!=="live")continue;
+          for(const e of run.events||[]){
+            const key=e.kind==="result"?e.detectedOutcome||e.outcome:e.kind;
+            if(!messages[key] || !Number.isFinite(e.at))continue;
+            rows.push({at:ms(e.at),end:ms(e.at)+1250,text:"预测 · "+messages[key]});
+          }
+        }
+        return rows.sort((a,b)=>a.at-b.at);
+      }
+      async function attach(s,entry){
+        if(!currentView(s) || entry.shot || entry.test?.kind!=="camera")return;
+        const d=entry.fieldTrack;
+        if(d?.version!==1){
+          s.predictions=legacy(entry);
+          hint(s.predictions.length?"旧录像只显示预测时刻，未保存绿框和实际播报":"旧录像未保存绿框和实际播报");
+          return;
+        }
+        try{
+          const frames=new Int32Array(await d.frames.arrayBuffer());
+          if(!currentView(s))return;
+          s.frames=frames;s.track=d;s.buffers=new Map();
+          s.draw=d.enabled || !!frames.length || !!d.clubs.length;
+          boxes.hidden=speech.hidden=false;
+          boxes.disabled=!s.draw;
+          boxes.textContent=s.draw?"绿框":"未开杆型";
+          press(boxes,s.draw);
+          const hasAudio=d.cues.some(c=>c.key && d.wav[c.key]);
+          s.narrate=hasAudio && !capture;
+          speech.disabled=!s.narrate;
+          speech.textContent=capture?"录制中":hasAudio?"播报":d.cues.length?"仅字幕":"无播报";
+          press(speech,s.narrate);
+          jump.hidden=!d.cues.length || !!capture;
+        }catch{
+          hint("无法读取本段识别记录，仍可回看原片");
+        }
+      }
+      // Upper bound, including explicit frames that hide the box or clear the label.
+      function recentAt(rows,t,stride=1){
+        let l=0,r=rows.length/stride;
+        while(l<r){
+          const m=(l+r)>>>1;
+          if((stride===1?rows[m].at:rows[m*stride])<=t)l=m+1;
+          else r=m;
+        }
+        return l-1;
+      }
+      function paint(s,t){
+        const frames=s.frames,i=s.draw?recentAt(frames,t,7)*7:-7;
+        if(i!==s.lastBox){
+          s.lastBox=i;
+          outline.hidden=i<0 || !frames[i+1];
+          if(!outline.hidden){
+            const [w,h,x,y,a,b]=Array.from(frames.subarray(i+1,i+7),n=>n/100);
+            plane.setAttribute("viewBox","0 0 "+w+" "+h);
+            for(const rect of plane.children){
+              rect.setAttribute("x",x);rect.setAttribute("y",y);
+              rect.setAttribute("width",a);rect.setAttribute("height",b);
+            }
+          }
+        }
+        const rows=s.track.clubs;
+        const name=s.draw?rows[recentAt(rows,t)]?.text:"";
+        if(s.lastName!==name){
+          s.lastName=name;
+          club.textContent=name||"";club.hidden=!name;
+        }
+      }
+      function quiet(s){
+        if(s.node){
+          try{s.node.stop();s.node.disconnect()}catch{}
+          s.node=null;
+        }
+        s.voiced=null;
+      }
+      function unavailable(s){
+        if(currentView(s))hint("本机无法播放这条语音，可核对播报字幕");
+      }
+      function unlock(s){
+        if(!s.narrate || capture)return;
+        try{
+          const ctx=s.ctx=voice.ctx || (aux??=new (window.AudioContext||window.webkitAudioContext)());
+          if(ctx.state!=="running")ctx.resume().catch(()=>unavailable(s));
+          for(const [key,wav] of Object.entries(s.track.wav)){
+            if(s.buffers.has(key))continue;
+            s.buffers.set(key,null);
+            wav.arrayBuffer().then(b=>ctx.decodeAudioData(b)).then(buffer=>{
+              if(currentView(s))s.buffers.set(key,buffer);
+            }).catch(()=>unavailable(s));
+          }
+        }catch{unavailable(s)}
+      }
+      function playSound(s,cue,t){
+        if(!cue?.key || !s.narrate || !s.playing || capture || movie.paused || movie.seeking ||
+           s.buffering || movie.readyState<2 || s.ctx?.state!=="running"){
+          if(s.node)quiet(s);
+          return;
+        }
+        if(s.voiced===cue)return;
+        quiet(s);
+        const buf=s.buffers.get(cue.key), offset=(t-cue.at)/1000;
+        if(!buf || offset>=buf.duration)return;
+        try{
+          // The replay path has no connection to the live mic or inference graph.
+          const node=s.node=s.ctx.createBufferSource();
+          node.buffer=buf;node.playbackRate.value=movie.playbackRate;
+          node.connect(s.ctx.destination);
+          s.voiced=cue;
+          node.start(0,offset,(cue.end-t)/1000);
+        }catch{unavailable(s)}
+      }
+      function render(s,t){
+        if(!s.track && !s.predictions)return;
+        if(s.track)paint(s,t);
+        const cues=s.track?.cues||s.predictions;
+        const index=recentAt(cues,t), hit=cues[index];
+        const cue=hit && t<hit.end?hit:null;
+        if(s.lastCue!==cue){
+          s.lastCue=cue;
+          subtitle.hidden=!cue;
+          subtitle.textContent=!cue?"":s.predictions?cue.text:cue.key?
+            (labels[cue.key]||"球童播报"):"系统播报 · "+cue.text;
+        }
+        if(!s.track)return;
+        if(s.index!==index){
+          s.index=index;
+          jump.textContent=index===cues.length-1?"首条播报":"下条播报";
+        }
+        playSound(s,cue,t);
+      }
+      boxes.onclick=()=>{
+        const s=screen;if(!s?.ready || !s.track)return;
+        s.draw=!s.draw;press(boxes,s.draw);paint(s,now());
+      };
+      speech.onclick=()=>{
+        const s=screen;if(!s?.ready || !s.track || capture)return;
+        s.narrate=!s.narrate;press(speech,s.narrate);
+        if(s.narrate)unlock(s);else quiet(s);
+      };
+      jump.onclick=()=>{
+        const s=screen;if(!s?.ready || !s.track || capture)return;
+        const cues=s.track.cues, next=cues[recentAt(cues,now()+20)+1]||cues[0];
+        if(next){seek(next.at);play()}
+      };
+      return {attach,reset,quiet,unlock,render};
+    })();
 
     function reference(scope,id){
       if(scope==="sample" && sampleExists(source?.key))return {sample:source.key};
@@ -3747,6 +4031,7 @@ if(window.localAssets){
     function stopped(s){
       cancelAnimationFrame(s.raf);
       s.playing=false;s.until=null;
+      layers.quiet(s);
       iconButton("fnPlay","play","播放回看");
     }
     function pause(){
@@ -3754,16 +4039,19 @@ if(window.localAssets){
       stopped(screen);movie.pause();
     }
     function close(){
+      layers.reset();
       if(!screen)return;
       const s=screen;
       pause();screen=null;
       clearTimeout(s.timer);
       movie.onloadedmetadata=movie.ondurationchange=movie.onerror=movie.onseeked=movie.onended=movie.onpause=null;
+      movie.onwaiting=movie.onplaying=movie.onseeking=null;
       movie.muted=true;movie.removeAttribute("src");movie.load();
       if(s.url)URL.revokeObjectURL(s.url);
     }
     function display(s,t){
       s.time=t;
+      layers.render(s,t);
       range.value=t;
       el("fnNow").textContent=format(t);
       if(batch && !editing){draft.target=t;el("fnPos").textContent=format(t)}
@@ -3775,15 +4063,16 @@ if(window.localAssets){
       pause();
       t=Math.max(s.start,Math.min(t,s.end));
       // A stopped recording may be a few frames shorter than the button clock.
-      const last=Number.isFinite(movie.duration)?Math.max(0,movie.duration-.025):s.end/1000;
+      const last=Number.isFinite(movie.duration)?Math.max(0,movie.duration-.001):s.end/1000;
       movie.currentTime=Math.min(last,t/1000);
-      display(s,t);
+      display(s,ms(movie.currentTime));
     }
     function play(){
       const s=screen;
       if(!s?.ready || s.playing)return;
       if(s.time>=s.end-50)seek(Math.max(s.start,draft.target-5000));
       s.playing=true;
+      layers.unlock(s);
       iconButton("fnPlay","pause","暂停回看");
       movie.playbackRate=s.speed;
       movie.play().catch(err=>{
@@ -3796,6 +4085,7 @@ if(window.localAssets){
         const last=s.until??s.end;
         if(t>=last){seek(last);return}
         if(Math.abs(t-s.time)>=40)display(s,t);
+        else layers.render(s,t);
         s.raf=requestAnimationFrame(tick);
       }
       s.raf=requestAnimationFrame(tick);
@@ -3819,7 +4109,8 @@ if(window.localAssets){
     el("fnAudio").onclick=()=>{
       if(capture)return;
       movie.muted=!movie.muted;
-      iconButton("fnAudio",movie.muted?"mute":"volume",movie.muted?"打开原声":"静音");
+      el("fnAudio").setAttribute("aria-pressed",String(!movie.muted));
+      iconButton("fnAudio",movie.muted?"mute":"volume",movie.muted?"打开原声":"关闭原声");
     };
     function controls(ready){
       el("fnPreview").hidden=el("fnUse").hidden=el("fnPrev").hidden=el("fnNext").hidden=!ready;
@@ -3882,6 +4173,9 @@ if(window.localAssets){
         duration(s,ms(movie.duration));
       };
       movie.onseeked=()=>{if(currentView(s) && s.ready && !s.playing)display(s,now())};
+      movie.onseeking=()=>{if(currentView(s))layers.quiet(s)};
+      movie.onwaiting=()=>{if(currentView(s)){s.buffering=true;layers.quiet(s)}};
+      movie.onplaying=()=>{if(currentView(s))s.buffering=false};
       movie.onpause=()=>{
         if(!currentView(s) || !movie.paused || !s.playing)return;
         stopped(s);display(s,now());
@@ -3902,7 +4196,8 @@ if(window.localAssets){
       observed(draft);
       if(batch && draft.scope!=="camera")el("fnObserved").hidden=true;
       if(draft.ms==null)return;
-      if(mode==="history" && !video.paused){video.pause();voice.silence()}
+      if(mode==="history" && !video.paused)video.pause();
+      if(!capture && !changing)voice.silence();
       const s=screen={speed:1,ready:false,limit:row.endMs||row.data.ms,manual:!!manual};
       controls(false);
       range.min=0;range.max=Math.max(s.limit||0,draft.ms,draft.target||0);
@@ -3922,6 +4217,8 @@ if(window.localAssets){
         const entry=await Recordings.get(row.owner);
         if(!currentView(s))return;
         if(!entry?.blob || entry.id!==row.owner)return fail(s,"本机未找到这段录像。请使用拍摄时的浏览器，或选择原文件。");
+        await layers.attach(s,entry);
+        if(!currentView(s))return;
         load(s,entry.blob,entry.shot?"本机短片":"本机原片");
       }catch{fail(s,"本机录像暂时无法读取，仍可填写问题。")}
     }
@@ -3943,6 +4240,8 @@ if(window.localAssets){
       const linked={...row,sample};
       save(linked);open(linked);
     };
+    document.addEventListener("visibilitychange",()=>{if(document.hidden && screen)pause()});
+    window.addEventListener("pagehide",()=>{if(screen)pause()});
     return {open,close,reference,now,seek,pause,observed,clock:format};
   })();
   // One review per full recording. Revision zero and unfinished work are local.
