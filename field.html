@@ -2723,6 +2723,8 @@ function inspectFrame(mediaTime){
   }
   if(!Number.isFinite(t) || t+(model==="V6" ? .008 : .0001)<nextTick) return;
   if(model==="V6" && lastSample!==null && t-lastSample<=.012) return;
+  // Apply the same duplicate-frame gate as Session.capture before logging a V9 sample.
+  if(model==="V9" && lastSample!==null && t<=lastSample+.012)return;
   if(mode==="history" && !gallery() && lastSample!==null && t-lastSample>.55) frameGap=true;
   lastSample=t;
   // One observation per presented frame. Tolerate small jitter in 29.97 fps sources.
@@ -3671,7 +3673,7 @@ if(window.localAssets){
 (() => {
   "use strict";
   const el=id=>document.getElementById(id);
-  const details={"没报准备": ["一直没报", "只显示没声音", "长瞄后没报"], "没报挥杆": ["实击没报", "试挥没报", "只显示没声音"], "漏记击球": ["当成空挥", "显示待确认", "没出结果", "没加杆"], "提示太晚": ["准备晚", "挥杆晚", "击球晚", "声音比画面晚"], "空挥算击球": ["试挥", "打到地面", "碰到别的球"], "误报多报": ["没动却提示", "没打却加杆", "同杆重复", "准备太早", "挥杆太早"], "杆型不对": ["认错杆", "没显示", "换杆没更新"], "绿框异常": ["没框", "框错物体", "跟丢", "抖动", "框偏了"], "卡顿或其他": ["识别中断", "画面卡住", "没有声音", "相机打不开", "保存失败", "上传失败", "其他"], "先记一下": []}, page="d9a94cd091fb", mark="先记一下";
+  const details={"没报准备": ["一直没报", "只显示没声音", "长瞄后没报"], "没报挥杆": ["实击没报", "试挥没报", "只显示没声音"], "漏记击球": ["当成空挥", "显示待确认", "没出结果", "没加杆"], "提示太晚": ["准备晚", "挥杆晚", "击球晚", "声音比画面晚"], "空挥算击球": ["试挥", "打到地面", "碰到别的球"], "误报多报": ["没动却提示", "没打却加杆", "同杆重复", "准备太早", "挥杆太早"], "杆型不对": ["认错杆", "没显示", "换杆没更新"], "绿框异常": ["没框", "框错物体", "跟丢", "抖动", "框偏了"], "卡顿或其他": ["识别中断", "画面卡住", "没有声音", "相机打不开", "保存失败", "上传失败", "其他"], "先记一下": []}, page="be1b48d30bd2", mark="先记一下";
   const reviewTag="录像标注";
   const prefix="caddie-field-1:", label="caddie-field-1";
   const store=new Map(), memoryOnly=new Set(), waiting=new Map();

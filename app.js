@@ -665,6 +665,8 @@ function inspectFrame(mediaTime){
   }
   if(!Number.isFinite(t) || t+(model==="V6" ? .008 : .0001)<nextTick) return;
   if(model==="V6" && lastSample!==null && t-lastSample<=.012) return;
+  // Apply the same duplicate-frame gate as Session.capture before logging a V9 sample.
+  if(model==="V9" && lastSample!==null && t<=lastSample+.012)return;
   if(mode==="history" && !gallery() && lastSample!==null && t-lastSample>.55) frameGap=true;
   lastSample=t;
   // One observation per presented frame. Tolerate small jitter in 29.97 fps sources.
