@@ -465,6 +465,14 @@ nav{margin-bottom:14px}
 #fnDrop{color:#a33923;height:35px;background:none;padding:0 6px;font-size:14px;border:none}
 #fnFooter{flex-wrap:wrap;row-gap:5px}
 #fnFinishInfo{width:100%;margin:0;text-align:center;font-size:12px}
+#fnFooter #fnDiscard{color:#95412c;border-color:#e6d8d0;background:#fffaf7}
+#fnFooter:has(#fnMore:not([hidden])){column-gap:5px}
+#fnFooter:has(#fnMore:not([hidden])) button{font-size:clamp(13px,3.6vw,15px);padding:0 2px}
+#fnFooter #fnFinish{flex:1.18}
+#fnDiscardDialog{width:min(380px,92vw);padding:22px}
+#fnDiscardDialog p{font-size:15px;line-height:1.6;margin:12px 0 20px;white-space:pre-line}
+#fnConfirmDiscard{background:#963e2b;color:white;border-color:#963e2b}
+#fnRows em[data-discarded=true]:not([data-pending=true]){color:#835341}
 #fnPoints{position:relative;display:flex;overflow-x:auto;gap:6px;padding:9px 0 0}
 #fnPoints button{padding:0 10px;height:36px;font-size:13px}
 #fnEditor{padding-top:11px;max-width:min(96vw,470px)}
@@ -734,9 +742,19 @@ nav{margin-bottom:14px}
   </div>
   <div class="fn-actions" id="fnFooter">
     <p id="fnFinishInfo" role="status" hidden></p>
+    <button id="fnDiscard" hidden>放弃视频</button>
     <button id="fnMore" hidden>＋ 再标一处</button>
+    <button id="fnCorrect" class="primary" hidden>完全正确</button>
     <button id="fnFinish" class="primary" hidden>完成并上传</button>
     <button id="fnRemove">撤销这条</button><button id="fnUpdate" class="primary">保存并上报</button></div>
+</dialog>
+<dialog id="fnDiscardDialog" class="fn-sheet" aria-labelledby="fnDiscardTitle" aria-describedby="fnDiscardText">
+  <h2 id="fnDiscardTitle">放弃这段视频？</h2>
+  <p id="fnDiscardText"></p>
+  <div class="fn-actions">
+    <button id="fnKeep" autofocus>继续标注</button>
+    <button id="fnConfirmDiscard">确认放弃</button>
+  </div>
 </dialog>
       <div class="delivery" id="uploadOptions" hidden>
         <label class="switch"><input type="checkbox" id="autoUpload" autocomplete="off">停拍后自动上传完整录像和预测</label>
@@ -819,7 +837,8 @@ nav{margin-bottom:14px}
   <p>V5 每秒最多分析 8 帧，V6 每秒最多分析 30 帧。两者都结合缩小画面与同步声音识别挥杆、击球和试挥，识别时仅在服务器内存处理。帧率受设备和网络影响。</p>
   <p>V7-large 和 V8-Lite 每秒最多采样 30 帧。V8-Lite 用画面识别准备和挥杆，声音默认开启，只辅助判断是否击中。挥杆后结合画面、球位和击球声判断是否击中，请等约 1 至 3 秒。关掉声音识别后只用画面。证据不足会标为待确认，可点记录修改，杆型选填。联网测试保留预测分数、事件和时间点，识别画面和声音只在内存中处理。另行分享原片后可按回执号复盘。</p>
   <h3>现场问题</h3>
-  <p>每次停止并保存后，点「待补充」回看刚录的整段视频。拖到出错的位置，点选问题。点「再标一处」可继续标注，最后点「完成并上传」。没有问题也能直接完成。</p>
+  <p>每次停止并保存后，点「待补充」回看整段视频。整段识别无误，点「完全正确」直接提交。有问题就拖到出错的位置，点选问题。点「再标一处」可继续标注，最后点「完成并上传」。</p>
+  <p>误拍或无法判断时点「放弃视频」，确认后本段不计入统计，已上报的问题会撤回。保留原片，已开始的上传会继续。可从「标注记录」重新提交。</p>
   <p>回看时绿框、杆型和播报按当时的时间显示，现场原声可单独打开。请用拍摄时的浏览器回看，下载的原片不带这些提示。旧录像无法恢复当时的绿框和播报。</p>
   <p>点击「完成并上传」会加密上报标注和本段完成状态。录像单独上传，收到回执后自动关联。关闭录像上传仍可提交标注。拍摄中也可用「快捷上报」即时报告。点「标注记录」可查看、补传或导出。</p>
   <h3>现场拍摄</h3>
@@ -4422,8 +4441,11 @@ if(window.localAssets){
     return {open,close,reference,now,seek,pause,observed,clock:format};
   })();
   // One review per full recording. Revision zero and unfinished work are local.
-  // Only "已完成" publishes this review and any newly annotated time points.
+  // A discarded review is settled but is not a zero-error evaluation.
   const complete=g=>g.data.rev>0 && !g.work;
+  const discarded=g=>g.data.outcome==="discarded";
+  const reviewState=g=>!complete(g)?"待补充":discarded(g)?"已放弃":
+    g.data.outcome==="correct"?"完全正确":"已完成";
   const belongs=(r,g)=>r.data.session===g.data.session ||
     (g.owner && r.owner===g.owner && (r.data.scope==="file" || !r.data.session));
   const targetOf=p=>p.data.target??p.data.ms??0;
@@ -4464,13 +4486,13 @@ if(window.localAssets){
   }
   const opening=new Set();
   const queued=g=>opening.has(g.owner) || uploads.some(e=>e.id===g.owner);
-  const videoDue=g=>g.uploadRequested && !g.data.receipt && !queued(g);
+  const videoDue=g=>g.uploadRequested && !discarded(g) && !g.data.receipt && !queued(g);
   function videoText(g){
     return g.data.receipt?"录像已上传":queued(g)?"录像上传中":
-      g.uploadRequested?"录像待传":g.missing?"本机无录像":"录像仅本机";
+      videoDue(g)?"录像待传":g.missing?"本机无录像":"录像仅本机";
   }
   function syncText(g){
-    const progress=!pending(g)?"标注已上传":navigator.onLine===false || waiting.size?"标注待传":"标注上传中";
+    const progress=(discarded(g)?"结果":"标注")+(!pending(g)?"已上传":navigator.onLine===false || waiting.size?"待传":"上传中");
     return (complete(g)?progress+" · ":"")+videoText(g);
   }
   function forgetUpload(id){
@@ -4489,7 +4511,7 @@ if(window.localAssets){
       if(!entry?.blob || entry.id!==id || entry.shot || entry.test?.kind!=="camera"){
         forgetUpload(id);return;
       }
-      if(!Intake.receipt(id) && !uploads.some(e=>e.id===id))enqueueUpload(entry,true);
+      if(!discarded(store.get(g.secret)) && !Intake.receipt(id) && !uploads.some(e=>e.id===id))enqueueUpload(entry,true);
     }catch{toast("暂时无法读取录像，请稍后重试")}
     finally{opening.delete(id);render()}
   }
@@ -4503,24 +4525,27 @@ if(window.localAssets){
     el("fnRecentTitle").textContent="最近录像 · "+position(g.data.ms);
     el("fnRecentInfo").textContent=complete(g)?syncText(g):
       (n?n+" 处标记":"回看并标注")+" · "+videoText(g);
-    if(complete(g))el("fnRecentTitle").textContent+=" · "+(n?n+" 处问题":"无问题");
-    el("fnReview").textContent=complete(g)?"已完成":"待补充";
+    if(complete(g) && !g.data.outcome)el("fnRecentTitle").textContent+=" · "+(n?n+" 处问题":"无问题");
+    el("fnReview").textContent=reviewState(g);
     el("fnReview").classList.toggle("primary",!complete(g));
     el("fnReview").onclick=()=>openRecording(g.secret);
   }
   function listRecording(list,g){
     const points=groupItems(g), b=addButton(list,"",()=>openRecording(g.secret));
-    const label=element("em",complete(g)?(pending(g)?"已完成 · 待传":"已完成"):"待补充");
+    const label=element("em",reviewState(g)+(complete(g) && pending(g)?" · 待传":""));
     label.dataset.pending=String(!complete(g)||pending(g));
+    label.dataset.discarded=String(complete(g) && discarded(g));
+    const detail=points.length?points.length+" 处标记":!complete(g)?"点击回看原片":
+      discarded(g)?"不计入统计":g.data.outcome==="correct"?"整段确认无误":"无问题";
     b.append(label,element("strong",localTime(g.data.at)),
-      element("small",[g.data.model,position(g.data.ms),points.length?points.length+" 处标记":complete(g)?"无问题":"点击回看原片"].join(" · ")));
+      element("small",[g.data.model,position(g.data.ms),detail].join(" · ")));
     if(points.length)b.append(element("small",points.slice(0,4).map(p=>title(p.data)).join("、")+(points.length>4?"…":"")));
     b.append(element("small",syncText(g)+(g.data.receipt?" · 回执 "+g.data.receipt:"")));
     if(complete(g) && !pending(g) && g.code)b.append(element("small","标注回执 "+g.code));
   }
   function setMode(videoReview){
     for(const k of ["fnKind","fnKindLabel","fnRemove","fnUpdate"])el(k).hidden=videoReview;
-    for(const k of ["fnBatch","fnMore","fnFinish","fnFinishInfo"])el(k).hidden=!videoReview;
+    for(const k of ["fnBatch","fnDiscard","fnMore","fnCorrect","fnFinish","fnFinishInfo"])el(k).hidden=!videoReview;
     el("fnExtras").hidden=false;
     el("fnTicks").replaceChildren();
     el("fnEditTitle").textContent=videoReview?"录像标注":"补充问题";
@@ -4529,7 +4554,11 @@ if(window.localAssets){
   function openRecording(id,point){
     const g=store.get(id);
     if(!g || g.data.tag!==reviewTag)return;
-    const items=groupItems(g).map(r=>({secret:r.secret,data:{...r.data}})).sort((a,b)=>targetOf(a)-targetOf(b));
+    // Withdrawn issue IDs stay withdrawn. Reopening only previews the local
+    // copy until the tester explicitly submits the recording again.
+    const source=complete(g) && discarded(g) && g.held?.length ?
+      g.held.map(data=>({secret:newId(),data})) : groupItems(g);
+    const items=source.map(r=>({secret:r.secret,data:{...r.data}})).sort((a,b)=>targetOf(a)-targetOf(b));
     batch={group:g,items,removed:[...(g.work?.removed||[])]};
     setMode(true);
     el("fnWhen").textContent=[localTime(g.data.at),g.data.model,"时长 "+position(g.data.ms)].join(" · ");
@@ -4576,8 +4605,12 @@ if(window.localAssets){
     el("fnPrompt").textContent=editing?(draft.tag===mark?"补充这处问题":"修改当前标注"):"拖到出错位置，再选问题";
     el("fnExtras").hidden=!editing;
     for(const b of el("fnTags").children)b.setAttribute("aria-pressed",String(b.textContent===draft.tag));
+    const g=store.get(batch.group.secret);
+    el("fnDiscard").hidden=complete(g) && discarded(g);
+    el("fnMore").hidden=el("fnFinish").hidden=!count;
+    el("fnCorrect").hidden=!!count;
     el("fnMore").disabled=!editing;
-    el("fnFinishInfo").textContent=(count?count+" 处标注":"没有问题可直接完成")+" · "+videoText(store.get(batch.group.secret));
+    el("fnFinishInfo").textContent=(discarded(g)?"已放弃，重新提交可恢复":count?count+" 处标注":"整段无误可直接提交")+" · "+videoText(g);
   }
   function saveDraft(){
     if(!batch)return;
@@ -4621,20 +4654,44 @@ if(window.localAssets){
     if(store.has(id))batch.removed.push(id);
     selectPoint(null,t);saveDraft();
   };
-  el("fnFinish").onclick=()=>{
+  el("fnDiscard").onclick=()=>{
     if(!batch || !el("fnEditor").open)return;
-    const outstanding=batch.items.find(p=>p.data.tag===mark);
+    replay.pause();
+    const g=store.get(batch.group.secret);
+    const marked=batch.items.length || batch.removed.length;
+    const media=g.data.receipt?"本机和服务器上的原片都会保留。":
+      uploads[0]?.id===g.owner?"正在上传的原片会继续上传。":"保留本机原片，不再自动上传。";
+    el("fnDiscardText").textContent="这段视频不计入测试统计。"+media+
+      (marked?"\n本段已上报的问题会撤回，当前标注只留在本机。":"")+
+      "\n可在「标注记录」里重新标注。";
+    el("fnDiscardDialog").showModal();
+  };
+  el("fnKeep").onclick=()=>el("fnDiscardDialog").close();
+  el("fnConfirmDiscard").onclick=()=>{
+    if(!el("fnDiscardDialog").open)return;
+    el("fnDiscardDialog").close();
+    finishReview("discarded");
+  };
+  el("fnCorrect").onclick=()=>finishReview("correct");
+  el("fnFinish").onclick=()=>finishReview();
+  function finishReview(outcome){
+    if(!batch || !el("fnEditor").open)return;
+    const skip=outcome==="discarded";
+    if(!skip && (outcome==="correct")!==(batch.items.length===0))return;
+    const items=skip?[]:batch.items;
+    const outstanding=items.find(p=>p.data.tag===mark);
     if(outstanding){
       selectPoint(outstanding);
       el("fnFinishInfo").textContent="这处旧标记还没有类型，请选择或删除这处。";
       return;
     }
     const g=store.get(batch.group.secret), info=g.data;
-    for(const id of batch.removed){
+    const removed=skip?visible().filter(r=>belongs(r,g)).map(r=>r.secret):batch.removed;
+    for(const id of removed){
       const old=store.get(id);
       if(old && !old.data.withdrawn && belongs(old,g))undo(id);
     }
-    for(const item of batch.items){
+    for(const item of items){
       const old=store.get(item.secret);
       if(old && (!belongs(old,g)||old.data.withdrawn))continue;
       const data={...item.data,session:info.session};
@@ -4648,14 +4705,22 @@ if(window.localAssets){
         if(JSON.stringify(old.data)!==JSON.stringify(data))revise(old,data);
       }
     }
-    const latest={...g};delete latest.work;
-    revise(latest,{...info,issues:batch.items.length,completed:Date.now()});
-    const n=batch.items.length;
+    const latest={...g};delete latest.work;delete latest.held;
+    const n=items.length, data={...info,issues:n,completed:Date.now()};
+    if(outcome)data.outcome=outcome;else delete data.outcome;
+    if(skip){
+      if(batch.items.length)latest.held=batch.items.map(p=>p.data);
+      // The first entry is already transferring. Leave it and its receipt intact.
+      const index=uploads.findIndex(e=>e.id===g.owner);
+      if(index>0)uploads.splice(index,1);
+    }
+    revise(latest,data);
     el("fnEditor").close();
     focusId=null;render();schedule();
-    retryVideo(store.get(g.secret));
-    toast(navigator.onLine===false?"标注已存本机，联网后补传":(n?n+" 处问题":"本段无问题")+" · 正在上传标注");
-  };
+    if(!skip)retryVideo(store.get(g.secret));
+    const status=skip?"已放弃":n?n+" 处问题":"完全正确";
+    toast(status+(navigator.onLine===false?" · 联网后补传":skip?" · 正在同步":" · 正在上传标注"));
+  }
   function setPos(t,update=true){
     draft.target=Math.max(+el("fnSeek").min,Math.min(+el("fnSeek").max,Math.round(t)));
     el("fnPos").textContent=replay.clock(draft.target);
@@ -4730,7 +4795,8 @@ if(window.localAssets){
     }
     for(const g of clips){
       const items=groupItems(g);
-      rows.push([localTime(g.data.at),g.data.session,complete(g)?"已完成":"待补充",items.length+" 处",
+      rows.push([localTime(g.data.at),g.data.session,reviewState(g),items.length+" 处",
+        g.data.receipt?"录像回执 "+g.data.receipt:"",
         pending(g)?"待传":g.code?"已报 "+g.code:""].filter(Boolean).join(" ｜ "));
       for(const item of [...items].sort((a,b)=>targetOf(a)-targetOf(b)))rows.push(line(item,!!g.work));
     }
