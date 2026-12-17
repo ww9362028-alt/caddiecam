@@ -179,7 +179,8 @@
         document.body.classList.add("talking");
         for(const key of keys) {
           if(!this.prompts.has(key)){
-            const url=self.asset("assets/voice/"+key+".wav");
+            const path="assets/voice/"+key+".wav";
+            const url=self.localAssets?.[path] || path+"?v=a7302c1eb66e";
             const bytes=await (await fetch(url)).arrayBuffer();
             this.prompts.set(key,await this.ctx.decodeAudioData(bytes));
           }
