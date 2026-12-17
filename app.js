@@ -178,8 +178,10 @@ function handleEvent(e){
     showPending(inFlight);
     announce(messages.swing,"swing");
   }else if(state==="result"){
-    const swing=inFlight || {};
-    inFlight=null;
+    const earlier=model==="V9" && pendingV9.get(e.onset);
+    const swing=earlier || inFlight || {};
+    if(earlier)pendingV9.delete(e.onset);
+    else inFlight=null;
     // Late visual evidence may refine the estimate, but a correction entered
     // at address belongs to this shot and has priority over both estimates.
     const shot={...e,...swing,model,runIndex:Review.index(),detectedClub:e.club,detectedOutcome:e.outcome};
@@ -199,6 +201,7 @@ function handleEvent(e){
     shots.push(shot);
     rememberClub(shot);
     capture?.finish(shot);
+    if(earlier && inFlight)capture?.begin();
     const wait=mode==="history" && pauseEach && !shot.feedback;
     active=wait ? shot : null;
     reviewing=resumeAfterEdit=false;
@@ -210,7 +213,10 @@ function handleEvent(e){
       if($("yes").disabled) edit();
     }
     renderLog();
-    showResult(shot);
+    if(earlier && inFlight && !wait){
+      state=inFlight.onset==null?"ready":"swing";
+      showPending(inFlight);
+    }else showResult(shot);
     updatePlay();
     announce(messages[shot.outcome],shot.outcome);
   }else{
@@ -946,7 +952,7 @@ async function toggleCamera(){
   $("saveStatus").hidden=true;
   $("nativeButton").hidden=true;
   $("shoot").disabled=$("historyMode").disabled=$("cameraSelect").disabled=true;
-  $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=$("modelV8").disabled=true;
+  $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=$("modelV8").disabled=$("modelV9").disabled=true;
   let stream;
   try{
     voice.start();
@@ -989,7 +995,7 @@ async function toggleCamera(){
     say("请检查相机权限和占用情况，也可以选择历史视频。");
   }finally{
     changing=false;
-    $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=$("modelV8").disabled=false;
+    $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=$("modelV8").disabled=$("modelV9").disabled=false;
     $("shoot").disabled=false;
   }
 }
@@ -999,7 +1005,7 @@ async function stopCamera(){
   $("shoot").disabled=true;
   const stale=large() && liveAge()>.8;
   const session=capture;
-  $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=$("modelV8").disabled=true;
+  $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=$("modelV8").disabled=$("modelV9").disabled=true;
   const drain=cloud()?finishV5():null;
   if(model==="V1")handleEvent(analyzer.finish((performance.now()-cameraStart)/1000));
   capture=null;
@@ -1028,7 +1034,7 @@ async function stopCamera(){
     $("shoot").innerHTML="<i></i>开始拍摄";
     $("shoot").classList.remove("stop");
     $("historyMode").disabled=$("cameraSelect").disabled=$("shoot").disabled=false;
-    $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=$("modelV8").disabled=false;
+    $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=$("modelV8").disabled=$("modelV9").disabled=false;
     changing=false;
   }
 }
@@ -1064,9 +1070,9 @@ window.addEventListener("beforeunload",e=>{
 // An inference grant is specific to this tab and this model. Video sharing is separate.
 let model="V1", remote=null, v5Failed=false, permitted=false, cursor=0, backlog=[], deferredReady=null;
 let compareRuns={},pauseAt=0,awaitingConsent=null;
-const models=["V1","V5","V6","V7-large","V8-Lite","V8"];
-function supportsImpactSound(name){return name==="V7-large" || name==="V8-Lite" || name==="V8"}
-const modelButtons=[$("modelV1"),$("modelV5"),$("modelV6"),$("modelV7"),$("modelLite"),$("modelV8")];
+const models=["V1","V5","V6","V7-large","V8-Lite","V8","V9"];
+function supportsImpactSound(name){return name==="V7-large" || name==="V8-Lite" || name==="V8" || name==="V9"}
+const modelButtons=[$("modelV1"),$("modelV5"),$("modelV6"),$("modelV7"),$("modelLite"),$("modelV8"),$("modelV9")];
 const cloud=()=>model!=="V1";
 const large=()=>supportsImpactSound(model);
 const gallery=()=>cloud() && mode==="history" && source?.key && V5Cloud.catalog[model].clips[source.key];
@@ -1080,7 +1086,9 @@ function showModel(){
   $("consentOff").hidden=permitted!==model;
   statusModel(!cloud()?"本机识别":gallery()?"样片回放":"联网识别");
 }
+const pendingV9=new Map();
 function stopV5(){
+  pendingV9.clear();
   const old=remote;remote=null;old?.stop();
   v5Failed=false;cursor=0;backlog=[];deferredReady=null;pauseAt=0;
 }
@@ -1176,6 +1184,10 @@ function deliverV5(events=[]){
   backlog.push(...events);
   while(backlog.length && !(mode==="history" && active)){
     const e=backlog.shift();
+    if(model==="V9" && (e.kind==="ready" || e.kind==="swing") && inFlight?.onset!=null){
+      pendingV9.set(inFlight.onset,inFlight);
+      inFlight=null;
+    }
     if(e.kind==="ready" && inFlight?.onset!=null){deferredReady=e;continue}
     if(e.kind==="reset" && inFlight?.onset!=null){deferredReady=null;continue}
     if(e.kind==="swing" && !inFlight)capture?.begin();

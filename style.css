@@ -275,9 +275,9 @@ nav{margin-bottom:14px}
 #consentOff{font-size:13px;height:36px;padding:0 9px;color:var(--green);border:1px solid var(--rule);border-radius:10px}
 @media(max-width:355px){#consentOff{font-size:12px;padding:0 6px}}
 
-/* Fit all six choices, including field mode with the stop control visible. */
+/* Fit all seven choices, including field mode with the stop control visible. */
 .modelTabs #modelLite{white-space:nowrap;min-width:87px}
-.modelTabs #modelV8[aria-pressed=true],.modelTabs #modelLite[aria-pressed=true]{background:#124a3a;color:var(--accent)}
+.modelTabs #modelV9[aria-pressed=true],.modelTabs #modelV8[aria-pressed=true],.modelTabs #modelLite[aria-pressed=true]{background:#124a3a;color:var(--accent)}
 @media(max-width:1170px){
   nav{flex-wrap:wrap;gap:8px}
   .modelPanel{flex:1 0 100%;margin:0}
@@ -286,8 +286,8 @@ nav{margin-bottom:14px}
 @media(max-width:650px){
   .modelTitle{display:none}
   .modelPanel{gap:7px}
-  .modelTabs{display:grid;grid-template-columns:repeat(3,minmax(0,.64fr)) minmax(0,1.5fr) minmax(0,1.34fr) minmax(0,.68fr);flex:1 1 auto;gap:2px}
-  html .modelTabs button,html .modelTabs #modelV7,html .modelTabs #modelV8,html .modelTabs #modelLite{min-width:0;padding:0 1px;font-size:clamp(12px,3.15vw,14px);white-space:nowrap}
+  .modelTabs{display:grid;grid-template-columns:repeat(3,minmax(0,.62fr)) minmax(0,1.53fr) minmax(0,1.34fr) repeat(2,minmax(0,.64fr));flex:1 1 auto;gap:2px}
+  html .modelTabs button,html .modelTabs #modelV7,html .modelTabs #modelV9,html .modelTabs #modelV8,html .modelTabs #modelLite{min-width:0;padding:0 1px;font-size:clamp(12px,3.15vw,14px);white-space:nowrap}
   .modelPanel #modelState{min-width:0;white-space:normal;font-size:12px;line-height:1.25;text-align:right;text-wrap:balance;max-width:72px}
   html.fn-live nav{flex-wrap:nowrap;gap:4px}
   html.fn-live .modelPanel{flex:1 1 auto;min-width:0}
@@ -297,7 +297,7 @@ nav{margin-bottom:14px}
 @media(max-width:395px){
   .modelPanel,html.fn-live .modelPanel{gap:4px}
   .modelTabs{gap:1px;padding:2px}
-  html .modelTabs button,html .modelTabs #modelV7,html .modelTabs #modelV8,html .modelTabs #modelLite{font-size:clamp(11px,3.15vw,12.5px);padding:0}
+  html .modelTabs button,html .modelTabs #modelV7,html .modelTabs #modelV9,html .modelTabs #modelV8,html .modelTabs #modelLite{font-size:clamp(11px,3.15vw,12.5px);padding:0}
   .modelPanel #modelState{font-size:11px;max-width:55px}
   .modelPanel #modelState:before{display:none}
 }
@@ -305,6 +305,9 @@ nav{margin-bottom:14px}
   .modelPanel #modelState{max-width:44px;text-align:center}
 }
 @media(max-width:374px){
-  html.fn-live nav{flex-wrap:wrap}
-  html.fn-live .modelPanel{flex:1 0 100%;order:2}
+  html.fn-live nav{display:grid;grid-template-columns:1fr auto;gap:4px 8px}
+  html.fn-live .modelPanel{display:contents}
+  html.fn-live .modelTabs{grid-column:1/-1;grid-row:1}
+  html.fn-live #modelState{grid-column:1;grid-row:2;justify-self:start;max-width:none;margin:0}
+  html.fn-live #consentOff{grid-column:2;grid-row:2}
 }
