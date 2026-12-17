@@ -504,6 +504,41 @@ nav{margin-bottom:14px}
  #fnTiming #fnLayers button{font-size:12px;padding:0 2px}
 }
 </style>
+<style>
+/* Fit all five choices, including field mode with the stop control visible. */
+.modelTabs #modelLite{white-space:nowrap;min-width:87px}
+.modelTabs #modelLite[aria-pressed=true]{background:#124a3a;color:var(--accent)}
+@media(max-width:1170px){
+  nav{flex-wrap:wrap;gap:8px}
+  .modelPanel{flex:1 0 100%;margin:0}
+  .modelPanel .local{margin-left:auto}
+}
+@media(max-width:650px){
+  .modelTitle{display:none}
+  .modelPanel{gap:7px}
+  .modelTabs{display:grid;grid-template-columns:repeat(3,minmax(0,.68fr)) minmax(0,1.36fr) minmax(0,1.22fr);flex:1 1 auto;gap:2px}
+  html .modelTabs button,html .modelTabs #modelV7,html .modelTabs #modelLite{min-width:0;padding:0 2px;font-size:14px;white-space:nowrap}
+  .modelPanel #modelState{min-width:0;white-space:normal;font-size:12px;line-height:1.25;text-align:right;text-wrap:balance;max-width:72px}
+  html.fn-live nav{flex-wrap:nowrap;gap:4px}
+  html.fn-live .modelPanel{flex:1 1 auto;min-width:0}
+  html.fn-live #modelState{font-size:11px;max-width:45px;text-align:center}
+  html.fn-live #modelState:before{display:none}
+}
+@media(max-width:395px){
+  .modelPanel,html.fn-live .modelPanel{gap:4px}
+  .modelTabs{gap:1px;padding:2px}
+  html .modelTabs button,html .modelTabs #modelV7,html .modelTabs #modelLite{font-size:13px;padding:0}
+  .modelPanel #modelState{font-size:11px;max-width:55px}
+  .modelPanel #modelState:before{display:none}
+}
+@media(max-width:349px){
+  .modelPanel #modelState{max-width:44px;text-align:center}
+}
+@media(max-width:374px){
+  html.fn-live nav{flex-wrap:wrap}
+  html.fn-live .modelPanel{flex:1 0 100%;order:2}
+}
+</style>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -543,6 +578,7 @@ nav{margin-bottom:14px}
         <button id="modelV5" aria-pressed="false">V5</button>
         <button id="modelV6" aria-pressed="false">V6</button>
         <button id="modelV7" aria-pressed="false">V7-large</button>
+        <button id="modelLite" aria-pressed="false">V8-Lite</button>
       </div>
       <span class="local" id="modelState" role="status">本机识别</span>
     </div>
@@ -749,7 +785,7 @@ nav{margin-bottom:14px}
       <div id="events"></div>
     </section>
   </div>
-  <footer>V1 本机识别 · V5、V6 和 V7-large 联网识别 · 录像分享单独授权<br><span id="offline" role="status"></span></footer>
+  <footer>V1 本机识别 · V5、V6、V7-large 和 V8-Lite 联网识别 · 录像分享单独授权<br><span id="offline" role="status"></span></footer>
 </main>
 <dialog id="permissionV5" aria-labelledby="permissionTitle">
   <h2 id="permissionTitle">使用 V5 联网识别？</h2>
@@ -763,10 +799,10 @@ nav{margin-bottom:14px}
 <dialog id="guide">
   <div class="row"><h2>使用帮助</h2><div class="spacer"></div><button class="icon" aria-label="关闭" id="close"><svg><use href="#close"/></svg></button></div>
   <h3>切换识别模型</h3>
-  <p>V1 在本机运行。V5、V6 和 V7-large 使用项目服务器。内置样片直接回放对应模型预先算出的结果，不会外发手机画面。选择自己的录像或相机时，会在首次联网分析前征得你的同意。</p>
+  <p>V1 在本机运行。V5、V6、V7-large 和 V8-Lite 使用项目服务器。内置样片直接回放对应模型预先算出的结果，不会外发手机画面。选择自己的录像或相机时，会在首次联网分析前征得你的同意。</p>
   <p>切换后，历史视频从头播放，各个模型分别保留本次记录。实时拍摄中切换，完整录像继续保存。联网识别有延迟，短片可能晚于起杆，建议保留完整录像。</p>
   <p>V5 每秒最多分析 8 帧，V6 每秒最多分析 30 帧。两者都结合缩小画面与同步声音识别挥杆、击球和试挥，识别时仅在服务器内存处理。帧率受设备和网络影响。</p>
-  <p>V7-large 每秒最多采样 30 帧。挥杆后结合画面、球位和击球声判断是否击中，请等约 1 至 3 秒。关掉声音识别后只用画面。证据不足会标为待确认，可点记录修改，杆型选填。联网测试保留预测分数、事件和时间点，识别画面和声音只在内存中处理。另行分享原片后可按回执号复盘。</p>
+  <p>V7-large 和 V8-Lite 每秒最多采样 30 帧。V8-Lite 用画面识别准备和挥杆，声音默认开启，只辅助判断是否击中。挥杆后结合画面、球位和击球声判断是否击中，请等约 1 至 3 秒。关掉声音识别后只用画面。证据不足会标为待确认，可点记录修改，杆型选填。联网测试保留预测分数、事件和时间点，识别画面和声音只在内存中处理。另行分享原片后可按回执号复盘。</p>
   <h3>现场问题</h3>
   <p>每次停止并保存后，点「待补充」回看刚录的整段视频。拖到出错的位置，点选问题。点「再标一处」可继续标注，最后点「已完成」。没有问题也能直接完成。</p>
   <p>拍摄时打开「杆型识别」和「播报」。回看时绿框、杆型和播报按当时的时间显示，现场原声可单独打开。请用拍摄时的浏览器回看，下载的原片不带这些提示。旧录像无法恢复当时的绿框和播报。</p>
@@ -1642,8 +1678,9 @@ nav{margin-bottom:14px}
   const gallery={"model":"36cdcba7493690a665adab7bf14c8b9de9f514871e749a850cf867690c641bd8","clips":{"D17":{"sha256":"4be79c21349c69cf7d145b939b36879e203f7f03bd10df5a69abddb6b101b560","count":108,"events":[{"kind":"ready","at":6.0,"club":null},{"kind":"swing","at":9.0,"ready":6.0},{"kind":"result","at":10.25,"onset":9.0,"ready":6.0,"club":null,"outcome":"hit","reason":"挥杆动作与击球声一致","contact":9.420000076293945}]},"D57":{"sha256":"d7b7bb6b0ca3a3ce8a40c47fb1372e919fa9dc456185dd463be87532e8adabd0","count":80,"events":[{"kind":"ready","at":1.125,"club":"iron"},{"kind":"swing","at":6.375,"ready":1.125},{"kind":"result","at":7.625,"onset":6.375,"ready":1.125,"club":"iron","outcome":"hit","reason":"挥杆动作与击球声一致","contact":6.414999961853027}]},"D62":{"sha256":"7735d6ea182f42949f3fb7a4d85c1541194dfa847ed5eadbf05c941cabc0a584","count":109,"events":[{"kind":"swing","at":2.125,"ready":null},{"kind":"ready","at":4.75,"club":"iron"},{"kind":"result","at":4.875,"onset":2.125,"ready":null,"club":"iron","outcome":"unknown","reason":"触球证据不足，请确认","contact":null},{"kind":"swing","at":9.125,"ready":4.75},{"kind":"result","at":10.375,"onset":9.125,"ready":4.75,"club":"iron","outcome":"hit","reason":"挥杆动作与击球声一致","contact":9.489999771118164}]},"M1":{"sha256":"f54714139a541de0f15eeb7d4f9a3d65815ea01c979c0339e823d4645d79955b","count":72,"events":[{"kind":"ready","at":2.125,"club":null},{"kind":"swing","at":5.375,"ready":2.125},{"kind":"result","at":6.625,"onset":5.375,"ready":2.125,"club":null,"outcome":"hit","reason":"挥杆动作与击球声一致","contact":5.619999885559082}]},"M14":{"sha256":"f569dc065d2d0be7737cac6c23b2129ea6068e41f94ae49d470c5a9066bf99c4","count":140,"events":[{"kind":"ready","at":2.375,"club":"iron"},{"kind":"swing","at":4.125,"ready":2.375},{"kind":"result","at":6.875,"onset":4.125,"ready":2.375,"club":"iron","outcome":"unknown","reason":"触球证据不足，请确认","contact":null},{"kind":"ready","at":7.5,"club":null},{"kind":"swing","at":9.25,"ready":7.5},{"kind":"result","at":12.0,"onset":9.25,"ready":7.5,"club":"iron","outcome":"unknown","reason":"触球证据不足，请确认","contact":null},{"kind":"ready","at":12.25,"club":"iron"},{"kind":"swing","at":13.125,"ready":12.25},{"kind":"result","at":14.375,"onset":13.125,"ready":12.25,"club":"iron","outcome":"hit","reason":"挥杆动作与击球声一致","contact":13.3100004196167}]}}};
   const large={"profile":"strict","model":"40d07d21e11db51903c40bb40d87a614dd72638762442397d1e20f9c8407bf1b","contact":"fbde26806b614b3c302b50d708fa8df719ddc3ebd61d4818c5641a1af0ee5443","clips":{"D17":{"sha256":"4be79c21349c69cf7d145b939b36879e203f7f03bd10df5a69abddb6b101b560","count":324,"events":[{"kind":"ready","at":0.25,"club":null,"score":0.878972},{"kind":"swing","at":1.2083333333333333,"ready":0.25,"score":0.775082},{"kind":"result","at":4.0,"onset":1.2083333333333333,"score":0.775082,"ready":0.25,"club":null,"contact":null,"outcome":"unknown","reason":"触球证据不足，请确认。","method":"unclear"},{"kind":"ready","at":5.0,"club":null,"score":0.789754},{"kind":"swing","at":8.833333333333334,"ready":5.0,"score":0.811153},{"kind":"result","at":9.958333333333334,"onset":8.833333333333334,"score":0.811153,"ready":5.0,"club":null,"contact":9.42,"outcome":"hit","reason":"检测到与挥杆同步的击球声。","method":"motion_sound"}]},"D57":{"sha256":"d7b7bb6b0ca3a3ce8a40c47fb1372e919fa9dc456185dd463be87532e8adabd0","count":240,"events":[{"kind":"ready","at":0.8333333333333334,"club":null,"score":0.77056},{"kind":"swing","at":1.6666666666666667,"ready":0.8333333333333334,"score":0.769857},{"kind":"ready","at":4.333333333333333,"club":null,"score":0.748269},{"kind":"result","at":4.458333333333333,"onset":1.6666666666666667,"score":0.769857,"ready":0.8333333333333334,"club":null,"contact":null,"outcome":"practice","reason":"挥杆后在瞄球位置附近再次看到球，判断为空挥。","method":"ball_return"},{"kind":"swing","at":6.208333333333333,"ready":4.333333333333333,"score":0.812682},{"kind":"result","at":7.333333333333333,"onset":6.208333333333333,"score":0.812682,"ready":4.333333333333333,"club":null,"contact":6.415,"outcome":"hit","reason":"检测到与挥杆同步的击球声。","method":"motion_sound"}]},"D62":{"sha256":"7735d6ea182f42949f3fb7a4d85c1541194dfa847ed5eadbf05c941cabc0a584","count":327,"events":[{"kind":"ready","at":0.25,"club":null,"score":0.901021},{"kind":"swing","at":2.0,"ready":0.25,"score":0.822905},{"kind":"result","at":4.791666666666667,"onset":2.0,"score":0.822905,"ready":0.25,"club":null,"contact":null,"outcome":"practice","reason":"挥杆后在瞄球位置附近再次看到球，判断为空挥。","method":"ball_return"},{"kind":"ready","at":5.0,"club":null,"score":0.84226},{"kind":"swing","at":9.041666666666666,"ready":5.0,"score":0.769698},{"kind":"result","at":10.166666666666666,"onset":9.041666666666666,"score":0.769698,"ready":5.0,"club":null,"contact":9.49,"outcome":"hit","reason":"检测到与挥杆同步的击球声。","method":"motion_sound"}]},"M1":{"sha256":"f54714139a541de0f15eeb7d4f9a3d65815ea01c979c0339e823d4645d79955b","count":216,"events":[{"kind":"ready","at":2.5,"club":null,"score":0.789969},{"kind":"swing","at":5.208333333333333,"ready":2.5,"score":0.859878},{"kind":"result","at":6.333333333333333,"onset":5.208333333333333,"score":0.859878,"ready":2.5,"club":null,"contact":5.62,"outcome":"hit","reason":"检测到与挥杆同步的击球声。","method":"motion_sound"}]},"M14":{"sha256":"f569dc065d2d0be7737cac6c23b2129ea6068e41f94ae49d470c5a9066bf99c4","count":420,"events":[{"kind":"ready","at":2.0833333333333335,"club":null,"score":0.775005},{"kind":"swing","at":4.083333333333333,"ready":2.0833333333333335,"score":0.834276},{"kind":"result","at":6.875,"onset":4.083333333333333,"score":0.834276,"ready":2.0833333333333335,"club":null,"contact":null,"outcome":"practice","reason":"对齐地面后，球仍在原位。","method":"stationary"},{"kind":"ready","at":7.375,"club":null,"score":0.778706},{"kind":"swing","at":9.0,"ready":7.375,"score":0.823215},{"kind":"result","at":11.791666666666666,"onset":9.0,"score":0.823215,"ready":7.375,"club":null,"contact":null,"outcome":"practice","reason":"挥杆后在瞄球位置附近再次看到球，判断为空挥。","method":"ball_return"},{"kind":"ready","at":11.875,"club":null,"score":0.795508},{"kind":"swing","at":12.958333333333334,"ready":11.875,"score":0.867173},{"kind":"result","at":14.083333333333334,"onset":12.958333333333334,"score":0.867173,"ready":11.875,"club":null,"contact":13.31,"outcome":"hit","reason":"检测到与挥杆同步的击球声。","method":"motion_sound"}]}}};
   const v6={"model":"4cea1d53114f2d5bdd596963193cc37ff2731bb06dd2532f732eb8fac6d81b7f","profile":"standard","clips":{"D17":{"sha256":"4be79c21349c69cf7d145b939b36879e203f7f03bd10df5a69abddb6b101b560","count":324,"events":[{"kind":"swing","at":9.0,"ready":null},{"kind":"result","at":10.25,"onset":9.0,"ready":null,"club":"iron","outcome":"hit","contact":9.420000076293945,"reason":"挥杆动作与击球声一致"}]},"D57":{"sha256":"d7b7bb6b0ca3a3ce8a40c47fb1372e919fa9dc456185dd463be87532e8adabd0","count":240,"events":[{"kind":"ready","at":0.625,"club":null},{"kind":"swing","at":5.958333333333333,"ready":0.625},{"kind":"result","at":7.208333333333333,"onset":5.958333333333333,"ready":0.625,"club":"iron","outcome":"hit","contact":6.414999961853027,"reason":"挥杆动作与击球声一致"}]},"D62":{"sha256":"7735d6ea182f42949f3fb7a4d85c1541194dfa847ed5eadbf05c941cabc0a584","count":327,"events":[{"kind":"ready","at":0.9166666666666666,"club":null},{"kind":"swing","at":2.0,"ready":0.9166666666666666},{"kind":"result","at":4.791666666666667,"onset":2.0,"ready":0.9166666666666666,"club":"iron","outcome":"unknown","contact":null,"reason":"触球证据不足，请确认"},{"kind":"ready","at":5.083333333333333,"club":null},{"kind":"swing","at":8.958333333333334,"ready":5.083333333333333},{"kind":"result","at":10.208333333333334,"onset":8.958333333333334,"ready":5.083333333333333,"club":"iron","outcome":"hit","contact":9.489999771118164,"reason":"挥杆动作与击球声一致"}]},"M1":{"sha256":"f54714139a541de0f15eeb7d4f9a3d65815ea01c979c0339e823d4645d79955b","count":216,"events":[{"kind":"ready","at":2.875,"club":null},{"kind":"swing","at":4.958333333333333,"ready":2.875},{"kind":"result","at":6.208333333333333,"onset":4.958333333333333,"ready":2.875,"club":null,"outcome":"hit","contact":5.619999885559082,"reason":"挥杆动作与击球声一致"}]},"M14":{"sha256":"f569dc065d2d0be7737cac6c23b2129ea6068e41f94ae49d470c5a9066bf99c4","count":420,"events":[{"kind":"ready","at":2.9166666666666665,"club":null},{"kind":"swing","at":3.875,"ready":2.9166666666666665},{"kind":"result","at":6.666666666666667,"onset":3.875,"ready":2.9166666666666665,"club":"iron","outcome":"unknown","contact":null,"reason":"触球证据不足，请确认"},{"kind":"ready","at":7.375,"club":null},{"kind":"swing","at":8.833333333333334,"ready":7.375},{"kind":"result","at":11.625,"onset":8.833333333333334,"ready":7.375,"club":"iron","outcome":"practice","contact":null,"reason":"挥杆后白球仍在原位"},{"kind":"ready","at":12.125,"club":null},{"kind":"swing","at":12.666666666666666,"ready":12.125},{"kind":"result","at":13.916666666666666,"onset":12.666666666666666,"ready":12.125,"club":"iron","outcome":"hit","contact":13.3100004196167,"reason":"挥杆动作与击球声一致"}]}}};
-  const catalog={"V5":gallery,"V6":v6,"V7-large":large};
-  const paths={"V5":"v5","V6":"v6","V7-large":"v7"};
+  const lite={"profile":"strict","model":"ca35f97005ad8168399f2a1f9c4052588591603ec68788f23446bdaa166ec13b","contact":"f93ebc923bdc11484995bd068c34bf909001e77a296e5c1a8d066a68a974c8ae","clips":{"D17":{"sha256":"4be79c21349c69cf7d145b939b36879e203f7f03bd10df5a69abddb6b101b560","count":324,"events":[{"kind":"ready","at":5.708333333333333,"score":0.8742534132243773},{"kind":"swing","at":8.708333333333334,"score":0.6508397532333994},{"kind":"result","at":11.916666666666666,"onset":8.708333333333334,"outcome":"hit","score":0.736892580986023,"assisted":false,"reason":"已根据挥杆和球位确认击中。"}]},"D57":{"sha256":"d7b7bb6b0ca3a3ce8a40c47fb1372e919fa9dc456185dd463be87532e8adabd0","count":240,"events":[{"kind":"ready","at":3.9166666666666665,"score":0.9121492356888873},{"kind":"swing","at":6.125,"score":0.9052120594995157},{"kind":"result","at":9.333333333333334,"onset":6.125,"outcome":"hit","score":0.7023228168487549,"assisted":false,"reason":"已根据挥杆和球位确认击中。"}]},"D62":{"sha256":"7735d6ea182f42949f3fb7a4d85c1541194dfa847ed5eadbf05c941cabc0a584","count":327,"events":[{"kind":"ready","at":6.583333333333333,"score":0.8983518016007581},{"kind":"swing","at":8.875,"score":0.7136841098678786},{"kind":"result","at":12.083333333333334,"onset":8.875,"outcome":"hit","score":0.7066105699539185,"assisted":false,"reason":"已根据挥杆和球位确认击中。"}]},"M1":{"sha256":"f54714139a541de0f15eeb7d4f9a3d65815ea01c979c0339e823d4645d79955b","count":216,"events":[{"kind":"ready","at":3.8333333333333335,"score":0.8308511624079769},{"kind":"swing","at":5.0,"score":0.8080004259698129},{"kind":"result","at":8.208333333333334,"onset":5.0,"outcome":"hit","score":0.7175295570492745,"assisted":false,"reason":"已根据挥杆和球位确认击中。"}]},"M14":{"sha256":"f569dc065d2d0be7737cac6c23b2129ea6068e41f94ae49d470c5a9066bf99c4","count":420,"events":[{"kind":"swing","at":3.8333333333333335,"score":0.6441079137722721},{"kind":"result","at":5.75,"onset":3.8333333333333335,"outcome":"practice","score":0.27449869401752947,"assisted":false,"reason":"本次判断为空挥。"},{"kind":"swing","at":8.833333333333334,"score":0.7021797768837559},{"kind":"result","at":10.75,"onset":8.833333333333334,"outcome":"practice","score":0.13752935331314803,"assisted":false,"reason":"本次判断为空挥。"},{"kind":"swing","at":12.708333333333334,"score":0.6878198533153622},{"kind":"result","at":15.916666666666666,"onset":12.708333333333334,"outcome":"unknown","score":0.4856327852606774,"assisted":false,"reason":"击球证据不足，请确认。"}]}}};
+  const catalog={"V5":gallery,"V6":v6,"V7-large":large,"V8-Lite":lite};
+  const paths={"V5":"v5","V6":"v6","V7-large":"v7","V8-Lite":"v8lite"};
   const endpoint="https://caddiecamgolf.nat100.top/";
   const spki="MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1ZNueAh5seq1nzqNpbu8tjEK7NlArf0P0G7vIVXg/LZtiHM7YmHZ/mfBRWCX0nTqkr+FUpPe5ipF7pwKEkTTsovEJn9HvMB4M+JBbTt7UDOeiPVDiGS40sMmddskZyHiyBnzJ27k7IcwTMA+WrXNgY/Ohia5YOcUat82Jp2Ve0jNBGGVvtJ4fAalgd6nKHQROVBMiv4gVoJnqOTelIuJ4Rf/f5pdQlrQjQqVLYDXrTkF2y9rnYTB4h8rgN5y+hfeY7i9Reu9KAjFs7KtPSr0RuoAQKUFHJ+7gslsu1lY0Z5nQYYRz31E5yRHC416IJfYTc/mNnebTqINxpbYqC90IwIDAQAB";
   const te=new TextEncoder();
@@ -1654,19 +1691,19 @@ nav{margin-bottom:14px}
     for(const x of parts){data.set(x instanceof Uint8Array?x:new Uint8Array(x),at);at+=x.byteLength}
     return data;
   }
-  async function keys(version){
+  async function keys(version,withSound){
     const label="caddie-"+paths[version];
     if(!self.crypto?.subtle) throw failure("请在 HTTPS 公网页面联网识别");
     const pub=await crypto.subtle.importKey("spki",Uint8Array.from(atob(spki),c=>c.charCodeAt(0)),{name:"RSA-OAEP",hash:"SHA-256"},false,["encrypt"]);
     const raw=crypto.getRandomValues(new Uint8Array(32));
     const aes=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"]);
     const wrap=await crypto.subtle.encrypt({name:"RSA-OAEP",label:te.encode(label)},pub,raw);
-    return {aes,wrap,label,version};
+    return {aes,wrap,label,version,withSound};
   }
   async function packet(keys,seq,flag,frames){
     const head=new Uint8Array(5);
     new DataView(head.buffer).setUint32(0,seq);
-    head[4]=keys.version==="V7-large" ? (flag | 8) : flag;
+    head[4]=keys.version==="V7-large" ? (flag | 8) : keys.version==="V8-Lite" && !keys.withSound ? (flag | 4) : flag;
     const iv=crypto.getRandomValues(new Uint8Array(12));
     const encrypted=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:te.encode(keys.label+"/in")},keys.aes,join(head,...frames));
     return join(keys.wrap,iv,encrypted);
@@ -1694,10 +1731,10 @@ nav{margin-bottom:14px}
     return data;
   }
   class Channel {
-    constructor(version){
+    constructor(version,withSound){
       this.url=endpoint+paths[version]+"/";
       this.pending=[];this.aborts=new Set();this.closed=false;
-      this.key=keys(version);this.ready=this.open();
+      this.key=keys(version,withSound);this.ready=this.open();
       this.ready.catch(()=>{});
     }
     async open(){
@@ -1761,8 +1798,8 @@ nav{margin-bottom:14px}
   class Session {
     constructor(update,failed,version="V5",withSound=true){
       this.withSound=withSound;
-      this.version=version;this.large=version==="V7-large";this.highRate=this.large || version==="V6";
-      this.channel=new Channel(version);
+      this.version=version;this.large=version==="V7-large" || version==="V8-Lite";this.highRate=this.large || version==="V6";
+      this.channel=new Channel(version,withSound);
       this.update=update;this.failed=failed;
       this.canvas=document.createElement("canvas");
       this.ctx=this.canvas.getContext("2d",{alpha:false});
@@ -1882,7 +1919,7 @@ nav{margin-bottom:14px}
       this.failed(msg?.startsWith(this.version)?msg:this.version+" 连接失败，请重试或选择 V1 本机识别");
     }
   }
-  self.V5Cloud={Session,gallery,large,v6,catalog};
+  self.V5Cloud={Session,gallery,large,lite,v6,catalog};
 })();
 
 </script>
@@ -1925,8 +1962,8 @@ const Review=(()=>{
   function begin(t){
     if(!doc || run)return;
     if(doc.runs.length>=160){doc.truncated=true;return}
-    const large=model==="V7-large";
-    const build=model==="V1"?"f6594d83a63ef6b7f2022d791b8b39e925a01508da27e16cf249a949f2d035c4":large?V5Cloud.large.contact:V5Cloud.catalog[model].model;
+    const large=model==="V7-large" || model==="V8-Lite";
+    const build=model==="V1"?"f6594d83a63ef6b7f2022d791b8b39e925a01508da27e16cf249a949f2d035c4":large?V5Cloud.catalog[model].contact:V5Cloud.catalog[model].model;
     run={model,build,profile:large?"strict":model==="V1"?"local":"standard",mode,
       start:ms(t),captured:0,frames:0,gaps:0,maxDelay:0,events:[],state:"started"};
     doc.runs.push(run);previous=null;
@@ -2031,19 +2068,19 @@ function stage(title,badge,on=true) {
   $("stageStatus").classList.toggle("active",on);
 }
 function missingDecision(s){
-  return !s || s.outcome==="unknown" || (s.model!=="V7-large" && !s.club);
+  return !s || s.outcome==="unknown" || (!supportsImpactSound(s.model) && !s.club);
 }
 function decisionText(s){
-  if(s?.model==="V7-large")return {hit:"已击中",practice:"空挥",unknown:"待确认"}[s.outcome];
+  if(supportsImpactSound(s?.model))return {hit:"已击中",practice:"空挥",unknown:"待确认"}[s.outcome];
   return outcomes[s?.outcome];
 }
 function readout(shot){
   $("outcome").textContent=decisionText(shot) || "—";
-  $("club").textContent=shot ? shot.name || clubNames[shot.club] || (shot.model==="V7-large"?"选填":"待补充") : "—";
+  $("club").textContent=shot ? shot.name || clubNames[shot.club] || (supportsImpactSound(shot.model)?"选填":"待补充") : "—";
   $("changeClub").hidden=!shot || !!active;
 }
 function formatShot(shot) {
-  return decisionText(shot)+(shot.model==="V7-large" && !shot.club?"":" · "+(shot.name || clubNames[shot.club] || "未识别杆型"));
+  return decisionText(shot)+(supportsImpactSound(shot.model) && !shot.club?"":" · "+(shot.name || clubNames[shot.club] || "未识别杆型"));
 }
 function renderLog(){
   const log=$("events");
@@ -2135,7 +2172,7 @@ function beginPreparation(e){
   });
 }
 function showResult(shot){
-  stage(shot.model==="V7-large" && shot.outcome==="hit"?"已击中球":messages[shot.outcome],decisionText(shot));
+  stage(supportsImpactSound(shot.model) && shot.outcome==="hit"?"已击中球":messages[shot.outcome],decisionText(shot));
   readout(shot);
   if(!shot.manualClub && shot.readyClub && shot.readyClub!==shot.club){
     return say("挥杆后已将"+clubNames[shot.readyClub]+"修正为"+clubNames[shot.club]+"。");
@@ -2209,7 +2246,7 @@ function beginEdit(shot){
   readout(shot);
   edit();
   stage(shot===inFlight ? "修改当前用杆" : "修改第 "+(shots.indexOf(shot)+1)+" 次挥杆","修改中");
-  say(shot.model==="V7-large"?"请选择击球或空挥，球杆可选填。":"选择球杆，或直接说出杆号。");
+  say(supportsImpactSound(shot.model)?"请选择击球或空挥，球杆可选填。":"选择球杆，或直接说出杆号。");
   updatePlay();
   $("editBox").scrollIntoView?.({block:"nearest"});
 }
@@ -2866,7 +2903,7 @@ async function toggleCamera(){
   $("saveStatus").hidden=true;
   $("nativeButton").hidden=true;
   $("shoot").disabled=$("historyMode").disabled=$("cameraSelect").disabled=true;
-  $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=true;
+  $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=true;
   let stream;
   try{
     voice.start();
@@ -2909,7 +2946,7 @@ async function toggleCamera(){
     say("请检查相机权限和占用情况，也可以选择历史视频。");
   }finally{
     changing=false;
-    $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=false;
+    $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=false;
     $("shoot").disabled=false;
   }
 }
@@ -2918,7 +2955,7 @@ async function stopCamera(){
   changing=true;
   $("shoot").disabled=true;
   const session=capture;window.FieldNotes?.("stop");
-  $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=true;
+  $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=true;
   const drain=cloud()?finishV5():null;
   if(model==="V1")handleEvent(analyzer.finish((performance.now()-cameraStart)/1000));
   capture=null;
@@ -2941,7 +2978,7 @@ async function stopCamera(){
     $("shoot").innerHTML="<i></i>开始拍摄";
     $("shoot").classList.remove("stop");
     $("historyMode").disabled=$("cameraSelect").disabled=$("shoot").disabled=false;
-    $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=false;
+    $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=false;
     changing=false;
   }
 }
@@ -2977,10 +3014,11 @@ window.addEventListener("beforeunload",e=>{
 // An inference grant is specific to this tab and this model. Video sharing is separate.
 let model="V1", remote=null, v5Failed=false, permitted=false, cursor=0, backlog=[], deferredReady=null;
 let compareRuns={},pauseAt=0,awaitingConsent=null;
-const models=["V1","V5","V6","V7-large"];
-const modelButtons=[$("modelV1"),$("modelV5"),$("modelV6"),$("modelV7")];
+const models=["V1","V5","V6","V7-large","V8-Lite"];
+function supportsImpactSound(name){return name==="V7-large" || name==="V8-Lite"}
+const modelButtons=[$("modelV1"),$("modelV5"),$("modelV6"),$("modelV7"),$("modelLite")];
 const cloud=()=>model!=="V1";
-const large=()=>model==="V7-large";
+const large=()=>supportsImpactSound(model);
 const gallery=()=>cloud() && mode==="history" && source?.key && V5Cloud.catalog[model].clips[source.key];
 function statusModel(text,error=false){
   if($("modelState").textContent!==text)$("modelState").textContent=text;
@@ -3001,7 +3039,7 @@ function askCloud(callback,target=model){
     toast("请打开 HTTPS 公网版使用联网识别");
     return;
   }
-  const big=target==="V7-large",camera=mode==="live";
+  const big=supportsImpactSound(target),camera=mode==="live";
   const entry=Review.owner();
   $("impactOption").hidden=!big;
   $("impactSound").checked=true;
@@ -3012,7 +3050,7 @@ function askCloud(callback,target=model){
   $("shareOption").hidden=!big || (camera?$("autoUpload").checked:!entry || !!Intake.receipt(entry.id));
   $("shareTest").checked=false;
   $("shareLabel").textContent=camera?"本次停拍后分享完整录像和预测":"分享当前视频和预测";
-  $("shareDetail").textContent="视频含原声。分享后项目组可查看原片、模型、时间点与本次测试的修改。请先取得拍摄和分享许可。";
+  $("shareDetail").textContent="勾选后，项目组可按回执复盘含原声的视频、预测和修改。未分享原片时，服务器只保留本次识别的数值和事件记录。请先取得拍摄和分享许可。";
   if($("shareOption").hidden)$("shareDetail").textContent=camera && $("autoUpload").checked?
     "你已开启拍完自动上传，停拍后会分享含原声的完整录像、预测和修改。":"原视频上传单独授权。请先取得画面和声音中其他人的同意。";
   $("permissionScope").textContent="识别授权仅在本页有效，切回 V1 可停止联网识别。"+(big?" 取消声音识别后仅用画面，证据不足会提示待确认。":"");
@@ -3025,7 +3063,7 @@ $("approveV5").onclick=()=>{
   $("permissionV5").close();
   if(!request)return;
   permitted=request.target;
-  impactEnabled=permitted==="V7-large" && $("impactSound").checked;
+  impactEnabled=supportsImpactSound(permitted) && $("impactSound").checked;
   const share=!$("shareOption").hidden && $("shareTest").checked;
   if(share && request.camera)shareNextCapture=true;
   showModel();request.callback();
@@ -3464,7 +3502,7 @@ if(window.localAssets){
 (() => {
   "use strict";
   const el=id=>document.getElementById(id);
-  const details={"没报准备": ["一直没报", "只显示没声音", "长瞄后没报"], "没报挥杆": ["实击没报", "试挥没报", "只显示没声音"], "漏记击球": ["当成空挥", "显示待确认", "没出结果", "没加杆"], "提示太晚": ["准备晚", "挥杆晚", "击球晚", "声音比画面晚"], "空挥算击球": ["试挥", "打到地面", "碰到别的球"], "误报多报": ["没动却提示", "没打却加杆", "同杆重复", "准备太早", "挥杆太早"], "杆型不对": ["认错杆", "没显示", "换杆没更新"], "绿框异常": ["没框", "框错物体", "跟丢", "抖动", "框偏了"], "卡顿或其他": ["识别中断", "画面卡住", "没有声音", "相机打不开", "保存失败", "上传失败", "其他"], "先记一下": []}, page="48287f7", mark="先记一下";
+  const details={"没报准备": ["一直没报", "只显示没声音", "长瞄后没报"], "没报挥杆": ["实击没报", "试挥没报", "只显示没声音"], "漏记击球": ["当成空挥", "显示待确认", "没出结果", "没加杆"], "提示太晚": ["准备晚", "挥杆晚", "击球晚", "声音比画面晚"], "空挥算击球": ["试挥", "打到地面", "碰到别的球"], "误报多报": ["没动却提示", "没打却加杆", "同杆重复", "准备太早", "挥杆太早"], "杆型不对": ["认错杆", "没显示", "换杆没更新"], "绿框异常": ["没框", "框错物体", "跟丢", "抖动", "框偏了"], "卡顿或其他": ["识别中断", "画面卡住", "没有声音", "相机打不开", "保存失败", "上传失败", "其他"], "先记一下": []}, page="509c7ee", mark="先记一下";
   const reviewTag="录像标注";
   const prefix="caddie-field-1:", label="caddie-field-1";
   const store=new Map(), memoryOnly=new Set(), waiting=new Map();
@@ -3656,7 +3694,7 @@ if(window.localAssets){
       if(!(session && data.session===session || owner && row.owner===owner))continue;
       const next={...data};
       if(receipt)next.receipt=receipt;
-      if(run && !next.run && data.model==="V7-large")next.run=run;
+      if(run && !next.run && supportsImpactSound(data.model))next.run=run;
       const linked={...row,owner:owner||row.owner};
       if(session && current?.id===session && current.end!=null)linked.endMs=current.end;
       if(next.receipt!==data.receipt || next.run!==data.run){

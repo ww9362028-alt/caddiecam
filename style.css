@@ -274,3 +274,37 @@ nav{margin-bottom:14px}
 }
 #consentOff{font-size:13px;height:36px;padding:0 9px;color:var(--green);border:1px solid var(--rule);border-radius:10px}
 @media(max-width:355px){#consentOff{font-size:12px;padding:0 6px}}
+
+/* Fit all five choices, including field mode with the stop control visible. */
+.modelTabs #modelLite{white-space:nowrap;min-width:87px}
+.modelTabs #modelLite[aria-pressed=true]{background:#124a3a;color:var(--accent)}
+@media(max-width:1170px){
+  nav{flex-wrap:wrap;gap:8px}
+  .modelPanel{flex:1 0 100%;margin:0}
+  .modelPanel .local{margin-left:auto}
+}
+@media(max-width:650px){
+  .modelTitle{display:none}
+  .modelPanel{gap:7px}
+  .modelTabs{display:grid;grid-template-columns:repeat(3,minmax(0,.68fr)) minmax(0,1.36fr) minmax(0,1.22fr);flex:1 1 auto;gap:2px}
+  html .modelTabs button,html .modelTabs #modelV7,html .modelTabs #modelLite{min-width:0;padding:0 2px;font-size:14px;white-space:nowrap}
+  .modelPanel #modelState{min-width:0;white-space:normal;font-size:12px;line-height:1.25;text-align:right;text-wrap:balance;max-width:72px}
+  html.fn-live nav{flex-wrap:nowrap;gap:4px}
+  html.fn-live .modelPanel{flex:1 1 auto;min-width:0}
+  html.fn-live #modelState{font-size:11px;max-width:45px;text-align:center}
+  html.fn-live #modelState:before{display:none}
+}
+@media(max-width:395px){
+  .modelPanel,html.fn-live .modelPanel{gap:4px}
+  .modelTabs{gap:1px;padding:2px}
+  html .modelTabs button,html .modelTabs #modelV7,html .modelTabs #modelLite{font-size:13px;padding:0}
+  .modelPanel #modelState{font-size:11px;max-width:55px}
+  .modelPanel #modelState:before{display:none}
+}
+@media(max-width:349px){
+  .modelPanel #modelState{max-width:44px;text-align:center}
+}
+@media(max-width:374px){
+  html.fn-live nav{flex-wrap:wrap}
+  html.fn-live .modelPanel{flex:1 0 100%;order:2}
+}

@@ -54,19 +54,19 @@ function stage(title,badge,on=true) {
   $("stageStatus").classList.toggle("active",on);
 }
 function missingDecision(s){
-  return !s || s.outcome==="unknown" || (s.model!=="V7-large" && !s.club);
+  return !s || s.outcome==="unknown" || (!supportsImpactSound(s.model) && !s.club);
 }
 function decisionText(s){
-  if(s?.model==="V7-large")return {hit:"已击中",practice:"空挥",unknown:"待确认"}[s.outcome];
+  if(supportsImpactSound(s?.model))return {hit:"已击中",practice:"空挥",unknown:"待确认"}[s.outcome];
   return outcomes[s?.outcome];
 }
 function readout(shot){
   $("outcome").textContent=decisionText(shot) || "—";
-  $("club").textContent=shot ? shot.name || clubNames[shot.club] || (shot.model==="V7-large"?"选填":"待补充") : "—";
+  $("club").textContent=shot ? shot.name || clubNames[shot.club] || (supportsImpactSound(shot.model)?"选填":"待补充") : "—";
   $("changeClub").hidden=!shot || !!active;
 }
 function formatShot(shot) {
-  return decisionText(shot)+(shot.model==="V7-large" && !shot.club?"":" · "+(shot.name || clubNames[shot.club] || "未识别杆型"));
+  return decisionText(shot)+(supportsImpactSound(shot.model) && !shot.club?"":" · "+(shot.name || clubNames[shot.club] || "未识别杆型"));
 }
 function renderLog(){
   const log=$("events");
@@ -158,7 +158,7 @@ function beginPreparation(e){
   });
 }
 function showResult(shot){
-  stage(shot.model==="V7-large" && shot.outcome==="hit"?"已击中球":messages[shot.outcome],decisionText(shot));
+  stage(supportsImpactSound(shot.model) && shot.outcome==="hit"?"已击中球":messages[shot.outcome],decisionText(shot));
   readout(shot);
   if(!shot.manualClub && shot.readyClub && shot.readyClub!==shot.club){
     return say("挥杆后已将"+clubNames[shot.readyClub]+"修正为"+clubNames[shot.club]+"。");
@@ -232,7 +232,7 @@ function beginEdit(shot){
   readout(shot);
   edit();
   stage(shot===inFlight ? "修改当前用杆" : "修改第 "+(shots.indexOf(shot)+1)+" 次挥杆","修改中");
-  say(shot.model==="V7-large"?"请选择击球或空挥，球杆可选填。":"选择球杆，或直接说出杆号。");
+  say(supportsImpactSound(shot.model)?"请选择击球或空挥，球杆可选填。":"选择球杆，或直接说出杆号。");
   updatePlay();
   $("editBox").scrollIntoView?.({block:"nearest"});
 }
@@ -888,7 +888,7 @@ async function toggleCamera(){
   $("saveStatus").hidden=true;
   $("nativeButton").hidden=true;
   $("shoot").disabled=$("historyMode").disabled=$("cameraSelect").disabled=true;
-  $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=true;
+  $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=true;
   let stream;
   try{
     voice.start();
@@ -931,7 +931,7 @@ async function toggleCamera(){
     say("请检查相机权限和占用情况，也可以选择历史视频。");
   }finally{
     changing=false;
-    $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=false;
+    $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=false;
     $("shoot").disabled=false;
   }
 }
@@ -940,7 +940,7 @@ async function stopCamera(){
   changing=true;
   $("shoot").disabled=true;
   const session=capture;
-  $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=true;
+  $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=true;
   const drain=cloud()?finishV5():null;
   if(model==="V1")handleEvent(analyzer.finish((performance.now()-cameraStart)/1000));
   capture=null;
@@ -963,7 +963,7 @@ async function stopCamera(){
     $("shoot").innerHTML="<i></i>开始拍摄";
     $("shoot").classList.remove("stop");
     $("historyMode").disabled=$("cameraSelect").disabled=$("shoot").disabled=false;
-    $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=false;
+    $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=false;
     changing=false;
   }
 }
@@ -999,10 +999,11 @@ window.addEventListener("beforeunload",e=>{
 // An inference grant is specific to this tab and this model. Video sharing is separate.
 let model="V1", remote=null, v5Failed=false, permitted=false, cursor=0, backlog=[], deferredReady=null;
 let compareRuns={},pauseAt=0,awaitingConsent=null;
-const models=["V1","V5","V6","V7-large"];
-const modelButtons=[$("modelV1"),$("modelV5"),$("modelV6"),$("modelV7")];
+const models=["V1","V5","V6","V7-large","V8-Lite"];
+function supportsImpactSound(name){return name==="V7-large" || name==="V8-Lite"}
+const modelButtons=[$("modelV1"),$("modelV5"),$("modelV6"),$("modelV7"),$("modelLite")];
 const cloud=()=>model!=="V1";
-const large=()=>model==="V7-large";
+const large=()=>supportsImpactSound(model);
 const gallery=()=>cloud() && mode==="history" && source?.key && V5Cloud.catalog[model].clips[source.key];
 function statusModel(text,error=false){
   if($("modelState").textContent!==text)$("modelState").textContent=text;
@@ -1023,7 +1024,7 @@ function askCloud(callback,target=model){
     toast("请打开 HTTPS 公网版使用联网识别");
     return;
   }
-  const big=target==="V7-large",camera=mode==="live";
+  const big=supportsImpactSound(target),camera=mode==="live";
   const entry=Review.owner();
   $("impactOption").hidden=!big;
   $("impactSound").checked=true;
@@ -1034,7 +1035,7 @@ function askCloud(callback,target=model){
   $("shareOption").hidden=!big || (camera?$("autoUpload").checked:!entry || !!Intake.receipt(entry.id));
   $("shareTest").checked=false;
   $("shareLabel").textContent=camera?"本次停拍后分享完整录像和预测":"分享当前视频和预测";
-  $("shareDetail").textContent="视频含原声。分享后项目组可查看原片、模型、时间点与本次测试的修改。请先取得拍摄和分享许可。";
+  $("shareDetail").textContent="勾选后，项目组可按回执复盘含原声的视频、预测和修改。未分享原片时，服务器只保留本次识别的数值和事件记录。请先取得拍摄和分享许可。";
   if($("shareOption").hidden)$("shareDetail").textContent=camera && $("autoUpload").checked?
     "你已开启拍完自动上传，停拍后会分享含原声的完整录像、预测和修改。":"原视频上传单独授权。请先取得画面和声音中其他人的同意。";
   $("permissionScope").textContent="识别授权仅在本页有效，切回 V1 可停止联网识别。"+(big?" 取消声音识别后仅用画面，证据不足会提示待确认。":"");
@@ -1047,7 +1048,7 @@ $("approveV5").onclick=()=>{
   $("permissionV5").close();
   if(!request)return;
   permitted=request.target;
-  impactEnabled=permitted==="V7-large" && $("impactSound").checked;
+  impactEnabled=supportsImpactSound(permitted) && $("impactSound").checked;
   const share=!$("shareOption").hidden && $("shareTest").checked;
   if(share && request.camera)shareNextCapture=true;
   showModel();request.callback();
