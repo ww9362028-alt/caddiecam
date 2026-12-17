@@ -10,7 +10,7 @@
   <link rel="manifest" href="app.webmanifest">
   <link rel="icon" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="style.css?rev=c80c430ed3a9">
+  <link rel="stylesheet" href="style.css?rev=6f5de18a915f">
 <style>
 #headTools{display:flex;align-items:center;gap:8px;justify-content:space-between;width:100%;margin:10px 0 0;padding:0 4px 0 0;font-size:13px;color:var(--muted)}
 #headToggle{padding:0 7px 0 2px;gap:8px;color:var(--green);background:none;border:0;height:36px}
@@ -71,6 +71,7 @@
         <button id="modelV6" aria-pressed="false">V6</button>
         <button id="modelV7" aria-pressed="false">V7-large</button>
         <button id="modelLite" aria-pressed="false">V8-Lite</button>
+        <button id="modelV8" aria-pressed="false">V8</button>
       </div>
       <span class="local" id="modelState" role="status">本机识别</span>
     </div>
@@ -188,7 +189,7 @@
       <div id="events"></div>
     </section>
   </div>
-  <footer>V1 本机识别 · V5、V6、V7-large 和 V8-Lite 联网识别 · 录像分享单独授权<br><span id="offline" role="status"></span></footer>
+  <footer>V1 本机识别 · V5、V6、V7-large、V8-Lite 和 V8 联网识别 · 录像分享单独授权<br><span id="offline" role="status"></span></footer>
 </main>
 <dialog id="permissionV5" aria-labelledby="permissionTitle">
   <h2 id="permissionTitle">使用 V5 联网识别？</h2>
@@ -202,10 +203,10 @@
 <dialog id="guide">
   <div class="row"><h2>使用帮助</h2><div class="spacer"></div><button class="icon" aria-label="关闭" id="close"><svg><use href="#close"/></svg></button></div>
   <h3>切换识别模型</h3>
-  <p>V1 在本机运行。V5、V6、V7-large 和 V8-Lite 使用项目服务器。内置样片直接回放对应模型预先算出的结果，不会外发手机画面。选择自己的录像或相机时，会在首次联网分析前征得你的同意。</p>
+  <p>V1 在本机运行。V5、V6、V7-large、V8-Lite 和 V8 使用项目服务器。内置样片直接回放对应模型预先算出的结果，不会外发手机画面。选择自己的录像或相机时，会在首次联网分析前征得你的同意。</p>
   <p>切换后，历史视频从头播放，各个模型分别保留本次记录。实时拍摄中切换，完整录像继续保存。联网识别有延迟，短片可能晚于起杆，建议保留完整录像。</p>
   <p>V5 每秒最多分析 8 帧，V6 每秒最多分析 30 帧。两者都结合缩小画面与同步声音识别挥杆、击球和试挥，识别时仅在服务器内存处理。帧率受设备和网络影响。</p>
-  <p>V7-large 和 V8-Lite 每秒最多采样 30 帧。V8-Lite 用画面识别准备和挥杆，声音默认开启，只辅助判断是否击中。挥杆后结合画面、球位和击球声判断是否击中，请等约 1 至 3 秒。关掉声音识别后只用画面。证据不足会标为待确认，可点记录修改，杆型选填。联网测试保留预测分数、事件和时间点，识别画面和声音只在内存中处理。另行分享原片后可按回执号复盘。</p>
+  <p>V7-large、V8-Lite 和 V8 每秒最多采样 30 帧。V8 是全量版，V8-Lite 是轻量版。两者都用画面识别准备和挥杆，声音默认开启，只辅助判断是否击中。挥杆后结合画面、球位和击球声判断是否击中，请等约 1 至 3 秒。关掉声音识别后只用画面。证据不足会标为待确认，可点记录修改，杆型选填。联网测试保留预测分数、事件和时间点，识别画面和声音只在内存中处理。另行分享原片后可按回执号复盘。</p>
   <h3>现场拍摄</h3>
   <p>将手机固定在胸前或第一人称机位，建议横向取景。点击「开始拍摄」，站稳瞄球约 2 秒再挥杆，收杆后保持约 3 秒。使用耳机可以减少播报声干扰。</p>
   <h3>保存与回放</h3>
@@ -233,9 +234,9 @@
 <script src="voice.js"></script>
 <script src="record.js?rev=d8bb9e185c33"></script>
 <script src="upload.js?rev=8394c79bf456"></script>
-<script src="v5.js?rev=b4ee8537b36a"></script>
-<script src="review.js?rev=9fafec35ec66"></script>
-<script src="app.js?rev=44ff177c1895"></script>
+<script src="v5.js?rev=4ca5a93cce8c"></script>
+<script src="review.js?rev=6019b029bcfb"></script>
+<script src="app.js?rev=60d6738eea36"></script>
 <script>
 // Independent silent auxiliary view. It never writes to the player, the intent model, voice or receipts.
 (() => {

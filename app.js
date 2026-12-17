@@ -946,7 +946,7 @@ async function toggleCamera(){
   $("saveStatus").hidden=true;
   $("nativeButton").hidden=true;
   $("shoot").disabled=$("historyMode").disabled=$("cameraSelect").disabled=true;
-  $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=true;
+  $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=$("modelV8").disabled=true;
   let stream;
   try{
     voice.start();
@@ -989,7 +989,7 @@ async function toggleCamera(){
     say("请检查相机权限和占用情况，也可以选择历史视频。");
   }finally{
     changing=false;
-    $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=false;
+    $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=$("modelV8").disabled=false;
     $("shoot").disabled=false;
   }
 }
@@ -999,7 +999,7 @@ async function stopCamera(){
   $("shoot").disabled=true;
   const stale=large() && liveAge()>.8;
   const session=capture;
-  $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=true;
+  $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=$("modelV8").disabled=true;
   const drain=cloud()?finishV5():null;
   if(model==="V1")handleEvent(analyzer.finish((performance.now()-cameraStart)/1000));
   capture=null;
@@ -1028,7 +1028,7 @@ async function stopCamera(){
     $("shoot").innerHTML="<i></i>开始拍摄";
     $("shoot").classList.remove("stop");
     $("historyMode").disabled=$("cameraSelect").disabled=$("shoot").disabled=false;
-    $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=false;
+    $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=$("modelV8").disabled=false;
     changing=false;
   }
 }
@@ -1064,9 +1064,9 @@ window.addEventListener("beforeunload",e=>{
 // An inference grant is specific to this tab and this model. Video sharing is separate.
 let model="V1", remote=null, v5Failed=false, permitted=false, cursor=0, backlog=[], deferredReady=null;
 let compareRuns={},pauseAt=0,awaitingConsent=null;
-const models=["V1","V5","V6","V7-large","V8-Lite"];
-function supportsImpactSound(name){return name==="V7-large" || name==="V8-Lite"}
-const modelButtons=[$("modelV1"),$("modelV5"),$("modelV6"),$("modelV7"),$("modelLite")];
+const models=["V1","V5","V6","V7-large","V8-Lite","V8"];
+function supportsImpactSound(name){return name==="V7-large" || name==="V8-Lite" || name==="V8"}
+const modelButtons=[$("modelV1"),$("modelV5"),$("modelV6"),$("modelV7"),$("modelLite"),$("modelV8")];
 const cloud=()=>model!=="V1";
 const large=()=>supportsImpactSound(model);
 const gallery=()=>cloud() && mode==="history" && source?.key && V5Cloud.catalog[model].clips[source.key];

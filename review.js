@@ -36,7 +36,7 @@ const Review=(()=>{
   function begin(t){
     if(!doc || run)return;
     if(doc.runs.length>=160){doc.truncated=true;return}
-    const large=model==="V7-large" || model==="V8-Lite";
+    const large=model==="V7-large" || model==="V8-Lite" || model==="V8";
     const build=model==="V1"?"f6594d83a63ef6b7f2022d791b8b39e925a01508da27e16cf249a949f2d035c4":large?V5Cloud.catalog[model].contact:V5Cloud.catalog[model].model;
     run={model,build,profile:large?"strict":model==="V1"?"local":"standard",mode,
       start:ms(t),captured:0,frames:0,gaps:0,maxDelay:0,events:[],state:"started"};
