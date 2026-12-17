@@ -10,7 +10,7 @@
   <link rel="manifest" href="app.webmanifest">
   <link rel="icon" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="style.css?rev=e8368914f16d">
+  <link rel="stylesheet" href="style.css?rev=e3dd81fb3c96">
 <style>
 #headTools{display:flex;align-items:center;gap:8px;justify-content:space-between;width:100%;margin:10px 0 0;padding:0 4px 0 0;font-size:13px;color:var(--muted)}
 #headToggle{padding:0 7px 0 2px;gap:8px;color:var(--green);background:none;border:0;height:36px}
@@ -63,18 +63,14 @@
       <button id="historyMode" aria-pressed="true"><svg><use href="#history"/></svg>历史视频</button>
     </div>
     <button id="consentOff" class="subtle" hidden>停止联网</button>
-    <div class="modelPanel" id="modelPanel" data-model="V1">
+    <div class="modelPanel" id="modelPanel" data-model="V9">
       <span class="modelTitle">意图模型</span>
       <div class="modelTabs" role="group" aria-label="识别模型">
-        <button id="modelV1" aria-pressed="true">V1</button>
-        <button id="modelV5" aria-pressed="false">V5</button>
-        <button id="modelV6" aria-pressed="false">V6</button>
-        <button id="modelV7" aria-pressed="false">V7-large</button>
         <button id="modelLite" aria-pressed="false">V8-Lite</button>
         <button id="modelV8" aria-pressed="false">V8</button>
-        <button id="modelV9" aria-pressed="false">V9</button>
+        <button id="modelV9" aria-pressed="true">V9</button>
       </div>
-      <span class="local" id="modelState" role="status">本机识别</span>
+      <span class="local" id="modelState" role="status">待授权</span>
     </div>
   </nav>
   <div class="layout">
@@ -190,24 +186,23 @@
       <div id="events"></div>
     </section>
   </div>
-  <footer>V1 本机识别 · V5、V6、V7-large、V8-Lite、V8 和 V9 联网识别 · 录像分享单独授权<br><span id="offline" role="status"></span></footer>
+  <footer>V8-Lite、V8 和 V9 联网识别 · 录像分享单独授权<br><span id="offline" role="status"></span></footer>
 </main>
 <dialog id="permissionV5" aria-labelledby="permissionTitle">
-  <h2 id="permissionTitle">使用 V5 联网识别？</h2>
+  <h2 id="permissionTitle">使用 V9 联网识别？</h2>
   <p id="sendInfo"></p>
   <p id="permissionScope"></p>
   <label class="switch" id="impactOption" hidden><input type="checkbox" id="impactSound" autocomplete="off" checked>结合声音判断是否击中（推荐）</label>
   <label class="switch" id="shareOption" hidden><input type="checkbox" id="shareTest" autocomplete="off"><span id="shareLabel"></span></label>
   <p id="shareDetail"></p>
-  <div class="row"><button id="cancelV5">使用 V1</button><button id="approveV5" class="primary">同意并继续</button></div>
+  <div class="row"><button id="cancelV5">取消</button><button id="approveV5" class="primary">同意并继续</button></div>
 </dialog>
 <dialog id="guide">
   <div class="row"><h2>使用帮助</h2><div class="spacer"></div><button class="icon" aria-label="关闭" id="close"><svg><use href="#close"/></svg></button></div>
   <h3>切换识别模型</h3>
-  <p>V1 在本机运行。V5、V6、V7-large、V8-Lite、V8 和 V9 使用项目服务器。内置样片直接回放对应模型预先算出的结果，不会外发手机画面。选择自己的录像或相机时，会在首次联网分析前征得你的同意。</p>
+  <p>V8-Lite、V8 和 V9 使用项目服务器。内置样片直接回放对应模型预先算出的结果，不会外发手机画面。选择自己的录像或相机时，会在首次联网分析前征得你的同意。</p>
   <p>切换后，历史视频从头播放，各个模型分别保留本次记录。实时拍摄中切换，完整录像继续保存。联网识别有延迟，短片可能晚于起杆，建议保留完整录像。</p>
-  <p>V5 每秒最多分析 8 帧，V6 每秒最多分析 30 帧。两者都结合缩小画面与同步声音识别挥杆、击球和试挥，识别时仅在服务器内存处理。帧率受设备和网络影响。</p>
-  <p>V7-large、V8-Lite、V8 和 V9 每秒最多采样 30 帧。V9 适合连续挥杆练习。V8 是全量版，V8-Lite 是轻量版。用画面识别准备和挥杆，声音辅助默认开启，只用于判断是否击中。挥杆后结合画面、球位和击球声判断是否击中，请等约 1 至 3 秒。关掉声音识别后只用画面。证据不足会标为待确认，可点记录修改，杆型选填。联网测试保留预测分数、事件和时间点，识别画面和声音只在内存中处理。另行分享原片后可按回执号复盘。</p>
+  <p>V8-Lite、V8 和 V9 每秒最多采样 30 帧。V9 适合连续挥杆练习。V8 是全量版，V8-Lite 是轻量版。用画面识别准备和挥杆，声音辅助默认开启，只用于判断是否击中。挥杆后结合画面、球位和击球声判断是否击中，请等约 1 至 3 秒。关掉声音识别后只用画面。证据不足会标为待确认，可点记录修改，杆型选填。联网测试保留预测分数、事件和时间点，识别画面和声音只在内存中处理。另行分享原片后可按回执号复盘。</p>
   <h3>现场拍摄</h3>
   <p>将手机固定在胸前或第一人称机位，建议横向取景。点击「开始拍摄」，站稳瞄球约 2 秒再挥杆，收杆后保持约 3 秒。使用耳机可以减少播报声干扰。</p>
   <h3>保存与回放</h3>
@@ -229,15 +224,13 @@
   <p>开启 head-V1 后，绿框跟随杆头，跟丢时自动隐藏。确认杆型后显示名称，铁杆含挖起杆，木杆含一号木、球道木和混合杆。杆号由你补充。点本次记录可重新确认球杆或改正空挥、击球。镜头遮挡、晃动和环境声音都可能影响识别结果。</p>
 </dialog>
 <div id="toast" role="status" hidden></div>
-<script src="assets/model.js"></script>
-<script src="inference.js"></script>
 <script src="assets/commands.js"></script>
 <script src="voice.js"></script>
 <script src="record.js?rev=d8bb9e185c33"></script>
 <script src="upload.js?rev=8394c79bf456"></script>
-<script src="v5.js?rev=d28736639cfc"></script>
-<script src="review.js?rev=e1b2957f7d8d"></script>
-<script src="app.js?rev=e6f78cdf54c5"></script>
+<script src="v5.js?rev=d545e2ada855"></script>
+<script src="review.js?rev=a5cbc8dd0b2e"></script>
+<script src="app.js?rev=2c3933eca7d6"></script>
 <script>
 // Independent silent auxiliary view. It never writes to the player, the intent model, voice or receipts.
 (() => {

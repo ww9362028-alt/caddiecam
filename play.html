@@ -215,7 +215,6 @@ nav{margin-bottom:14px}
 .modelTabs{gap:3px;padding:4px;background:#e5ebe2;border-radius:14px}
 .modelTabs button{height:40px;min-width:68px;border:0;border-radius:11px;background:transparent;color:#4c6559;font:650 16px/1 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
 .modelTabs button[aria-pressed=true]{background:var(--green);color:white;box-shadow:0 1px 3px #0b493b20}
-.modelTabs #modelV5[aria-pressed=true],.modelTabs #modelV6[aria-pressed=true]{background:#124a3a;color:var(--accent)}
 .modelPanel .local{margin:0;gap:8px;min-width:86px;justify-content:flex-end}
 #modelState:before{content:"";width:7px;height:7px;border-radius:50%;background:#428655;box-shadow:0 0 0 3px #daeada}
 #modelState.unavailable{color:#a33127}
@@ -237,8 +236,6 @@ nav{margin-bottom:14px}
 @media(max-width:355px){.modelTabs button{min-width:44px;padding:0 8px}.modelPanel{gap:7px}.modelPanel .local{min-width:65px}}
 @media(min-width:761px) and (max-height:850px){.modelTabs button{height:36px}nav{margin-bottom:10px}}
 
-.modelTabs #modelV7{white-space:nowrap;min-width:101px}
-.modelTabs #modelV7[aria-pressed=true]{background:#124a3a;color:var(--accent)}
 #permissionV5 #shareOption{display:flex;gap:10px;padding:12px 14px;align-items:center;background:#edf4e9;border-radius:12px;color:var(--green);font-weight:650}
 #permissionV5 #shareDetail{color:var(--muted);font-size:13px}
 #shareTest{flex-shrink:0;accent-color:var(--green);width:19px;height:19px}
@@ -248,7 +245,6 @@ nav{margin-bottom:14px}
   nav{display:flex;flex-wrap:wrap;gap:8px}
   .modelPanel{flex:1 0 100%;margin:0}
   .modelPanel .local{margin-left:auto}
-  .modelTabs #modelV7{min-width:92px}
   .modelTabs button{min-width:48px}
 }
 @media(max-width:470px){
@@ -259,7 +255,6 @@ nav{margin-bottom:14px}
 }
 @media(max-width:355px){
   .modelTabs button{min-width:40px;padding:0 7px;font-size:14px}
-  .modelTabs #modelV7{min-width:78px}
   .modelPanel .local{font-size:11px;gap:5px}
 }
 
@@ -276,11 +271,9 @@ nav{margin-bottom:14px}
 }
 @media(max-width:390px){
   .modelTabs button{min-width:40px;padding:0 6px}
-  .modelTabs #modelV7{min-width:78px}
 }
 @media(max-width:355px){
   .modelTabs button{min-width:35px;font-size:13px;padding:0 5px}
-  .modelTabs #modelV7{min-width:68px}
   .modelPanel{gap:4px}
   .modelPanel .local{font-size:11px;gap:4px}
 }
@@ -308,7 +301,7 @@ nav{margin-bottom:14px}
 #headMark{stroke:#34ff77;stroke-width:2.2}
 </style>
 <style>
-/* Fit all seven choices, including field mode with the stop control visible. */
+/* Fit the three choices, including field mode with the stop control visible. */
 .modelTabs #modelLite{white-space:nowrap;min-width:87px}
 .modelTabs #modelV9[aria-pressed=true],.modelTabs #modelV8[aria-pressed=true],.modelTabs #modelLite[aria-pressed=true]{background:#124a3a;color:var(--accent)}
 @media(max-width:1170px){
@@ -319,8 +312,8 @@ nav{margin-bottom:14px}
 @media(max-width:650px){
   .modelTitle{display:none}
   .modelPanel{gap:7px}
-  .modelTabs{display:grid;grid-template-columns:repeat(3,minmax(0,.62fr)) minmax(0,1.53fr) minmax(0,1.34fr) repeat(2,minmax(0,.64fr));flex:1 1 auto;gap:2px}
-  html .modelTabs button,html .modelTabs #modelV7,html .modelTabs #modelV9,html .modelTabs #modelV8,html .modelTabs #modelLite{min-width:0;padding:0 1px;font-size:clamp(12px,3.15vw,14px);white-space:nowrap}
+  .modelTabs{display:grid;grid-template-columns:minmax(62px,1.42fr) repeat(2,minmax(34px,1fr));flex:1 1 auto;gap:2px}
+  html .modelTabs button,html .modelTabs #modelV9,html .modelTabs #modelV8,html .modelTabs #modelLite{min-width:0;padding:0 1px;font-size:14px;white-space:nowrap}
   .modelPanel #modelState{min-width:0;white-space:normal;font-size:12px;line-height:1.25;text-align:right;text-wrap:balance;max-width:72px}
   html.fn-live nav{flex-wrap:nowrap;gap:4px}
   html.fn-live .modelPanel{flex:1 1 auto;min-width:0}
@@ -330,7 +323,7 @@ nav{margin-bottom:14px}
 @media(max-width:395px){
   .modelPanel,html.fn-live .modelPanel{gap:4px}
   .modelTabs{gap:1px;padding:2px}
-  html .modelTabs button,html .modelTabs #modelV7,html .modelTabs #modelV9,html .modelTabs #modelV8,html .modelTabs #modelLite{font-size:clamp(11px,3.15vw,12.5px);padding:0}
+  html .modelTabs button,html .modelTabs #modelV9,html .modelTabs #modelV8,html .modelTabs #modelLite{font-size:13px;padding:0}
   .modelPanel #modelState{font-size:11px;max-width:55px}
   .modelPanel #modelState:before{display:none}
 }
@@ -377,18 +370,14 @@ nav{margin-bottom:14px}
       <button id="historyMode" aria-pressed="true"><svg><use href="#history"/></svg>历史视频</button>
     </div>
     <button id="consentOff" class="subtle" hidden>停止联网</button>
-    <div class="modelPanel" id="modelPanel" data-model="V1">
+    <div class="modelPanel" id="modelPanel" data-model="V9">
       <span class="modelTitle">意图模型</span>
       <div class="modelTabs" role="group" aria-label="识别模型">
-        <button id="modelV1" aria-pressed="true">V1</button>
-        <button id="modelV5" aria-pressed="false">V5</button>
-        <button id="modelV6" aria-pressed="false">V6</button>
-        <button id="modelV7" aria-pressed="false">V7-large</button>
         <button id="modelLite" aria-pressed="false">V8-Lite</button>
         <button id="modelV8" aria-pressed="false">V8</button>
-        <button id="modelV9" aria-pressed="false">V9</button>
+        <button id="modelV9" aria-pressed="true">V9</button>
       </div>
-      <span class="local" id="modelState" role="status">本机识别</span>
+      <span class="local" id="modelState" role="status">待授权</span>
     </div>
   </nav>
   <div class="layout">
@@ -504,24 +493,23 @@ nav{margin-bottom:14px}
       <div id="events"></div>
     </section>
   </div>
-  <footer>V1 本机识别 · V5、V6、V7-large、V8-Lite、V8 和 V9 联网识别 · 录像分享单独授权<br><span id="offline" role="status"></span></footer>
+  <footer>V8-Lite、V8 和 V9 联网识别 · 录像分享单独授权<br><span id="offline" role="status"></span></footer>
 </main>
 <dialog id="permissionV5" aria-labelledby="permissionTitle">
-  <h2 id="permissionTitle">使用 V5 联网识别？</h2>
+  <h2 id="permissionTitle">使用 V9 联网识别？</h2>
   <p id="sendInfo"></p>
   <p id="permissionScope"></p>
   <label class="switch" id="impactOption" hidden><input type="checkbox" id="impactSound" autocomplete="off" checked>结合声音判断是否击中（推荐）</label>
   <label class="switch" id="shareOption" hidden><input type="checkbox" id="shareTest" autocomplete="off"><span id="shareLabel"></span></label>
   <p id="shareDetail"></p>
-  <div class="row"><button id="cancelV5">使用 V1</button><button id="approveV5" class="primary">同意并继续</button></div>
+  <div class="row"><button id="cancelV5">取消</button><button id="approveV5" class="primary">同意并继续</button></div>
 </dialog>
 <dialog id="guide">
   <div class="row"><h2>使用帮助</h2><div class="spacer"></div><button class="icon" aria-label="关闭" id="close"><svg><use href="#close"/></svg></button></div>
   <h3>切换识别模型</h3>
-  <p>V1 在本机运行。V5、V6、V7-large、V8-Lite、V8 和 V9 使用项目服务器。内置样片直接回放对应模型预先算出的结果，不会外发手机画面。选择自己的录像或相机时，会在首次联网分析前征得你的同意。</p>
+  <p>V8-Lite、V8 和 V9 使用项目服务器。内置样片直接回放对应模型预先算出的结果，不会外发手机画面。选择自己的录像或相机时，会在首次联网分析前征得你的同意。</p>
   <p>切换后，历史视频从头播放，各个模型分别保留本次记录。实时拍摄中切换，完整录像继续保存。联网识别有延迟，短片可能晚于起杆，建议保留完整录像。</p>
-  <p>V5 每秒最多分析 8 帧，V6 每秒最多分析 30 帧。两者都结合缩小画面与同步声音识别挥杆、击球和试挥，识别时仅在服务器内存处理。帧率受设备和网络影响。</p>
-  <p>V7-large、V8-Lite、V8 和 V9 每秒最多采样 30 帧。V9 适合连续挥杆练习。V8 是全量版，V8-Lite 是轻量版。用画面识别准备和挥杆，声音辅助默认开启，只用于判断是否击中。挥杆后结合画面、球位和击球声判断是否击中，请等约 1 至 3 秒。关掉声音识别后只用画面。证据不足会标为待确认，可点记录修改，杆型选填。联网测试保留预测分数、事件和时间点，识别画面和声音只在内存中处理。另行分享原片后可按回执号复盘。</p>
+  <p>V8-Lite、V8 和 V9 每秒最多采样 30 帧。V9 适合连续挥杆练习。V8 是全量版，V8-Lite 是轻量版。用画面识别准备和挥杆，声音辅助默认开启，只用于判断是否击中。挥杆后结合画面、球位和击球声判断是否击中，请等约 1 至 3 秒。关掉声音识别后只用画面。证据不足会标为待确认，可点记录修改，杆型选填。联网测试保留预测分数、事件和时间点，识别画面和声音只在内存中处理。另行分享原片后可按回执号复盘。</p>
   <h3>现场拍摄</h3>
   <p>将手机固定在胸前或第一人称机位，建议横向取景。点击「开始拍摄」，站稳瞄球约 2 秒再挥杆，收杆后保持约 3 秒。使用耳机可以减少播报声干扰。</p>
   <h3>保存与回放</h3>
@@ -543,300 +531,6 @@ nav{margin-bottom:14px}
   <p>开启 head-V1 后，绿框跟随杆头，跟丢时自动隐藏。确认杆型后显示名称，铁杆含挖起杆，木杆含一号木、球道木和混合杆。杆号由你补充。点本次记录可重新确认球杆或改正空挥、击球。镜头遮挡、晃动和环境声音都可能影响识别结果。</p>
 </dialog>
 <div id="toast" role="status" hidden></div>
-<script src="assets/model.js"></script>
-<script>
-// Mobile inference. All inputs are RGBA pixels, media timestamps and optional microphone peaks.
-(() => {
-  "use strict";
-  const W = 288, H = 192, pixels = W * H;
-  const clubs = ["driver", "wood", "iron", "putter"];
-  const unpack = s => new Float32Array(Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer);
-  const decode = weights => weights.map(l => ({n: l.channels, b: unpack(l.bias), w: unpack(l.weights)}));
-  const course = decode(self.caddieWeights);
-  const range = self.rangeWeights ? decode(self.rangeWeights) : course;
-  const sigmoid = x => 1 / (1 + Math.exp(-x));
-  const mean = xs => xs.reduce((a,b) => a+b, 0) / Math.max(1, xs.length);
-  const distance = (a,b) => Math.hypot(a.x - b.x, a.y - b.y);
-
-  // Each filter is a contiguous 3x3xC vector. The final layer uses all six spatial cells.
-  function classify(rgb, layers) {
-    let x = rgb, w = 96, h = 64, c = 3;
-    for (const {n, w:weights, b} of layers.slice(0, -1)) {
-      const y = new Float32Array((w>>1) * (h>>1) * n);
-      const patch = new Float32Array(9*c);
-      let i = 0;
-      for (let row = 0; row < h; row += 2) {
-        for (let col = 0; col < w; col += 2) {
-          let k = 0;
-          for (let dy = -1; dy <= 1; dy++) {
-            let j = ((row+dy)*w + col-1)*c;
-            for (let dx = -1; dx <= 1; dx++) {
-              if (row+dy < 0 || col+dx < 0) {
-                patch.fill(0, k, k+c);
-                k += c;
-                j += c;
-              } else {
-                for (let u = 0; u < c; ++u) patch[k++] = x[j++];
-              }
-            }
-          }
-          for (let f = 0, a = 0; f < n; f++) {
-            let value = b[f];
-            for (let j = 0; j < patch.length; j++) value += patch[j]*weights[a++];
-            y[i++] = Math.max(0, value);
-          }
-        }
-      }
-      w >>= 1;
-      h >>= 1;
-      c = n;
-      x = y;
-    }
-    const fc = layers[layers.length-1];
-    const z = Array.from(fc.b);
-    for (let f = 0, a = 0; f < z.length; ++f) {
-      for (let j = 0; j < x.length; j++) z[f] += x[j]*fc.w[a++];
-    }
-    const ready = sigmoid(z.shift());
-    const top = Math.max(...z);
-    const p = z.map(v => Math.exp(v-top));
-    const total = p.reduce((a,b) => a+b);
-    return {ready, p: p.map(v => v/total)};
-  }
-
-  // Compact white regions with a darker surround. Reject hands, shirts and blown-out backgrounds.
-  function findBalls(mask, light) {
-    const queue = new Int32Array(pixels), candidates = [];
-    for (let i = 0; i < pixels; ++i) {
-      if (!mask[i]) continue;
-      let x0 = W, y0 = H, x1 = 0, y1 = 0, size = 1, sum = 0;
-      mask[i] = 0;
-      queue[0] = i;
-      for (let j = 0; j < size; ++j) {
-        const point = queue[j], y = Math.floor(point/W), x = point%W;
-        x0 = Math.min(x,x0); x1 = Math.max(x,x1);
-        y0 = Math.min(y,y0); y1 = Math.max(y,y1);
-        sum += light[point];
-        for (const k of [point-1,point+1,point-W,point+W]) {
-          if (mask[k]) { mask[k] = 0; queue[size++] = k; }
-        }
-      }
-      const w = x1-x0+1, h = y1-y0+1;
-      if (size < 5 || size > 180 || w/h < .55 || w/h > 1.75 || size < .5*w*h) continue;
-      const x = (x0+x1)>>1, y = (y0+y1)>>1, r = Math.max(4, Math.ceil(Math.max(w,h)*.85));
-      if (x < r || y < r || x+r >= W || y+r >= H) continue;
-      const c = y*W+x;
-      const contrast = sum/size - (light[c-r]+light[c+r]+light[c-r*W]+light[c+r*W])*.25;
-      if (contrast < 36) continue;
-      candidates.push({x:x/W, y:y/W, score:contrast*Math.min(size/15, 1)/(1+Math.abs(w-h)/4)});
-    }
-    return candidates.sort((a,b) => b.score-a.score).slice(0,6);
-  }
-
-  function measure(data, previous) {
-    const image = new Float32Array(96*64*3);
-    const gray = new Uint8Array(96*64);
-    const mask = new Uint8Array(pixels), light = new Uint8Array(pixels);
-    let change = 0, green = 0, turf = 0;
-    for (let i=0; i<pixels; ++i) {
-      const j = i*4, r = data[j], g = data[j+1], b = data[j+2];
-      if (g > 45 && g > 1.45*r && g > 1.12*b) ++green;
-      if (g > 42 && g > r*1.05 && g > b*1.12) ++turf;
-      light[i] = (r*77 + g*150 + b*29)>>8;
-      mask[i] = light[i] >= 172 && Math.max(r,g,b)-Math.min(r,g,b) < 58;
-    }
-    for (let i=0; i<gray.length; ++i) {
-      const pos = (Math.floor(i/96)*W + i%96)*12;
-      let r=0, g=0, b=0;
-      for (let y=0; y<3; ++y) {
-        for (let j=pos+y*W*4; j<pos+y*W*4+12; j+=4) {
-          r += data[j]; g += data[j+1]; b += data[j+2];
-        }
-      }
-      image[i*3] = r/1147.5-1;
-      image[i*3+1] = g/1147.5-1;
-      image[i*3+2] = b/1147.5-1;
-      gray[i] = Math.round((.299*r+.587*g+.114*b)/9);
-      if (previous) change += Math.abs(gray[i]-previous[i]);
-    }
-    // A large saturated green mat uses the range-adapted model. Run just one network per frame.
-    const scene = green/pixels > .32 ? range : course;
-    return {...classify(image,scene), gray, turf:turf/pixels, motion: change/gray.length, balls: findBalls(mask,light)};
-  }
-
-  function setupBall(frames) {
-    // A point must recur in multiple steady frames, even if another ball is brighter.
-    let winner = null, max = 0;
-    for (const f of frames) {
-      for (const b of f.balls) {
-        if (b.score < 42) continue;
-        const votes = frames.filter(a => a.balls.some(c => c.score > 38 && distance(b,c) < .065)).length;
-        const value = votes*b.score;
-        if (votes >= 3 && value > max) { max = value; winner = b; }
-      }
-    }
-    return winner;
-  }
-
-  function rolling(frames) {
-    for (let i = 0; i+3 < frames.length; i++) {
-      for (const a of frames[i].balls) {
-        for (const b of frames[i+1].balls) {
-          const dx = b.x-a.x, dy = b.y-a.y;
-          const d = distance(a,b);
-          if (Math.min(a.score,b.score) < 42 || d < .03 || d > .16) continue;
-          if ([2,3].every(k => frames[i+k].balls.some(c =>
-            c.score >= 35 && distance(c,{x:a.x+k*dx,y:a.y+k*dy}) < d*.7))) return true;
-        }
-      }
-    }
-    return false;
-  }
-
-  // Only frames that triggered preparation are available here. When the two
-  // short-club scores are close, use the angle of the stable ball in this
-  // chest-mounted view as a tie-breaker. Never look ahead to a full swing.
-  function setupClub(recent) {
-    const scores=clubs.map((_,i)=>mean(recent.map(f=>f.p[i])));
-    const [,,iron,putter]=scores;
-    if(iron+putter>.78 && Math.abs(iron-putter)<.24) {
-      const ball=setupBall(recent);
-      if(ball && ball.y<.15) return "iron";
-      if(ball && ball.y>=.15 && putter>.4) return "putter";
-    }
-    const best=Math.max(...scores);
-    return best<.38 ? null : clubs[scores.indexOf(best)];
-  }
-
-  function clubEvidence(before, after) {
-    const onset = after[0].t;
-    const contact = after.filter(a => a.t-onset >= .25 && a.t-onset < 1.5);
-    const motion = Math.max(...after.map(x => x.motion));
-    const full = motion > 24 && after.filter(a => a.motion > 14).length >= 3;
-    const scores = clubs.map((_,i) => mean(before.map(a => a.p[i])));
-    const roll = !full && rolling(contact);
-    const putt = !full && (roll || scores[3] > .55);
-    let club = clubs[scores.indexOf(Math.max(...scores))];
-    if (putt) {
-      club = "putter";
-    } else if (full && club === "putter") {
-      // A long backswing rules out putting. Use wood evidence or a compact head at the ball.
-      club = scores[0]+scores[1] > .55 ? (scores[0] > scores[1] ? "driver" : "wood") : "iron";
-    } else if (Math.max(...scores) < .4) {
-      club = null;
-    }
-    return {club, contact, motion, full, roll, putt};
-  }
-
-  function decide(before, after) {
-    const onset = after[0].t;
-    const {club, contact, motion, full, roll, putt} = clubEvidence(before, after);
-    const peak = Math.max(0, ...contact.map(x => x.peak));
-    const ball = setupBall(before);
-    if (!full && !roll && !(peak > .014 && motion > 6 && ball)) return null;
-    let outcome = "unknown", reason = "证据不足";
-    const follow = after.filter(s => s.t-onset >= 1.25);
-    // The same ball should persist across successive frames as the wearer turns back.
-    // Two unrelated flashes anywhere near the setup position are insufficient.
-    const nearby = ball && follow.map(s => s.balls.filter(b =>
-      b.score >= Math.max(40,ball.score*.50) && distance(ball,b) < .28));
-    const returned = ball && nearby.some((points,i) => i > 0 && follow[i].t-follow[i-1].t < .25 &&
-      points.some(b => nearby[i-1].some(a => distance(a,b) < .125)));
-    if (roll) {
-      outcome = "hit"; reason = "检测到球滚动";
-    } else if (peak >= (putt ? .014 : .09)) {
-      outcome = "hit"; reason = "挥杆伴随击球声";
-    } else if (returned || (!ball && full && peak > 0 && peak < .04)) {
-      outcome = "practice"; reason = returned ? "挥杆后仍见原位球" : "未见触球信号";
-    } else if (ball && follow.length >= 4 &&
-               (!nearby[nearby.length-1].length || follow[follow.length-1].t-onset >= 2.5)) {
-      // A candidate entering on the last frame still needs one chance to persist.
-      outcome = "hit"; reason = "挥杆后球离开球位";
-    }
-    return {club, outcome, reason};
-  }
-
-  class Analyzer {
-    constructor() { this.reset(); }
-    reset() {
-      this.history = [];
-      this.ready = null;
-      this.onset = null;
-      this.cooldown = 0;
-      this.previous = null;
-    }
-    frame(pixels, time, peak=0) {
-      const {gray, ...sample} = measure(pixels, this.previous);
-      this.previous = gray;
-      return this.step({...sample,t:time,peak});
-    }
-    step(s) {
-      const t = s.t;
-      const last = this.history[this.history.length-1];
-      if (last && (t <= last.t || t-last.t > .55)) {
-        const wasActive = this.ready !== null;
-        this.reset();
-        if (wasActive) return {kind:"reset", at:t};
-      }
-      this.history.push(s);
-      if (this.history.length > 128) this.history.shift();
-      if (t < this.cooldown) return;
-      const recent = this.history.filter(a => t-a.t <= .65);
-      const steady = mean(recent.map(a => a.motion));
-      const pose = mean(recent.map(a => a.ready));
-      if (this.ready === null) {
-        if (recent.length < 4 || steady >= 10 || pose < .38) return;
-        // A stationary image and the pose score alone do not establish a setup.
-        // A real mat may be grey, and a ball may be too small on a distant tee.
-        const ball=setupBall(recent);
-        const surface=mean(recent.map(f=>f.turf ?? 0));
-        if (!ball && surface < .10) return;
-        if (pose >= .56 || (steady < 7 && ball)) {
-          this.ready = t;
-          return {kind:"ready", at:t, club:setupClub(recent)};
-        }
-        return;
-      }
-      if (this.onset === null) {
-        if (t-this.ready > 12) {
-          this.ready = null;
-          this.cooldown = t+1;
-          return {kind:"reset",at:t};
-        }
-        const putt = mean(recent.map(a => a.p[3])) > .65;
-        const prior = mean(recent.slice(0,-1).map(a => a.motion));
-        if (s.motion >= 14 || (putt && s.motion > Math.max(6, prior*2) && t-this.ready >= .55)) {
-          this.onset = t;
-          return {kind:"swing", at:t};
-        }
-        return;
-      }
-      if (t-this.onset < 2.25) return;
-      return this.finish(t, false);
-    }
-    currentSwing() {
-      const start = Math.max(this.ready-.5,this.onset-3.5);
-      return {
-        before: this.history.filter(a => a.t >= start && a.t < this.onset),
-        after: this.history.filter(a => a.t >= this.onset)
-      };
-    }
-    finish(t, endOfStream=true) {
-      if (this.onset === null || t-this.onset < 1.15) return;
-      const {ready, onset} = this;
-      const {before,after} = this.currentSwing();
-      const decision = decide(before,after);
-      // During a fast turn the camera can take a little longer to return to the ball.
-      if (!endOfStream && decision?.outcome==="unknown" && t-onset < 2.8) return;
-      this.onset = this.ready = null;
-      this.cooldown = t+.35;
-      return decision ? {kind:"result",at:t,ready,onset,...decision} : {kind:"reset",at:t};
-    }
-  }
-  self.Caddie = {Analyzer,measure,clubs,W,H};
-})();
-
-</script>
 <script src="assets/commands.js"></script>
 <script>
 // A small fixed vocabulary recognizer. No network ASR or microphone uploads.
@@ -1381,18 +1075,15 @@ nav{margin-bottom:14px}
 
 </script>
 <script>
-// The V5 gallery is generated from these exact five public encodes by runtime_v5.py.
+// Precomputed demo results for the active model versions.
 // File and camera streams never use gallery results or the recording upload API.
 (()=>{
   "use strict";
-  const gallery={"model":"36cdcba7493690a665adab7bf14c8b9de9f514871e749a850cf867690c641bd8","clips":{"D17":{"sha256":"4be79c21349c69cf7d145b939b36879e203f7f03bd10df5a69abddb6b101b560","count":108,"events":[{"kind":"ready","at":6.0,"club":null},{"kind":"swing","at":9.0,"ready":6.0},{"kind":"result","at":10.25,"onset":9.0,"ready":6.0,"club":null,"outcome":"hit","reason":"挥杆动作与击球声一致","contact":9.420000076293945}]},"D57":{"sha256":"d7b7bb6b0ca3a3ce8a40c47fb1372e919fa9dc456185dd463be87532e8adabd0","count":80,"events":[{"kind":"ready","at":1.125,"club":"iron"},{"kind":"swing","at":6.375,"ready":1.125},{"kind":"result","at":7.625,"onset":6.375,"ready":1.125,"club":"iron","outcome":"hit","reason":"挥杆动作与击球声一致","contact":6.414999961853027}]},"D62":{"sha256":"7735d6ea182f42949f3fb7a4d85c1541194dfa847ed5eadbf05c941cabc0a584","count":109,"events":[{"kind":"swing","at":2.125,"ready":null},{"kind":"ready","at":4.75,"club":"iron"},{"kind":"result","at":4.875,"onset":2.125,"ready":null,"club":"iron","outcome":"unknown","reason":"触球证据不足，请确认","contact":null},{"kind":"swing","at":9.125,"ready":4.75},{"kind":"result","at":10.375,"onset":9.125,"ready":4.75,"club":"iron","outcome":"hit","reason":"挥杆动作与击球声一致","contact":9.489999771118164}]},"M1":{"sha256":"f54714139a541de0f15eeb7d4f9a3d65815ea01c979c0339e823d4645d79955b","count":72,"events":[{"kind":"ready","at":2.125,"club":null},{"kind":"swing","at":5.375,"ready":2.125},{"kind":"result","at":6.625,"onset":5.375,"ready":2.125,"club":null,"outcome":"hit","reason":"挥杆动作与击球声一致","contact":5.619999885559082}]},"M14":{"sha256":"f569dc065d2d0be7737cac6c23b2129ea6068e41f94ae49d470c5a9066bf99c4","count":140,"events":[{"kind":"ready","at":2.375,"club":"iron"},{"kind":"swing","at":4.125,"ready":2.375},{"kind":"result","at":6.875,"onset":4.125,"ready":2.375,"club":"iron","outcome":"unknown","reason":"触球证据不足，请确认","contact":null},{"kind":"ready","at":7.5,"club":null},{"kind":"swing","at":9.25,"ready":7.5},{"kind":"result","at":12.0,"onset":9.25,"ready":7.5,"club":"iron","outcome":"unknown","reason":"触球证据不足，请确认","contact":null},{"kind":"ready","at":12.25,"club":"iron"},{"kind":"swing","at":13.125,"ready":12.25},{"kind":"result","at":14.375,"onset":13.125,"ready":12.25,"club":"iron","outcome":"hit","reason":"挥杆动作与击球声一致","contact":13.3100004196167}]}}};
-  const large={"profile":"strict","model":"40d07d21e11db51903c40bb40d87a614dd72638762442397d1e20f9c8407bf1b","contact":"fbde26806b614b3c302b50d708fa8df719ddc3ebd61d4818c5641a1af0ee5443","clips":{"D17":{"sha256":"4be79c21349c69cf7d145b939b36879e203f7f03bd10df5a69abddb6b101b560","count":324,"events":[{"kind":"ready","at":0.25,"club":null,"score":0.878972},{"kind":"swing","at":1.2083333333333333,"ready":0.25,"score":0.775082},{"kind":"result","at":4.0,"onset":1.2083333333333333,"score":0.775082,"ready":0.25,"club":null,"contact":null,"outcome":"unknown","reason":"触球证据不足，请确认。","method":"unclear"},{"kind":"ready","at":5.0,"club":null,"score":0.789754},{"kind":"swing","at":8.833333333333334,"ready":5.0,"score":0.811153},{"kind":"result","at":9.958333333333334,"onset":8.833333333333334,"score":0.811153,"ready":5.0,"club":null,"contact":9.42,"outcome":"hit","reason":"检测到与挥杆同步的击球声。","method":"motion_sound"}]},"D57":{"sha256":"d7b7bb6b0ca3a3ce8a40c47fb1372e919fa9dc456185dd463be87532e8adabd0","count":240,"events":[{"kind":"ready","at":0.8333333333333334,"club":null,"score":0.77056},{"kind":"swing","at":1.6666666666666667,"ready":0.8333333333333334,"score":0.769857},{"kind":"ready","at":4.333333333333333,"club":null,"score":0.748269},{"kind":"result","at":4.458333333333333,"onset":1.6666666666666667,"score":0.769857,"ready":0.8333333333333334,"club":null,"contact":null,"outcome":"practice","reason":"挥杆后在瞄球位置附近再次看到球，判断为空挥。","method":"ball_return"},{"kind":"swing","at":6.208333333333333,"ready":4.333333333333333,"score":0.812682},{"kind":"result","at":7.333333333333333,"onset":6.208333333333333,"score":0.812682,"ready":4.333333333333333,"club":null,"contact":6.415,"outcome":"hit","reason":"检测到与挥杆同步的击球声。","method":"motion_sound"}]},"D62":{"sha256":"7735d6ea182f42949f3fb7a4d85c1541194dfa847ed5eadbf05c941cabc0a584","count":327,"events":[{"kind":"ready","at":0.25,"club":null,"score":0.901021},{"kind":"swing","at":2.0,"ready":0.25,"score":0.822905},{"kind":"result","at":4.791666666666667,"onset":2.0,"score":0.822905,"ready":0.25,"club":null,"contact":null,"outcome":"practice","reason":"挥杆后在瞄球位置附近再次看到球，判断为空挥。","method":"ball_return"},{"kind":"ready","at":5.0,"club":null,"score":0.84226},{"kind":"swing","at":9.041666666666666,"ready":5.0,"score":0.769698},{"kind":"result","at":10.166666666666666,"onset":9.041666666666666,"score":0.769698,"ready":5.0,"club":null,"contact":9.49,"outcome":"hit","reason":"检测到与挥杆同步的击球声。","method":"motion_sound"}]},"M1":{"sha256":"f54714139a541de0f15eeb7d4f9a3d65815ea01c979c0339e823d4645d79955b","count":216,"events":[{"kind":"ready","at":2.5,"club":null,"score":0.789969},{"kind":"swing","at":5.208333333333333,"ready":2.5,"score":0.859878},{"kind":"result","at":6.333333333333333,"onset":5.208333333333333,"score":0.859878,"ready":2.5,"club":null,"contact":5.62,"outcome":"hit","reason":"检测到与挥杆同步的击球声。","method":"motion_sound"}]},"M14":{"sha256":"f569dc065d2d0be7737cac6c23b2129ea6068e41f94ae49d470c5a9066bf99c4","count":420,"events":[{"kind":"ready","at":2.0833333333333335,"club":null,"score":0.775005},{"kind":"swing","at":4.083333333333333,"ready":2.0833333333333335,"score":0.834276},{"kind":"result","at":6.875,"onset":4.083333333333333,"score":0.834276,"ready":2.0833333333333335,"club":null,"contact":null,"outcome":"practice","reason":"对齐地面后，球仍在原位。","method":"stationary"},{"kind":"ready","at":7.375,"club":null,"score":0.778706},{"kind":"swing","at":9.0,"ready":7.375,"score":0.823215},{"kind":"result","at":11.791666666666666,"onset":9.0,"score":0.823215,"ready":7.375,"club":null,"contact":null,"outcome":"practice","reason":"挥杆后在瞄球位置附近再次看到球，判断为空挥。","method":"ball_return"},{"kind":"ready","at":11.875,"club":null,"score":0.795508},{"kind":"swing","at":12.958333333333334,"ready":11.875,"score":0.867173},{"kind":"result","at":14.083333333333334,"onset":12.958333333333334,"score":0.867173,"ready":11.875,"club":null,"contact":13.31,"outcome":"hit","reason":"检测到与挥杆同步的击球声。","method":"motion_sound"}]}}};
-  const v6={"model":"4cea1d53114f2d5bdd596963193cc37ff2731bb06dd2532f732eb8fac6d81b7f","profile":"standard","clips":{"D17":{"sha256":"4be79c21349c69cf7d145b939b36879e203f7f03bd10df5a69abddb6b101b560","count":324,"events":[{"kind":"swing","at":9.0,"ready":null},{"kind":"result","at":10.25,"onset":9.0,"ready":null,"club":"iron","outcome":"hit","contact":9.420000076293945,"reason":"挥杆动作与击球声一致"}]},"D57":{"sha256":"d7b7bb6b0ca3a3ce8a40c47fb1372e919fa9dc456185dd463be87532e8adabd0","count":240,"events":[{"kind":"ready","at":0.625,"club":null},{"kind":"swing","at":5.958333333333333,"ready":0.625},{"kind":"result","at":7.208333333333333,"onset":5.958333333333333,"ready":0.625,"club":"iron","outcome":"hit","contact":6.414999961853027,"reason":"挥杆动作与击球声一致"}]},"D62":{"sha256":"7735d6ea182f42949f3fb7a4d85c1541194dfa847ed5eadbf05c941cabc0a584","count":327,"events":[{"kind":"ready","at":0.9166666666666666,"club":null},{"kind":"swing","at":2.0,"ready":0.9166666666666666},{"kind":"result","at":4.791666666666667,"onset":2.0,"ready":0.9166666666666666,"club":"iron","outcome":"unknown","contact":null,"reason":"触球证据不足，请确认"},{"kind":"ready","at":5.083333333333333,"club":null},{"kind":"swing","at":8.958333333333334,"ready":5.083333333333333},{"kind":"result","at":10.208333333333334,"onset":8.958333333333334,"ready":5.083333333333333,"club":"iron","outcome":"hit","contact":9.489999771118164,"reason":"挥杆动作与击球声一致"}]},"M1":{"sha256":"f54714139a541de0f15eeb7d4f9a3d65815ea01c979c0339e823d4645d79955b","count":216,"events":[{"kind":"ready","at":2.875,"club":null},{"kind":"swing","at":4.958333333333333,"ready":2.875},{"kind":"result","at":6.208333333333333,"onset":4.958333333333333,"ready":2.875,"club":null,"outcome":"hit","contact":5.619999885559082,"reason":"挥杆动作与击球声一致"}]},"M14":{"sha256":"f569dc065d2d0be7737cac6c23b2129ea6068e41f94ae49d470c5a9066bf99c4","count":420,"events":[{"kind":"ready","at":2.9166666666666665,"club":null},{"kind":"swing","at":3.875,"ready":2.9166666666666665},{"kind":"result","at":6.666666666666667,"onset":3.875,"ready":2.9166666666666665,"club":"iron","outcome":"unknown","contact":null,"reason":"触球证据不足，请确认"},{"kind":"ready","at":7.375,"club":null},{"kind":"swing","at":8.833333333333334,"ready":7.375},{"kind":"result","at":11.625,"onset":8.833333333333334,"ready":7.375,"club":"iron","outcome":"practice","contact":null,"reason":"挥杆后白球仍在原位"},{"kind":"ready","at":12.125,"club":null},{"kind":"swing","at":12.666666666666666,"ready":12.125},{"kind":"result","at":13.916666666666666,"onset":12.666666666666666,"ready":12.125,"club":"iron","outcome":"hit","contact":13.3100004196167,"reason":"挥杆动作与击球声一致"}]}}};
   const lite={"profile":"strict","model":"ca35f97005ad8168399f2a1f9c4052588591603ec68788f23446bdaa166ec13b","contact":"f93ebc923bdc11484995bd068c34bf909001e77a296e5c1a8d066a68a974c8ae","clips":{"D17":{"sha256":"4be79c21349c69cf7d145b939b36879e203f7f03bd10df5a69abddb6b101b560","count":324,"events":[{"kind":"ready","at":5.708333333333333,"score":0.8742534132243773},{"kind":"swing","at":8.708333333333334,"score":0.6508397532333994},{"kind":"result","at":11.916666666666666,"onset":8.708333333333334,"outcome":"hit","score":0.736892580986023,"assisted":false,"reason":"已根据挥杆和球位确认击中。"}]},"D57":{"sha256":"d7b7bb6b0ca3a3ce8a40c47fb1372e919fa9dc456185dd463be87532e8adabd0","count":240,"events":[{"kind":"ready","at":3.9166666666666665,"score":0.9121492356888873},{"kind":"swing","at":6.125,"score":0.9052120594995157},{"kind":"result","at":9.333333333333334,"onset":6.125,"outcome":"hit","score":0.7023228168487549,"assisted":false,"reason":"已根据挥杆和球位确认击中。"}]},"D62":{"sha256":"7735d6ea182f42949f3fb7a4d85c1541194dfa847ed5eadbf05c941cabc0a584","count":327,"events":[{"kind":"ready","at":6.583333333333333,"score":0.8983518016007581},{"kind":"swing","at":8.875,"score":0.7136841098678786},{"kind":"result","at":12.083333333333334,"onset":8.875,"outcome":"hit","score":0.7066105699539185,"assisted":false,"reason":"已根据挥杆和球位确认击中。"}]},"M1":{"sha256":"f54714139a541de0f15eeb7d4f9a3d65815ea01c979c0339e823d4645d79955b","count":216,"events":[{"kind":"ready","at":3.8333333333333335,"score":0.8308511624079769},{"kind":"swing","at":5.0,"score":0.8080004259698129},{"kind":"result","at":8.208333333333334,"onset":5.0,"outcome":"hit","score":0.7175295570492745,"assisted":false,"reason":"已根据挥杆和球位确认击中。"}]},"M14":{"sha256":"f569dc065d2d0be7737cac6c23b2129ea6068e41f94ae49d470c5a9066bf99c4","count":420,"events":[{"kind":"swing","at":3.8333333333333335,"score":0.6441079137722721},{"kind":"result","at":5.75,"onset":3.8333333333333335,"outcome":"practice","score":0.27449869401752947,"assisted":false,"reason":"本次判断为空挥。"},{"kind":"swing","at":8.833333333333334,"score":0.7021797768837559},{"kind":"result","at":10.75,"onset":8.833333333333334,"outcome":"practice","score":0.13752935331314803,"assisted":false,"reason":"本次判断为空挥。"},{"kind":"swing","at":12.708333333333334,"score":0.6878198533153622},{"kind":"result","at":15.916666666666666,"onset":12.708333333333334,"outcome":"unknown","score":0.4856327852606774,"assisted":false,"reason":"击球证据不足，请确认。"}]}}};
   const full8={"profile":"strict","model":"29c0c434e1289e9889f8ca944146ab8116f23be23922a5b9e5febd8c300ee84f","contact":"c66ce9c0206c5c17b48561f789bc77a2ea81474981b34d6d4f05ed8b9de20d73","clips":{"D17":{"sha256":"4be79c21349c69cf7d145b939b36879e203f7f03bd10df5a69abddb6b101b560","count":324,"events":[{"kind":"ready","at":5.166666666666667,"score":0.7696328413232987},{"kind":"swing","at":8.708333333333334,"score":0.6496390447619127},{"at":10.0,"score":0.7574025504291058,"kind":"result","onset":8.708333333333334,"outcome":"hit","assisted":false,"reason":"已确认击中球。"}]},"D57":{"sha256":"d7b7bb6b0ca3a3ce8a40c47fb1372e919fa9dc456185dd463be87532e8adabd0","count":240,"events":[{"kind":"ready","at":3.75,"score":0.8604197255298998},{"kind":"swing","at":6.125,"score":0.9154218880635459},{"at":7.625,"score":0.828928031027317,"kind":"result","onset":6.125,"outcome":"hit","assisted":false,"reason":"已确认击中球。"}]},"D62":{"sha256":"7735d6ea182f42949f3fb7a4d85c1541194dfa847ed5eadbf05c941cabc0a584","count":327,"events":[{"kind":"ready","at":5.291666666666667,"score":0.7455637360045264},{"kind":"swing","at":8.916666666666666,"score":0.7812158575146948},{"at":12.083333333333334,"score":0.7779025640338659,"kind":"result","onset":8.916666666666666,"outcome":"hit","assisted":false,"reason":"已确认击中球。"}]},"M1":{"sha256":"f54714139a541de0f15eeb7d4f9a3d65815ea01c979c0339e823d4645d79955b","count":216,"events":[{"kind":"ready","at":3.4166666666666665,"score":0.8535142290783603},{"kind":"swing","at":5.0,"score":0.7971100666286828},{"at":6.5,"score":0.6246058475226164,"kind":"result","onset":5.0,"outcome":"hit","assisted":false,"reason":"已确认击中球。"}]},"M14":{"sha256":"f569dc065d2d0be7737cac6c23b2129ea6068e41f94ae49d470c5a9066bf99c4","count":420,"events":[{"kind":"ready","at":2.9583333333333335,"score":0.8320432905469483},{"kind":"swing","at":3.8333333333333335,"score":0.6535260048724236},{"kind":"ready","at":6.75,"score":0.778426615568714},{"at":7.0,"score":0.06946235252723015,"kind":"result","onset":3.8333333333333335,"outcome":"practice","assisted":true,"reason":"本次判断为空挥。"},{"kind":"swing","at":8.875,"score":0.7841514315889775},{"kind":"ready","at":11.541666666666666,"score":0.8344391703955822},{"at":12.041666666666666,"score":0.03528346754477348,"kind":"result","onset":8.875,"outcome":"practice","assisted":true,"reason":"本次判断为空挥。"},{"kind":"swing","at":12.708333333333334,"score":0.6929497735912792},{"at":15.875,"score":0.6200392914567698,"kind":"result","onset":12.708333333333334,"outcome":"hit","assisted":true,"reason":"已确认击中球。"}]}}};
   const full9={"profile":"standard","model":"0ca05603f7ce4a415644da066c7d0125fab2516e195060abad1e00f727dba0b2","contact":"be80b0d06ab8bc59c45a2be2136492d5c733dd7c63aaab035f6ae5c595e24a1d","clips":{"D17":{"sha256":"4be79c21349c69cf7d145b939b36879e203f7f03bd10df5a69abddb6b101b560","count":324,"events":[{"kind":"ready","at":0.125,"score":0.9350989203057268},{"kind":"swing","at":0.875,"score":0.9659585128883943},{"at":2.375,"score":0.13621039652131192,"kind":"result","onset":0.875,"outcome":"practice","assisted":true,"reason":"本次判断为空挥。"},{"kind":"ready","at":5.041666666666667,"score":0.7742185727055848},{"kind":"swing","at":8.708333333333334,"score":0.869105065656624},{"at":10.208333333333334,"score":0.8342886656891197,"kind":"result","onset":8.708333333333334,"outcome":"hit","assisted":true,"reason":"已确认击中球。"}]},"D57":{"sha256":"d7b7bb6b0ca3a3ce8a40c47fb1372e919fa9dc456185dd463be87532e8adabd0","count":240,"events":[{"kind":"ready","at":0.125,"score":0.7856419265366001},{"kind":"swing","at":6.125,"score":0.965986390983203},{"at":7.625,"score":1.0,"kind":"result","onset":6.125,"outcome":"hit","assisted":true,"reason":"已确认击中球。"}]},"D62":{"sha256":"7735d6ea182f42949f3fb7a4d85c1541194dfa847ed5eadbf05c941cabc0a584","count":327,"events":[{"kind":"ready","at":0.125,"score":0.9432935090250052},{"kind":"swing","at":2.0416666666666665,"score":0.9675327496593422},{"at":3.5416666666666665,"score":0.52784181051618,"kind":"result","onset":2.0416666666666665,"outcome":"practice","assisted":true,"reason":"本次判断为空挥。"},{"kind":"ready","at":4.458333333333333,"score":0.7831850615660307},{"kind":"swing","at":8.916666666666666,"score":0.9155574177653368},{"at":12.083333333333334,"score":0.8505793759904814,"kind":"result","onset":8.916666666666666,"outcome":"hit","assisted":true,"reason":"已确认击中球。"}]},"M1":{"sha256":"f54714139a541de0f15eeb7d4f9a3d65815ea01c979c0339e823d4645d79955b","count":216,"events":[{"kind":"ready","at":1.9583333333333333,"score":0.8365446628110379},{"kind":"swing","at":5.0,"score":0.8417346629875211},{"at":6.5,"score":0.7925190234587649,"kind":"result","onset":5.0,"outcome":"hit","assisted":true,"reason":"已确认击中球。"}]},"M14":{"sha256":"f569dc065d2d0be7737cac6c23b2129ea6068e41f94ae49d470c5a9066bf99c4","count":420,"events":[{"kind":"ready","at":0.8333333333333334,"score":0.8170021300635987},{"kind":"swing","at":3.8333333333333335,"score":0.76692768618639},{"kind":"ready","at":6.416666666666667,"score":0.8464922087623055},{"at":7.0,"score":0.3409030127422614,"kind":"result","onset":3.8333333333333335,"outcome":"practice","assisted":true,"reason":"本次判断为空挥。"},{"kind":"swing","at":8.875,"score":0.8851665846559993},{"kind":"ready","at":11.25,"score":0.8661447809922249},{"at":12.041666666666666,"score":0.29017189980002495,"kind":"result","onset":8.875,"outcome":"practice","assisted":true,"reason":"本次判断为空挥。"},{"kind":"swing","at":12.708333333333334,"score":0.7576888709078912},{"at":15.875,"score":0.6938266054008266,"kind":"result","onset":12.708333333333334,"outcome":"hit","assisted":true,"reason":"已确认击中球。"}]}}};
-  const catalog={"V5":gallery,"V6":v6,"V7-large":large,"V8-Lite":lite,"V8":full8,"V9":full9};
-  const paths={"V5":"v5","V6":"v6","V7-large":"v7","V8-Lite":"v8lite","V8":"v8","V9":"v9"};
+  const catalog={"V8-Lite":lite,"V8":full8,"V9":full9};
+  const paths={"V8-Lite":"v8lite","V8":"v8","V9":"v9"};
   const endpoint="https://caddiecamgolf.nat100.top/";
   const spki="MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1ZNueAh5seq1nzqNpbu8tjEK7NlArf0P0G7vIVXg/LZtiHM7YmHZ/mfBRWCX0nTqkr+FUpPe5ipF7pwKEkTTsovEJn9HvMB4M+JBbTt7UDOeiPVDiGS40sMmddskZyHiyBnzJ27k7IcwTMA+WrXNgY/Ohia5YOcUat82Jp2Ve0jNBGGVvtJ4fAalgd6nKHQROVBMiv4gVoJnqOTelIuJ4Rf/f5pdQlrQjQqVLYDXrTkF2y9rnYTB4h8rgN5y+hfeY7i9Reu9KAjFs7KtPSr0RuoAQKUFHJ+7gslsu1lY0Z5nQYYRz31E5yRHC416IJfYTc/mNnebTqINxpbYqC90IwIDAQAB";
   const te=new TextEncoder();
@@ -1415,7 +1106,7 @@ nav{margin-bottom:14px}
   async function packet(keys,seq,flag,frames){
     const head=new Uint8Array(5);
     new DataView(head.buffer).setUint32(0,seq);
-    head[4]=keys.version==="V7-large" ? (flag | 8) : (keys.version==="V8-Lite" || keys.version==="V8" || keys.version==="V9") && !keys.withSound ? (flag | 4) : flag;
+    head[4]=keys.withSound?flag:(flag | 4);
     const iv=crypto.getRandomValues(new Uint8Array(12));
     const encrypted=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:te.encode(keys.label+"/in")},keys.aes,join(head,...frames));
     return join(keys.wrap,iv,encrypted);
@@ -1508,9 +1199,10 @@ nav{margin-bottom:14px}
     }
   }
   class Session {
-    constructor(update,failed,version="V5",withSound=true){
+    constructor(update,failed,version="V9",withSound=true){
       this.withSound=withSound;
-      this.version=version;this.large=version==="V7-large" || version==="V8-Lite" || version==="V8" || version==="V9";this.highRate=this.large || version==="V6";
+      if(!Object.hasOwn(catalog,version))throw failure("请重新选择识别模型");
+      this.version=version;this.large=true;this.highRate=true;
       this.channel=new Channel(version,withSound);
       this.update=update;this.failed=failed;
       this.canvas=document.createElement("canvas");
@@ -1580,12 +1272,6 @@ nav{margin-bottom:14px}
       let n=Math.min(this.highRate?8:4,available<0?this.queue.length:available);
       while(n>1 && this.queue.slice(0,n).reduce((s,x)=>s+x.bytes.length,5)>300000)n--;
       if(!n && (!this.final || this.queue.length))return;
-      // V6 uses a bounded microbatch. Flush the tail on pause, sparse cameras or end of file.
-      if(this.version==="V6" && n<5 && !this.final && !flush){
-        if(!this.debounce)this.debounce=setTimeout(()=>{this.debounce=0;this.pump(true)},150);
-        return;
-      }
-      clearTimeout(this.debounce);this.debounce=0;
       const batch=this.queue.splice(0,n);
       const done=this.final && !this.queue.length;
       const seq=this.seq++;
@@ -1631,10 +1317,10 @@ nav{margin-bottom:14px}
     error(msg){
       if(this.closed)return;
       this.stop();
-      this.failed(msg?.startsWith(this.version)?msg:this.version+" 连接失败，请重试或选择 V1 本机识别");
+      this.failed(msg?.startsWith(this.version)?msg:this.version+" 连接失败，请重试或切换模型");
     }
   }
-  self.V5Cloud={Session,gallery,large,lite,full8,full9,v6,catalog};
+  self.V5Cloud={Session,lite,full8,full9,catalog};
 })();
 
 </script>
@@ -1677,9 +1363,8 @@ const Review=(()=>{
   function begin(t){
     if(!doc || run)return;
     if(doc.runs.length>=160){doc.truncated=true;return}
-    const large=model==="V7-large" || model==="V8-Lite" || model==="V8" || model==="V9";
-    const build=model==="V1"?"f6594d83a63ef6b7f2022d791b8b39e925a01508da27e16cf249a949f2d035c4":large?V5Cloud.catalog[model].contact:V5Cloud.catalog[model].model;
-    run={model,build,profile:large?V5Cloud.catalog[model].profile:model==="V1"?"local":"standard",mode,
+    const {contact:build,profile}=V5Cloud.catalog[model];
+    run={model,build,profile,mode,
       start:ms(t),captured:0,frames:0,gaps:0,maxDelay:0,events:[],state:"started"};
     doc.runs.push(run);previous=null;
   }
@@ -1691,7 +1376,6 @@ const Review=(()=>{
     previous=t;
     run.captured++;
     if(run.first==null)run.first=ms(t);
-    if(model==="V1"){run.frames++;run.through=ms(t)}
     if(entry && t-(run.lastSync??run.start)>10){
       Object.defineProperty(run,"lastSync",{value:t,configurable:true});
       persist();
@@ -1731,10 +1415,6 @@ const Review=(()=>{
 self.asset = path => self.localAssets?.[path] || path;
 const $ = id => document.getElementById(id);
 const video = $("video"), voice = new Speech.Voice(video);
-const analyzer = new Caddie.Analyzer();
-const canvas = document.createElement("canvas");
-canvas.width=Caddie.W; canvas.height=Caddie.H;
-const ctx=canvas.getContext("2d",{willReadFrequently:true});
 const clubNames={driver:"一号木", wood:"球道木", iron:"铁杆", putter:"推杆"};
 const outcomes={practice:"空挥",hit:"击球",unknown:"待确认"};
 const messages={ready:"识别到击球准备",swing:"识别到正在挥杆",practice:"识别到空挥",hit:"识别到击球",unknown:"未看清是否击中"};
@@ -1810,7 +1490,7 @@ function renderLog(){
     const item=action("",()=>beginEdit(s),"item");
     const pending=(missingDecision(s) || s===active) && !s.feedback;
     const reason=s.outcome===s.detectedOutcome ? s.reason : "原判断为"+outcomes[s.detectedOutcome];
-    item.append(node("b",(s.model||"V1")+" · "+clock(s.onset)),node("span",formatShot(s)),node("small",reason),node("span","","spacer"),
+    item.append(node("b",(s.model||"历史记录")+" · "+clock(s.onset)),node("span",formatShot(s)),node("small",reason),node("span","","spacer"),
       node("em",s.feedback || (pending?"待确认":"已记录"),pending?"pending":""));
     item.setAttribute("aria-label","修改第"+(i+1)+"次挥杆");
     log.append(item);
@@ -1835,7 +1515,6 @@ function clearRun(){
   reviewing=false;
   shots=[];
   nextTick=0;
-  analyzer.reset();
   state="idle";
   hideChoices();
   readout();
@@ -1897,7 +1576,6 @@ function showResult(shot){
 }
 function handleEvent(e){
   if(!e) return;
-  if(!cloud())Review.add(e);
   state=e.kind;
   if(state==="ready"){
     beginPreparation(e);
@@ -2325,7 +2003,6 @@ video.ontimeupdate=()=>{
 };
 $("seek").oninput=()=>{
   version++;
-  analyzer.reset();
   Review.end("seek");stopV5();showModel();
   if(gallery()){
     const start=Number($("seek").value);
@@ -2350,8 +2027,7 @@ video.onended=async()=>{
     const epoch=version;
     await finishV5();
     if(version!==epoch || v5Failed)return;
-  }else if(video.currentTime-(lastSample ?? 0)>.55) frameGap=true;
-  else handleEvent(analyzer.finish(video.currentTime));
+  }
   Review.end("complete");
   if(!active){
     inFlight=null;
@@ -2385,28 +2061,17 @@ function inspect(now,meta){
 function inspectFrame(mediaTime){
   if(video.paused || video.seeking || video.readyState<2 || changing) return;
   let t=mode==="live" ? (performance.now()-cameraStart)/1000 : mediaTime;
-  // Tie V6 samples to the camera's frame timestamps. A late animation callback must
-  // not erase the following frame or let a 60 Hz source double the inference rate.
-  if(model==="V6" && mode==="live" && Number.isFinite(mediaTime)){
-    if(lastSample===null || cameraOffset6===null || Math.abs(mediaTime+cameraOffset6-t)>.25)
-      cameraOffset6=t-mediaTime;
-    t=mediaTime+cameraOffset6;
-  }
-  if(!Number.isFinite(t) || t+(model==="V6" ? .008 : .0001)<nextTick) return;
-  if(model==="V6" && lastSample!==null && t-lastSample<=.012) return;
-  // Apply the same duplicate-frame gate as Session.capture before logging a V9 sample.
-  if(model==="V9" && lastSample!==null && t<=lastSample+.012)return;
+  if(!Number.isFinite(t) || t+.0001<nextTick)return;
+  // Keep the local prediction record and the transport on the same sample clock.
+  if(lastSample!==null && t<=lastSample+.012)return;
   if(mode==="history" && !gallery() && lastSample!==null && t-lastSample>.55) frameGap=true;
   lastSample=t;
   // One observation per presented frame. Tolerate small jitter in 29.97 fps sources.
-  nextTick=model==="V6" ? ((t-nextTick>1/30 ? t : nextTick)+1/30) : large()?Math.max(t+.012,Math.min(t+1/30,nextTick+1/30)):(Math.floor(8*t+.0008)+1)/8;
+  nextTick=Math.max(t+.012,Math.min(t+1/30,nextTick+1/30));
   if(mode==="live") $("timer").textContent=clock(t);
   try {
-    if(!gallery() && (!cloud() || (permitted===model && !v5Failed)))Review.frame(t);
-    if(cloud()){analyzeV5(t);return}
-    ctx.drawImage(video,0,0,canvas.width,canvas.height);
-    const rgba=ctx.getImageData(0,0,canvas.width,canvas.height).data;
-    handleEvent(analyzer.frame(rgba,t,voice.impact()));
+    if(!gallery() && permitted===model && !v5Failed)Review.frame(t);
+    analyzeV5(t);
   }catch(err){
     console.error(err);
     nextTick=Infinity;
@@ -2683,7 +2348,7 @@ async function toggleCamera(){
   $("saveStatus").hidden=true;
   $("nativeButton").hidden=true;
   $("shoot").disabled=$("historyMode").disabled=$("cameraSelect").disabled=true;
-  $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=$("modelV8").disabled=$("modelV9").disabled=true;
+  $("modelLite").disabled=$("modelV8").disabled=$("modelV9").disabled=true;
   let stream;
   try{
     voice.start();
@@ -2726,7 +2391,7 @@ async function toggleCamera(){
     say("请检查相机权限和占用情况，也可以选择历史视频。");
   }finally{
     changing=false;
-    $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=$("modelV8").disabled=$("modelV9").disabled=false;
+    $("modelLite").disabled=$("modelV8").disabled=$("modelV9").disabled=false;
     $("shoot").disabled=false;
   }
 }
@@ -2734,11 +2399,10 @@ async function stopCamera(){
   if(!capture || changing) return;
   changing=true;
   $("shoot").disabled=true;
-  const stale=large() && liveAge()>.8;
+  const stale=permitted===model && liveAge()>.8;
   const session=capture;
-  $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=$("modelV8").disabled=$("modelV9").disabled=true;
+  $("modelLite").disabled=$("modelV8").disabled=$("modelV9").disabled=true;
   const drain=cloud()?finishV5():null;
-  if(model==="V1")handleEvent(analyzer.finish((performance.now()-cameraStart)/1000));
   capture=null;
   voice.setCamera(null);
   video.pause();
@@ -2765,7 +2429,7 @@ async function stopCamera(){
     $("shoot").innerHTML="<i></i>开始拍摄";
     $("shoot").classList.remove("stop");
     $("historyMode").disabled=$("cameraSelect").disabled=$("shoot").disabled=false;
-    $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=$("modelV8").disabled=$("modelV9").disabled=false;
+    $("modelLite").disabled=$("modelV8").disabled=$("modelV9").disabled=false;
     changing=false;
   }
 }
@@ -2799,12 +2463,12 @@ window.addEventListener("beforeunload",e=>{
   if(capture || changing || transferring || Intake.updating()){e.preventDefault();e.returnValue=""}
 });
 // An inference grant is specific to this tab and this model. Video sharing is separate.
-let model="V1", remote=null, v5Failed=false, permitted=false, cursor=0, backlog=[], deferredReady=null;
+let model="V9", remote=null, v5Failed=false, permitted=false, cursor=0, backlog=[], deferredReady=null;
 let compareRuns={},pauseAt=0,awaitingConsent=null;
-const models=["V1","V5","V6","V7-large","V8-Lite","V8","V9"];
-function supportsImpactSound(name){return name==="V7-large" || name==="V8-Lite" || name==="V8" || name==="V9"}
-const modelButtons=[$("modelV1"),$("modelV5"),$("modelV6"),$("modelV7"),$("modelLite"),$("modelV8"),$("modelV9")];
-const cloud=()=>model!=="V1";
+const models=["V8-Lite","V8","V9"];
+function supportsImpactSound(name){return models.includes(name)}
+const modelButtons=[$("modelLite"),$("modelV8"),$("modelV9")];
+const cloud=()=>models.includes(model);
 const large=()=>supportsImpactSound(model);
 const gallery=()=>cloud() && mode==="history" && source?.key && V5Cloud.catalog[model].clips[source.key];
 function statusModel(text,error=false){
@@ -2815,7 +2479,7 @@ function showModel(){
   modelButtons.forEach((b,i)=>b.setAttribute("aria-pressed",models[i]===model));
   $("modelPanel").dataset.model=model;
   $("consentOff").hidden=permitted!==model;
-  statusModel(!cloud()?"本机识别":gallery()?"样片回放":"联网识别");
+  statusModel(gallery()?"样片回放":permitted===model?"联网识别":"待授权");
 }
 const pendingV9=new Map();
 function stopV5(){
@@ -2833,16 +2497,14 @@ function askCloud(callback,target=model){
   $("impactOption").hidden=!big;
   $("impactSound").checked=true;
   $("permissionTitle").textContent="使用 "+target+" 联网识别？";
-  $("sendInfo").textContent=big?
-    "每秒加密发送最多 30 帧缩小画面。勾选声音识别后，也会发送同步声音。识别画面和声音只在内存中处理，项目组保留分数和时间点用于复盘。":
-    "每秒加密发送最多 "+(target==="V6"?30:8)+" 帧缩小画面和同步声音。"+target+" 仅在服务器内存中处理这些画面和声音。";
+  $("sendInfo").textContent="每秒加密发送最多 30 帧缩小画面。开启声音辅助后也会发送同步声音。画面和声音仅在服务器内存中处理。项目组会保留预测分数、事件和时间点用于复盘。";
   $("shareOption").hidden=!big || (camera?$("autoUpload").checked:!entry || !!Intake.receipt(entry.id));
   $("shareTest").checked=false;
   $("shareLabel").textContent=camera?"本次停拍后分享完整录像和预测":"分享当前视频和预测";
   $("shareDetail").textContent="勾选后，项目组可按回执复盘含原声的视频、预测和修改。未分享原片时，服务器只保留本次识别的数值和事件记录。请先取得拍摄和分享许可。";
   if($("shareOption").hidden)$("shareDetail").textContent=camera && $("autoUpload").checked?
     "你已开启拍完自动上传，停拍后会分享含原声的完整录像、预测和修改。":"原视频上传单独授权。请先取得画面和声音中其他人的同意。";
-  $("permissionScope").textContent="识别授权仅在本页有效，切回 V1 可停止联网识别。"+(big?" 取消声音识别后仅用画面，证据不足会提示待确认。":"");
+  $("permissionScope").textContent="识别授权仅在本页有效，可随时点「停止联网」结束识别。"+(big?" 取消声音识别后仅用画面，证据不足会提示待确认。":"");
   awaitingConsent={callback,target,camera,entry};
   $("permissionV5").showModal();
 }
@@ -2863,20 +2525,37 @@ function showShareOnce(){
   $("onceShare").hidden=!shareNextCapture;
 }
 $("cancelShare").onclick=()=>{shareNextCapture=false;showShareOnce();toast("已取消本次分享")};
+function stopRecognition(){
+  if(changing)return;
+  shareNextCapture=false;showShareOnce();
+  permitted=false;impactEnabled=false;
+  if(mode==="history")video.pause();
+  Review.end("stopped");stopV5();
+  capture?.finish(null);
+  inFlight=active=null;state="idle";hideChoices();
+  showModel();statusModel("已停止");
+  stage("识别已停止",capture?"录像继续":"已停止",false);
+  say(capture?"完整录像继续保存在本机。点击模型可重新授权识别。":"点击播放可重新授权。");
+}
 function declineV5(){
   awaitingConsent=null;$("permissionV5").close();
-  if(cloud())chooseModel("V1");
+  if(capture || permitted)stopRecognition();
+  else showModel();
 }
 $("cancelV5").onclick=declineV5;
 $("permissionV5").oncancel=e=>{e.preventDefault();declineV5()};
-$("consentOff").onclick=()=>{
-  if(changing)return;
-  permitted=false;chooseModel("V1");
-  toast("已停止联网识别，已切回 V1");
-};
+$("consentOff").onclick=stopRecognition;
 function chooseModel(name){
-  if(!models.includes(name) || name===model || changing)return;
-  if(name!=="V1" && capture && permitted!==name)return askCloud(()=>chooseModel(name),name);
+  if(!models.includes(name) || changing)return;
+  if(capture && permitted!==name)return askCloud(()=>chooseModel(name),name);
+  if(name===model){
+    if(capture && permitted===model){
+      liveSince=(performance.now()-cameraStart)/1000;
+      lastSample=null;nextTick=0;showModel();
+      stage("正在观察",model+" 已选",true);
+    }
+    return;
+  }
   const running=mode==="history" && !video.paused && !video.ended;
   Review.end("switched");
   if(mode==="history"){
@@ -2906,10 +2585,18 @@ function chooseModel(name){
 }
 modelButtons.forEach((b,i)=>b.onclick=()=>chooseModel(models[i]));
 function initModel(){
-  let preferred;
-  try{preferred=new URLSearchParams(location.search).get("model") || localStorage.getItem("caddie-recognizer")}catch{}
-  const selected=models.find(m=>m.toLowerCase()===preferred?.toLowerCase());
-  if(selected && selected!==model)chooseModel(selected);else showModel();
+  let selected="V9";
+  try{
+    const url=new URL(location.href);
+    const requested=url.searchParams.get("model");
+    const saved=requested || localStorage.getItem("caddie-recognizer");
+    selected=models.find(m=>m.toLowerCase()===saved?.toLowerCase()) || "V9";
+    if(requested && requested!==selected){
+      url.searchParams.set("model",selected);
+      history.replaceState(history.state,"",url);
+    }
+  }catch{}
+  if(selected!==model)chooseModel(selected);else showModel();
 }
 function deliverV5(events=[]){
   backlog.push(...events);
@@ -2952,8 +2639,8 @@ function analyzeV5(t){
       statusModel("连接中断",true);
       stage(model+" 暂不可用","识别中断",false);
       if(mode==="history")video.pause();
-      say(msg+(capture?"。完整录像仍在本机保存。":"。点播放重试，或切换 V1。"));
-      toast(model+" 连接中断，可切回 V1");
+      say(msg+(capture?"。完整录像仍在本机保存。":"。点播放重试，或选择其他模型。"));
+      toast(model+" 连接中断，请重试或切换模型");
     },serving,!large() || impactEnabled);
     remote=session;statusModel("正在连接…");
     if(mode==="history" && source?.blob)session.useFileClock(source.blob,video.duration);

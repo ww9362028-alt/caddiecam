@@ -203,7 +203,6 @@ nav{margin-bottom:14px}
 .modelTabs{gap:3px;padding:4px;background:#e5ebe2;border-radius:14px}
 .modelTabs button{height:40px;min-width:68px;border:0;border-radius:11px;background:transparent;color:#4c6559;font:650 16px/1 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
 .modelTabs button[aria-pressed=true]{background:var(--green);color:white;box-shadow:0 1px 3px #0b493b20}
-.modelTabs #modelV5[aria-pressed=true],.modelTabs #modelV6[aria-pressed=true]{background:#124a3a;color:var(--accent)}
 .modelPanel .local{margin:0;gap:8px;min-width:86px;justify-content:flex-end}
 #modelState:before{content:"";width:7px;height:7px;border-radius:50%;background:#428655;box-shadow:0 0 0 3px #daeada}
 #modelState.unavailable{color:#a33127}
@@ -225,8 +224,6 @@ nav{margin-bottom:14px}
 @media(max-width:355px){.modelTabs button{min-width:44px;padding:0 8px}.modelPanel{gap:7px}.modelPanel .local{min-width:65px}}
 @media(min-width:761px) and (max-height:850px){.modelTabs button{height:36px}nav{margin-bottom:10px}}
 
-.modelTabs #modelV7{white-space:nowrap;min-width:101px}
-.modelTabs #modelV7[aria-pressed=true]{background:#124a3a;color:var(--accent)}
 #permissionV5 #shareOption{display:flex;gap:10px;padding:12px 14px;align-items:center;background:#edf4e9;border-radius:12px;color:var(--green);font-weight:650}
 #permissionV5 #shareDetail{color:var(--muted);font-size:13px}
 #shareTest{flex-shrink:0;accent-color:var(--green);width:19px;height:19px}
@@ -236,7 +233,6 @@ nav{margin-bottom:14px}
   nav{display:flex;flex-wrap:wrap;gap:8px}
   .modelPanel{flex:1 0 100%;margin:0}
   .modelPanel .local{margin-left:auto}
-  .modelTabs #modelV7{min-width:92px}
   .modelTabs button{min-width:48px}
 }
 @media(max-width:470px){
@@ -247,7 +243,6 @@ nav{margin-bottom:14px}
 }
 @media(max-width:355px){
   .modelTabs button{min-width:40px;padding:0 7px;font-size:14px}
-  .modelTabs #modelV7{min-width:78px}
   .modelPanel .local{font-size:11px;gap:5px}
 }
 
@@ -264,18 +259,16 @@ nav{margin-bottom:14px}
 }
 @media(max-width:390px){
   .modelTabs button{min-width:40px;padding:0 6px}
-  .modelTabs #modelV7{min-width:78px}
 }
 @media(max-width:355px){
   .modelTabs button{min-width:35px;font-size:13px;padding:0 5px}
-  .modelTabs #modelV7{min-width:68px}
   .modelPanel{gap:4px}
   .modelPanel .local{font-size:11px;gap:4px}
 }
 #consentOff{font-size:13px;height:36px;padding:0 9px;color:var(--green);border:1px solid var(--rule);border-radius:10px}
 @media(max-width:355px){#consentOff{font-size:12px;padding:0 6px}}
 
-/* Fit all seven choices, including field mode with the stop control visible. */
+/* Fit the three choices, including field mode with the stop control visible. */
 .modelTabs #modelLite{white-space:nowrap;min-width:87px}
 .modelTabs #modelV9[aria-pressed=true],.modelTabs #modelV8[aria-pressed=true],.modelTabs #modelLite[aria-pressed=true]{background:#124a3a;color:var(--accent)}
 @media(max-width:1170px){
@@ -286,8 +279,8 @@ nav{margin-bottom:14px}
 @media(max-width:650px){
   .modelTitle{display:none}
   .modelPanel{gap:7px}
-  .modelTabs{display:grid;grid-template-columns:repeat(3,minmax(0,.62fr)) minmax(0,1.53fr) minmax(0,1.34fr) repeat(2,minmax(0,.64fr));flex:1 1 auto;gap:2px}
-  html .modelTabs button,html .modelTabs #modelV7,html .modelTabs #modelV9,html .modelTabs #modelV8,html .modelTabs #modelLite{min-width:0;padding:0 1px;font-size:clamp(12px,3.15vw,14px);white-space:nowrap}
+  .modelTabs{display:grid;grid-template-columns:minmax(62px,1.42fr) repeat(2,minmax(34px,1fr));flex:1 1 auto;gap:2px}
+  html .modelTabs button,html .modelTabs #modelV9,html .modelTabs #modelV8,html .modelTabs #modelLite{min-width:0;padding:0 1px;font-size:14px;white-space:nowrap}
   .modelPanel #modelState{min-width:0;white-space:normal;font-size:12px;line-height:1.25;text-align:right;text-wrap:balance;max-width:72px}
   html.fn-live nav{flex-wrap:nowrap;gap:4px}
   html.fn-live .modelPanel{flex:1 1 auto;min-width:0}
@@ -297,7 +290,7 @@ nav{margin-bottom:14px}
 @media(max-width:395px){
   .modelPanel,html.fn-live .modelPanel{gap:4px}
   .modelTabs{gap:1px;padding:2px}
-  html .modelTabs button,html .modelTabs #modelV7,html .modelTabs #modelV9,html .modelTabs #modelV8,html .modelTabs #modelLite{font-size:clamp(11px,3.15vw,12.5px);padding:0}
+  html .modelTabs button,html .modelTabs #modelV9,html .modelTabs #modelV8,html .modelTabs #modelLite{font-size:13px;padding:0}
   .modelPanel #modelState{font-size:11px;max-width:55px}
   .modelPanel #modelState:before{display:none}
 }

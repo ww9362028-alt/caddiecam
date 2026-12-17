@@ -36,9 +36,8 @@ const Review=(()=>{
   function begin(t){
     if(!doc || run)return;
     if(doc.runs.length>=160){doc.truncated=true;return}
-    const large=model==="V7-large" || model==="V8-Lite" || model==="V8" || model==="V9";
-    const build=model==="V1"?"f6594d83a63ef6b7f2022d791b8b39e925a01508da27e16cf249a949f2d035c4":large?V5Cloud.catalog[model].contact:V5Cloud.catalog[model].model;
-    run={model,build,profile:large?V5Cloud.catalog[model].profile:model==="V1"?"local":"standard",mode,
+    const {contact:build,profile}=V5Cloud.catalog[model];
+    run={model,build,profile,mode,
       start:ms(t),captured:0,frames:0,gaps:0,maxDelay:0,events:[],state:"started"};
     doc.runs.push(run);previous=null;
   }
@@ -50,7 +49,6 @@ const Review=(()=>{
     previous=t;
     run.captured++;
     if(run.first==null)run.first=ms(t);
-    if(model==="V1"){run.frames++;run.through=ms(t)}
     if(entry && t-(run.lastSync??run.start)>10){
       Object.defineProperty(run,"lastSync",{value:t,configurable:true});
       persist();

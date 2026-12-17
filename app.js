@@ -2,10 +2,6 @@
 self.asset = path => self.localAssets?.[path] || path;
 const $ = id => document.getElementById(id);
 const video = $("video"), voice = new Speech.Voice(video);
-const analyzer = new Caddie.Analyzer();
-const canvas = document.createElement("canvas");
-canvas.width=Caddie.W; canvas.height=Caddie.H;
-const ctx=canvas.getContext("2d",{willReadFrequently:true});
 const clubNames={driver:"一号木", wood:"球道木", iron:"铁杆", putter:"推杆"};
 const outcomes={practice:"空挥",hit:"击球",unknown:"待确认"};
 const messages={ready:"识别到击球准备",swing:"识别到正在挥杆",practice:"识别到空挥",hit:"识别到击球",unknown:"未看清是否击中"};
@@ -81,7 +77,7 @@ function renderLog(){
     const item=action("",()=>beginEdit(s),"item");
     const pending=(missingDecision(s) || s===active) && !s.feedback;
     const reason=s.outcome===s.detectedOutcome ? s.reason : "原判断为"+outcomes[s.detectedOutcome];
-    item.append(node("b",(s.model||"V1")+" · "+clock(s.onset)),node("span",formatShot(s)),node("small",reason),node("span","","spacer"),
+    item.append(node("b",(s.model||"历史记录")+" · "+clock(s.onset)),node("span",formatShot(s)),node("small",reason),node("span","","spacer"),
       node("em",s.feedback || (pending?"待确认":"已记录"),pending?"pending":""));
     item.setAttribute("aria-label","修改第"+(i+1)+"次挥杆");
     log.append(item);
@@ -106,7 +102,6 @@ function clearRun(){
   reviewing=false;
   shots=[];
   nextTick=0;
-  analyzer.reset();
   state="idle";
   hideChoices();
   readout();
@@ -168,7 +163,6 @@ function showResult(shot){
 }
 function handleEvent(e){
   if(!e) return;
-  if(!cloud())Review.add(e);
   state=e.kind;
   if(state==="ready"){
     beginPreparation(e);
@@ -596,7 +590,6 @@ video.ontimeupdate=()=>{
 };
 $("seek").oninput=()=>{
   version++;
-  analyzer.reset();
   Review.end("seek");stopV5();showModel();
   if(gallery()){
     const start=Number($("seek").value);
@@ -621,8 +614,7 @@ video.onended=async()=>{
     const epoch=version;
     await finishV5();
     if(version!==epoch || v5Failed)return;
-  }else if(video.currentTime-(lastSample ?? 0)>.55) frameGap=true;
-  else handleEvent(analyzer.finish(video.currentTime));
+  }
   Review.end("complete");
   if(!active){
     inFlight=null;
@@ -656,28 +648,17 @@ function inspect(now,meta){
 function inspectFrame(mediaTime){
   if(video.paused || video.seeking || video.readyState<2 || changing) return;
   let t=mode==="live" ? (performance.now()-cameraStart)/1000 : mediaTime;
-  // Tie V6 samples to the camera's frame timestamps. A late animation callback must
-  // not erase the following frame or let a 60 Hz source double the inference rate.
-  if(model==="V6" && mode==="live" && Number.isFinite(mediaTime)){
-    if(lastSample===null || cameraOffset6===null || Math.abs(mediaTime+cameraOffset6-t)>.25)
-      cameraOffset6=t-mediaTime;
-    t=mediaTime+cameraOffset6;
-  }
-  if(!Number.isFinite(t) || t+(model==="V6" ? .008 : .0001)<nextTick) return;
-  if(model==="V6" && lastSample!==null && t-lastSample<=.012) return;
-  // Apply the same duplicate-frame gate as Session.capture before logging a V9 sample.
-  if(model==="V9" && lastSample!==null && t<=lastSample+.012)return;
+  if(!Number.isFinite(t) || t+.0001<nextTick)return;
+  // Keep the local prediction record and the transport on the same sample clock.
+  if(lastSample!==null && t<=lastSample+.012)return;
   if(mode==="history" && !gallery() && lastSample!==null && t-lastSample>.55) frameGap=true;
   lastSample=t;
   // One observation per presented frame. Tolerate small jitter in 29.97 fps sources.
-  nextTick=model==="V6" ? ((t-nextTick>1/30 ? t : nextTick)+1/30) : large()?Math.max(t+.012,Math.min(t+1/30,nextTick+1/30)):(Math.floor(8*t+.0008)+1)/8;
+  nextTick=Math.max(t+.012,Math.min(t+1/30,nextTick+1/30));
   if(mode==="live") $("timer").textContent=clock(t);
   try {
-    if(!gallery() && (!cloud() || (permitted===model && !v5Failed)))Review.frame(t);
-    if(cloud()){analyzeV5(t);return}
-    ctx.drawImage(video,0,0,canvas.width,canvas.height);
-    const rgba=ctx.getImageData(0,0,canvas.width,canvas.height).data;
-    handleEvent(analyzer.frame(rgba,t,voice.impact()));
+    if(!gallery() && permitted===model && !v5Failed)Review.frame(t);
+    analyzeV5(t);
   }catch(err){
     console.error(err);
     nextTick=Infinity;
@@ -954,7 +935,7 @@ async function toggleCamera(){
   $("saveStatus").hidden=true;
   $("nativeButton").hidden=true;
   $("shoot").disabled=$("historyMode").disabled=$("cameraSelect").disabled=true;
-  $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=$("modelV8").disabled=$("modelV9").disabled=true;
+  $("modelLite").disabled=$("modelV8").disabled=$("modelV9").disabled=true;
   let stream;
   try{
     voice.start();
@@ -997,7 +978,7 @@ async function toggleCamera(){
     say("请检查相机权限和占用情况，也可以选择历史视频。");
   }finally{
     changing=false;
-    $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=$("modelV8").disabled=$("modelV9").disabled=false;
+    $("modelLite").disabled=$("modelV8").disabled=$("modelV9").disabled=false;
     $("shoot").disabled=false;
   }
 }
@@ -1005,11 +986,10 @@ async function stopCamera(){
   if(!capture || changing) return;
   changing=true;
   $("shoot").disabled=true;
-  const stale=large() && liveAge()>.8;
+  const stale=permitted===model && liveAge()>.8;
   const session=capture;
-  $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=$("modelV8").disabled=$("modelV9").disabled=true;
+  $("modelLite").disabled=$("modelV8").disabled=$("modelV9").disabled=true;
   const drain=cloud()?finishV5():null;
-  if(model==="V1")handleEvent(analyzer.finish((performance.now()-cameraStart)/1000));
   capture=null;
   voice.setCamera(null);
   video.pause();
@@ -1036,7 +1016,7 @@ async function stopCamera(){
     $("shoot").innerHTML="<i></i>开始拍摄";
     $("shoot").classList.remove("stop");
     $("historyMode").disabled=$("cameraSelect").disabled=$("shoot").disabled=false;
-    $("modelV1").disabled=$("modelV5").disabled=$("modelV6").disabled=$("modelV7").disabled=$("modelLite").disabled=$("modelV8").disabled=$("modelV9").disabled=false;
+    $("modelLite").disabled=$("modelV8").disabled=$("modelV9").disabled=false;
     changing=false;
   }
 }
@@ -1070,12 +1050,12 @@ window.addEventListener("beforeunload",e=>{
   if(capture || changing || transferring || Intake.updating()){e.preventDefault();e.returnValue=""}
 });
 // An inference grant is specific to this tab and this model. Video sharing is separate.
-let model="V1", remote=null, v5Failed=false, permitted=false, cursor=0, backlog=[], deferredReady=null;
+let model="V9", remote=null, v5Failed=false, permitted=false, cursor=0, backlog=[], deferredReady=null;
 let compareRuns={},pauseAt=0,awaitingConsent=null;
-const models=["V1","V5","V6","V7-large","V8-Lite","V8","V9"];
-function supportsImpactSound(name){return name==="V7-large" || name==="V8-Lite" || name==="V8" || name==="V9"}
-const modelButtons=[$("modelV1"),$("modelV5"),$("modelV6"),$("modelV7"),$("modelLite"),$("modelV8"),$("modelV9")];
-const cloud=()=>model!=="V1";
+const models=["V8-Lite","V8","V9"];
+function supportsImpactSound(name){return models.includes(name)}
+const modelButtons=[$("modelLite"),$("modelV8"),$("modelV9")];
+const cloud=()=>models.includes(model);
 const large=()=>supportsImpactSound(model);
 const gallery=()=>cloud() && mode==="history" && source?.key && V5Cloud.catalog[model].clips[source.key];
 function statusModel(text,error=false){
@@ -1086,7 +1066,7 @@ function showModel(){
   modelButtons.forEach((b,i)=>b.setAttribute("aria-pressed",models[i]===model));
   $("modelPanel").dataset.model=model;
   $("consentOff").hidden=permitted!==model;
-  statusModel(!cloud()?"本机识别":gallery()?"样片回放":"联网识别");
+  statusModel(gallery()?"样片回放":permitted===model?"联网识别":"待授权");
 }
 const pendingV9=new Map();
 function stopV5(){
@@ -1104,16 +1084,14 @@ function askCloud(callback,target=model){
   $("impactOption").hidden=!big;
   $("impactSound").checked=true;
   $("permissionTitle").textContent="使用 "+target+" 联网识别？";
-  $("sendInfo").textContent=big?
-    "每秒加密发送最多 30 帧缩小画面。勾选声音识别后，也会发送同步声音。识别画面和声音只在内存中处理，项目组保留分数和时间点用于复盘。":
-    "每秒加密发送最多 "+(target==="V6"?30:8)+" 帧缩小画面和同步声音。"+target+" 仅在服务器内存中处理这些画面和声音。";
+  $("sendInfo").textContent="每秒加密发送最多 30 帧缩小画面。开启声音辅助后也会发送同步声音。画面和声音仅在服务器内存中处理。项目组会保留预测分数、事件和时间点用于复盘。";
   $("shareOption").hidden=!big || (camera?$("autoUpload").checked:!entry || !!Intake.receipt(entry.id));
   $("shareTest").checked=false;
   $("shareLabel").textContent=camera?"本次停拍后分享完整录像和预测":"分享当前视频和预测";
   $("shareDetail").textContent="勾选后，项目组可按回执复盘含原声的视频、预测和修改。未分享原片时，服务器只保留本次识别的数值和事件记录。请先取得拍摄和分享许可。";
   if($("shareOption").hidden)$("shareDetail").textContent=camera && $("autoUpload").checked?
     "你已开启拍完自动上传，停拍后会分享含原声的完整录像、预测和修改。":"原视频上传单独授权。请先取得画面和声音中其他人的同意。";
-  $("permissionScope").textContent="识别授权仅在本页有效，切回 V1 可停止联网识别。"+(big?" 取消声音识别后仅用画面，证据不足会提示待确认。":"");
+  $("permissionScope").textContent="识别授权仅在本页有效，可随时点「停止联网」结束识别。"+(big?" 取消声音识别后仅用画面，证据不足会提示待确认。":"");
   awaitingConsent={callback,target,camera,entry};
   $("permissionV5").showModal();
 }
@@ -1134,20 +1112,37 @@ function showShareOnce(){
   $("onceShare").hidden=!shareNextCapture;
 }
 $("cancelShare").onclick=()=>{shareNextCapture=false;showShareOnce();toast("已取消本次分享")};
+function stopRecognition(){
+  if(changing)return;
+  shareNextCapture=false;showShareOnce();
+  permitted=false;impactEnabled=false;
+  if(mode==="history")video.pause();
+  Review.end("stopped");stopV5();
+  capture?.finish(null);
+  inFlight=active=null;state="idle";hideChoices();
+  showModel();statusModel("已停止");
+  stage("识别已停止",capture?"录像继续":"已停止",false);
+  say(capture?"完整录像继续保存在本机。点击模型可重新授权识别。":"点击播放可重新授权。");
+}
 function declineV5(){
   awaitingConsent=null;$("permissionV5").close();
-  if(cloud())chooseModel("V1");
+  if(capture || permitted)stopRecognition();
+  else showModel();
 }
 $("cancelV5").onclick=declineV5;
 $("permissionV5").oncancel=e=>{e.preventDefault();declineV5()};
-$("consentOff").onclick=()=>{
-  if(changing)return;
-  permitted=false;chooseModel("V1");
-  toast("已停止联网识别，已切回 V1");
-};
+$("consentOff").onclick=stopRecognition;
 function chooseModel(name){
-  if(!models.includes(name) || name===model || changing)return;
-  if(name!=="V1" && capture && permitted!==name)return askCloud(()=>chooseModel(name),name);
+  if(!models.includes(name) || changing)return;
+  if(capture && permitted!==name)return askCloud(()=>chooseModel(name),name);
+  if(name===model){
+    if(capture && permitted===model){
+      liveSince=(performance.now()-cameraStart)/1000;
+      lastSample=null;nextTick=0;showModel();
+      stage("正在观察",model+" 已选",true);
+    }
+    return;
+  }
   const running=mode==="history" && !video.paused && !video.ended;
   Review.end("switched");
   if(mode==="history"){
@@ -1177,10 +1172,18 @@ function chooseModel(name){
 }
 modelButtons.forEach((b,i)=>b.onclick=()=>chooseModel(models[i]));
 function initModel(){
-  let preferred;
-  try{preferred=new URLSearchParams(location.search).get("model") || localStorage.getItem("caddie-recognizer")}catch{}
-  const selected=models.find(m=>m.toLowerCase()===preferred?.toLowerCase());
-  if(selected && selected!==model)chooseModel(selected);else showModel();
+  let selected="V9";
+  try{
+    const url=new URL(location.href);
+    const requested=url.searchParams.get("model");
+    const saved=requested || localStorage.getItem("caddie-recognizer");
+    selected=models.find(m=>m.toLowerCase()===saved?.toLowerCase()) || "V9";
+    if(requested && requested!==selected){
+      url.searchParams.set("model",selected);
+      history.replaceState(history.state,"",url);
+    }
+  }catch{}
+  if(selected!==model)chooseModel(selected);else showModel();
 }
 function deliverV5(events=[]){
   backlog.push(...events);
@@ -1223,8 +1226,8 @@ function analyzeV5(t){
       statusModel("连接中断",true);
       stage(model+" 暂不可用","识别中断",false);
       if(mode==="history")video.pause();
-      say(msg+(capture?"。完整录像仍在本机保存。":"。点播放重试，或切换 V1。"));
-      toast(model+" 连接中断，可切回 V1");
+      say(msg+(capture?"。完整录像仍在本机保存。":"。点播放重试，或选择其他模型。"));
+      toast(model+" 连接中断，请重试或切换模型");
     },serving,!large() || impactEnabled);
     remote=session;statusModel("正在连接…");
     if(mode==="history" && source?.blob)session.useFileClock(source.blob,video.duration);
