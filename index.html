@@ -1268,6 +1268,19 @@ nav{margin-bottom:14px}
   function recorder(stream) {
     const types=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/webm;codecs=vp8,opus","video/mp4","video/webm"];
     const mimeType=types.find(t=>MediaRecorder.isTypeSupported(t));
+    // On rotation AVC1 can leave the old dimensions in the MP4 header.
+    // AVC3 carries the updated SPS/PPS with the frames. Keep the original
+    // path for other platforms and for phones unable to start or play AVC3.
+    if(/Android|OpenHarmony|HarmonyOS/i.test(navigator.userAgent)){
+      const adaptive="video/mp4;codecs=avc3.42E01E"+(stream.getAudioTracks().length?",mp4a.40.2":"");
+      try{
+        if(MediaRecorder.isTypeSupported(adaptive) && document.createElement("video").canPlayType(adaptive))
+          return startRecorder(stream,adaptive);
+      }catch{/* Fall back if constructor or start() rejects this profile. */}
+    }
+    return startRecorder(stream,mimeType);
+  }
+  function startRecorder(stream,mimeType) {
     const writer=new MediaRecorder(stream, {videoBitsPerSecond:3500000,...(mimeType ? {mimeType} : {})});
     const parts=[];
     let failed=false;
