@@ -301,6 +301,80 @@ nav{margin-bottom:14px}
 #headMark{stroke:#34ff77;stroke-width:2.2}
 </style>
 <style>
+/* Per-shot camera review. Keep the standalone quick-report sheet unchanged. */
+#fnEditor.fn-confirm{width:470px;max-height:96dvh;scroll-padding-bottom:100px}
+#fnEditor.fn-confirm [hidden]{display:none!important}
+#fnEditor.fn-confirm #fnPicture{height:clamp(126px,23dvh,274px)}
+#fnEditor.fn-confirm:not(.fn-notes) #fnTiming:has(#fnPreview:not([hidden]))>.fn-line,
+#fnEditor.fn-confirm:not(.fn-notes) #fnObserved{display:none}
+#fnEditor.fn-confirm:not(.fn-notes,.fn-adding) #fnTiming:has(#fnPreview:not([hidden]))>.fn-actions{display:none}
+#fnEditor.fn-confirm #fnTiming{padding:6px}
+#fnEditor.fn-confirm:not(.fn-notes,.fn-adding) #fnTiming{padding-bottom:1px}
+#fnChooser>.fn-line{margin:14px 2px 8px;font-size:16px}
+#fnProgress{font-weight:600;color:var(--green);font-size:13px;font-variant-numeric:tabular-nums}
+#fnStrokeRows{display:grid;gap:8px}
+#fnStrokeRows>p{margin:1px 2px 10px}
+.fn-card{border:1px solid #dce5dd;border-radius:14px;padding:3px 9px 10px;background:#fcfdfb}
+.fn-card.chosen{border-color:#b6d2bc;background:#f2f8f1}
+.fn-card>.fn-line{justify-content:flex-start;gap:8px;min-height:42px;line-height:1.35}
+.fn-card b{white-space:nowrap;font-size:14px}
+.fn-card span,#fnAtTime{font:600 13px ui-monospace,monospace;color:#1e5842}
+.fn-card em{font-style:normal;color:#4a675a;font-size:13px;line-height:1.3}
+#fnStrokes button,#fnBatch #fnMore{padding:0 5px;min-height:40px;height:auto;font-size:14px;line-height:1.3;border-radius:10px}
+#fnStrokes .fn-line button,#fnBatch #fnMore{background:none;border:0;font-weight:600;color:var(--green)}
+#fnStrokes .fn-revisit{margin-left:auto;padding:0 3px;min-width:40px;text-decoration:underline;text-underline-offset:3px}
+#fnStrokes .fn-line .fn-erase,#fnStrokes #fnDiscard{color:#95412c;white-space:nowrap}
+#fnStrokes .fn-answers,#fnAddTypes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#fnStrokes .fn-answers:has([data-actual="unsure"]:nth-child(3)),#fnAddTypes{grid-template-columns:repeat(3,minmax(0,1fr))}
+#fnStrokes .fn-answers button,#fnAddTypes button{font-size:15px;min-height:44px;padding:0 1px;gap:3px;white-space:nowrap;color:#124634;background:white;border-color:#c9d9cb}
+#fnStrokes .fn-answers button[aria-pressed=true]{color:#fff;background:var(--green);border-color:var(--green)}
+#fnStrokes .fn-answers button[aria-pressed=true]::before{content:"✓";font-size:12px}
+#fnExtraActions{margin:4px 0 0}
+#fnOther::after{content:"﹀";font-size:12px}
+#fnOther[aria-expanded=true]::after{content:"︿"}
+#fnExtraActions #fnDiscard{font-size:13px;font-weight:500}
+#fnBatch #fnMore{margin-top:4px;padding:0 10px;background:var(--soft)}
+#fnEditor.fn-confirm #fnFooter{z-index:3;border-top:1px solid #e2ebe2;padding-top:6px}
+#fnFooter #fnInsert{border-color:#aec8b6;background:var(--soft);color:var(--green)}
+#fnEditor.fn-confirm #fnFooter .primary{flex:1.35}
+#fnEditor.fn-confirm #fnFooter button:disabled{opacity:1;color:#597265;background:#e5eee6}
+#fnEditor.fn-confirm #fnFinishInfo{font-size:13px}
+#fnEditor.fn-adding #fnAdding{padding:6px 2px 16px}
+#fnAdding p{margin:2px 0 10px;font-size:14px}
+#fnAdding #fnAddWarn{color:#964512;margin:8px 0 0}
+#fnAdding #fnAtTime{font-size:16px}
+#fnAddTypes button{border-color:#aac7ad;background:#edf6e9;min-height:48px}
+@media(max-width:370px){
+ #fnEditor.fn-confirm{padding:8px 10px 0}
+ .fn-card{padding:2px 6px 7px}
+ .fn-card>.fn-line{gap:5px}
+ .fn-card em,.fn-card span{font-size:12px}
+ #fnStrokes .fn-answers{gap:4px}
+ #fnStrokes .fn-answers button{font-size:14px}
+ #fnStrokes .fn-answers button[aria-pressed=true]::before{content:none}
+}
+@media(min-width:610px) and (max-height:510px) and (orientation:landscape){
+ #fnEditor.fn-confirm{width:min(96vw,880px);max-width:none;scroll-padding-bottom:6px}
+ #fnEditor.fn-confirm #fnTiming{float:left;position:sticky;top:0;width:47%;margin:0 3% 10px 0}
+ #fnEditor.fn-confirm #fnPicture{height:clamp(98px,calc(93dvh - 213px),215px)}
+ #fnEditor.fn-confirm #fnStrokes,#fnEditor.fn-confirm #fnFooter,#fnEditor.fn-confirm #fnBatch,#fnEditor.fn-confirm #fnExtras{margin-left:50%}
+ #fnEditor.fn-confirm #fnFooter{position:static}
+ #fnEditor.fn-confirm #fnWhen{margin-bottom:0}
+ #fnChooser>.fn-line{margin-top:7px}
+}
+
+#fnStrokeRows .fn-card.fn-focus{order:-1;box-shadow:inset 3px 0 var(--green);background:#edf6e9}
+.fn-card.fn-focus .fn-revisit{font-weight:750}
+@media(max-height:630px) and (orientation:portrait){
+ #fnEditor.fn-confirm #fnWhen{display:none}
+ #fnEditor.fn-confirm .icon{height:34px;width:34px}
+ #fnEditor.fn-confirm #fnPicture{height:clamp(90px,calc(94dvh - 435px),135px)}
+ #fnEditor.fn-confirm #fnChooser>.fn-line{margin:6px 2px}
+ #fnEditor.fn-confirm #fnFooter{padding:4px 0 max(6px,env(safe-area-inset-bottom))}
+ #fnEditor.fn-confirm #fnFinishInfo{font-size:12px}
+ #fnEditor.fn-confirm #fnTrackHint{font-size:11px}
+}
+
 #fieldPanel,.fn-sheet {--soft:#edf3ec;--faint:#50685e;--warm:#92500d;font-size:15px}
 #fieldPanel{width:100%;margin-top:15px;background:#fff;border:1px solid #d5e1d6;border-radius:18px;padding:12px}
 .fn-line,.fn-actions,.fn-opts{display:flex;align-items:center;gap:8px}
@@ -677,7 +751,7 @@ nav{margin-bottom:14px}
   <div id="fnRows"></div>
 </dialog>
 <dialog id="fnEditor" class="fn-sheet" aria-labelledby="fnEditTitle">
-  <div class="fn-line"><h2 id="fnEditTitle">补充问题</h2><button class="icon" id="fnCancel" aria-label="关闭补充"><svg><use href="#close"/></svg></button></div>
+  <div class="fn-line"><h2 id="fnEditTitle">补充问题</h2><button class="icon" id="fnCancel" aria-label="关闭标注"><svg><use href="#close"/></svg></button></div>
   <p id="fnWhen"></p>
   <div id="fnTiming">
     <div id="fnPreview" hidden>
@@ -717,11 +791,28 @@ nav{margin-bottom:14px}
     <div class="fn-line"><b>问题时间</b><output id="fnPos"></output><button id="fnUse" hidden>用这一帧</button></div>
     <div class="fn-actions"><button id="fnBack10">前 10 秒</button><button id="fnBack3">前 3 秒</button><button id="fnPrev" hidden>−0.1 秒</button><button id="fnNext" hidden>+0.1 秒</button><button id="fnAt">标记时</button></div>
   </div>
+  <section id="fnStrokes" hidden aria-label="逐杆确认">
+    <div id="fnAdding" hidden>
+      <div class="fn-line"><b>漏掉的挥杆 · <span id="fnAtTime"></span></b><button id="fnAbortAdd">取消</button></div>
+      <p>拖动进度条找到挥杆，停在过球附近，再选实际结果。</p>
+      <div id="fnAddTypes"></div>
+      <p id="fnAddWarn" role="status"></p>
+    </div>
+    <div id="fnChooser">
+      <div class="fn-line"><b id="fnAsk">实际发生了什么？</b><small id="fnProgress" aria-live="polite"></small></div>
+      <div id="fnStrokeRows"></div>
+    </div>
+    <div class="fn-line" id="fnExtraActions">
+      <button id="fnOther" aria-expanded="false" aria-controls="fnBatch">其他问题</button>
+      <button id="fnDiscard">放弃视频</button>
+    </div>
+  </section>
   <p id="fnObserved" hidden></p>
   <div id="fnBatch" hidden>
     <div id="fnPoints" aria-label="本段标注点"></div>
     <div class="fn-line"><b id="fnPrompt">拖到问题位置，再选类型</b><button id="fnDrop">删除这处</button></div>
     <div id="fnTags"></div>
+    <button id="fnMore" hidden>＋ 再标一处</button>
   </div>
   <label for="fnKind" id="fnKindLabel">问题类型</label><select id="fnKind"></select>
   <div id="fnExtras">
@@ -734,8 +825,8 @@ nav{margin-bottom:14px}
   </div>
   <div class="fn-actions" id="fnFooter">
     <p id="fnFinishInfo" role="status" hidden></p>
-    <button id="fnDiscard" hidden>放弃视频</button>
-    <button id="fnMore" hidden>＋ 再标一处</button>
+    <button id="fnInsert" hidden>＋ 补一杆</button>
+
     <button id="fnCorrect" class="primary" hidden>完全正确</button>
     <button id="fnFinish" class="primary" hidden>完成并上传</button>
     <button id="fnRemove">撤销这条</button><button id="fnUpdate" class="primary">保存并上报</button></div>
@@ -750,7 +841,7 @@ nav{margin-bottom:14px}
 </dialog>
       <div class="delivery" id="uploadOptions" hidden>
         <label class="switch"><input type="checkbox" id="autoUpload" autocomplete="off">停拍后自动上传完整录像和预测</label>
-        <p id="uploadNotice">含原声和识别记录，加密发送给项目组。单段上限 512 MB。标注完成后单独提交。</p>
+        <p id="uploadNotice">含原声和识别记录，加密发送给项目组。单段上限 512 MB。逐杆标注另行提交。</p>
       </div>
       <button id="nativeButton" hidden>使用系统相机拍完再识别</button>
       <p id="saveStatus" role="status" hidden></p>
@@ -828,10 +919,10 @@ nav{margin-bottom:14px}
   <p>切换后，历史视频从头播放，各个模型分别保留本次记录。实时拍摄中切换，完整录像继续保存。联网识别有延迟，短片可能晚于起杆，建议保留完整录像。</p>
   <p>V8-Lite、V8 和 V9 每秒最多采样 30 帧。V9 适合连续挥杆练习。V8 是全量版，V8-Lite 是轻量版。用画面识别准备和挥杆，声音辅助默认开启，只用于判断是否击中。挥杆后结合画面、球位和击球声判断是否击中，请等约 1 至 3 秒。关掉声音识别后只用画面。证据不足会标为待确认，可点记录修改，杆型选填。联网测试保留预测分数、事件和时间点，识别画面和声音只在内存中处理。另行分享原片后可按回执号复盘。</p>
   <h3>现场问题</h3>
-  <p>每次停止并保存后，点「待补充」回看整段视频。整段识别无误，点「完全正确」直接提交。有问题就拖到出错的位置，点选问题。点「再标一处」可继续标注，最后点「完成并上传」。</p>
+  <p>停拍后点「待补充」，逐杆选择实际结果。点「回看」可播放该杆前后画面。漏掉的挥杆点「＋ 补一杆」，拖到过球附近，再选实击或空挥。</p>
   <p>误拍或无法判断时点「放弃视频」，确认后本段不计入统计，已上报的问题会撤回。保留原片，已开始的上传会继续。可从「标注记录」重新提交。</p>
   <p>回看时绿框、杆型和播报按当时的时间显示，现场原声可单独打开。请用拍摄时的浏览器回看，下载的原片不带这些提示。旧录像无法恢复当时的绿框和播报。</p>
-  <p>点击「完成并上传」会加密上报标注和本段完成状态。录像单独上传，收到回执后自动关联。关闭录像上传仍可提交标注。拍摄中也可用「快捷上报」即时报告。点「标注记录」可查看、补传或导出。</p>
+  <p>点「提交标注」或「全部正确，提交」后，逐杆结果和其他问题会加密上报。点「其他问题」可补充时机、声音和杆型反馈。录像单独上传，收到回执后自动关联。关闭录像上传仍可提交标注。拍摄中也可用「快捷上报」即时报告。点「标注记录」可查看、补传或导出。</p>
   <h3>现场拍摄</h3>
   <p>将手机固定在胸前或第一人称机位，主测建议竖屏取景。点击「开始拍摄」，站稳瞄球约 2 秒再挥杆，收杆后保持约 3 秒。使用耳机可以减少播报声干扰。</p>
   <h3>保存与回放</h3>
@@ -2506,7 +2597,7 @@ const FieldCamera=(()=>{
     $("shareOption").hidden=false;
     $("shareTest").checked=upload.checked;
     $("shareLabel").textContent="自动上传完整录像和预测";
-    $("shareDetail").textContent="上传包含原声和识别记录，请确认已获拍摄和分享许可。标注在点「完成并上传」后另行提交。";
+    $("shareDetail").textContent="上传包含原声和识别记录，请确认已获拍摄和分享许可。逐杆标注需停拍后另行提交。";
     $("approveV5").textContent=capture?"同意并继续":"同意并拍摄";
     $("cancelV5").textContent="取消";
   }
@@ -3357,7 +3448,7 @@ if(window.localAssets){
 (() => {
   "use strict";
   const el=id=>document.getElementById(id);
-  const details={"没报准备": ["一直没报", "只显示没声音", "长瞄后没报"], "没报挥杆": ["实击没报", "试挥没报", "只显示没声音"], "漏记击球": ["当成空挥", "显示待确认", "没出结果", "没加杆"], "提示太晚": ["准备晚", "挥杆晚", "击球晚", "声音比画面晚"], "空挥算击球": ["试挥", "打到地面", "碰到别的球"], "误报多报": ["没动却提示", "没打却加杆", "同杆重复", "准备太早", "挥杆太早"], "杆型不对": ["认错杆", "没显示", "换杆没更新"], "绿框异常": ["没框", "框错物体", "跟丢", "抖动", "框偏了"], "卡顿或其他": ["识别中断", "画面卡住", "没有声音", "相机打不开", "保存失败", "上传失败", "其他"], "先记一下": []}, page="a18a2e60cd0a", mark="先记一下";
+  const details={"没报准备": ["一直没报", "只显示没声音", "长瞄后没报"], "没报挥杆": ["实击没报", "试挥没报", "只显示没声音"], "漏记击球": ["当成空挥", "显示待确认", "没出结果", "没加杆"], "提示太晚": ["准备晚", "挥杆晚", "击球晚", "声音比画面晚"], "空挥算击球": ["试挥", "打到地面", "碰到别的球"], "误报多报": ["没动却提示", "没打却加杆", "同杆重复", "准备太早", "挥杆太早"], "杆型不对": ["认错杆", "没显示", "换杆没更新"], "绿框异常": ["没框", "框错物体", "跟丢", "抖动", "框偏了"], "卡顿或其他": ["识别中断", "画面卡住", "没有声音", "相机打不开", "保存失败", "上传失败", "其他"], "先记一下": []}, page="bb969abd90e4", mark="先记一下";
   const reviewTag="录像标注";
   const prefix="caddie-field-1:", label="caddie-field-1";
   const store=new Map(), memoryOnly=new Set(), waiting=new Map();
@@ -3412,9 +3503,6 @@ if(window.localAssets){
         if(!key?.startsWith(prefix))continue;
         const row=read(key);
         if(!row)continue;
-        if(row.data.rev && !row.work && !pending(row) && Date.now()-(row.data.completed||row.data.at)>30*86400000){
-          localStorage.removeItem(key);i--;continue;
-        }
         store.set(row.secret,row);
       }
     }catch{}
@@ -3462,7 +3550,7 @@ if(window.localAssets){
     try{
       const response=await fetch("https://caddiecamgolf.nat100.top/v1/field",{
         method:"POST",mode:"cors",credentials:"omit",cache:"no-store",redirect:"error",referrerPolicy:"no-referrer",
-        body:new Blob([wrap,iv,sealed],{type:"text/plain"}),signal:ctrl.signal,keepalive:true
+        body:new Blob([wrap,iv,sealed],{type:"text/plain"}),signal:ctrl.signal,keepalive:sealed.byteLength<60000
       });
       if(!response.ok)throw Error("HTTP "+response.status);
       const bin=await response.arrayBuffer();
@@ -3924,7 +4012,7 @@ if(window.localAssets){
     }
     function currentView(s){return screen===s && editor.open}
     function now(){
-      if(!screen?.ready)return draft.target;
+      if(!screen?.ready)return draft.target??0;
       return ms(movie.currentTime);
     }
     function iconButton(id,name,text){
@@ -3958,6 +4046,10 @@ if(window.localAssets){
       layers.render(s,t);
       range.value=t;
       el("fnNow").textContent=format(t);
+      if(batch?.adding){
+        el("fnAtTime").textContent=format(t);
+        if(t!==batch.warnAt){el("fnAddWarn").textContent="";batch.zeroOK=false}
+      }
       if(batch && !editing){draft.target=t;el("fnPos").textContent=format(t)}
     }
     function seek(t){
@@ -3994,7 +4086,13 @@ if(window.localAssets){
       }
       s.raf=requestAnimationFrame(tick);
     }
-    function toggle(){if(screen?.playing)pause();else play()}
+    function playWindow(start,until){
+      if(!screen?.ready)return;
+      seek(start);
+      screen.until=Math.min(screen.end,until);
+      play();
+    }
+    function toggle(){if(batch)batch.positioned=true;if(screen?.playing)pause();else play()}
     el("fnPlay").onclick=el("fnPicture").onclick=toggle;
     el("fnRewind").onclick=()=>{
       if(!screen?.ready)return;
@@ -4020,6 +4118,7 @@ if(window.localAssets){
       el("fnPreview").hidden=el("fnUse").hidden=el("fnPrev").hidden=el("fnNext").hidden=!ready;
       el("fnBack10").hidden=ready;
       el("fnFallback").hidden=ready;
+      if(batch)strokeControls();
     }
     function message(text,pick=false,choose=false){
       el("fnFallback").hidden=false;
@@ -4029,6 +4128,7 @@ if(window.localAssets){
     }
     function fail(s,text){
       if(!currentView(s))return;
+      if(batch)loadStrokes(batch.group,null);
       close();controls(false);
       range.min=0;range.max=Math.max(s.limit||0,draft.ms,draft.target);range.value=draft.target;
       const sample=draft.scope==="sample";
@@ -4099,7 +4199,7 @@ if(window.localAssets){
       if(!row || !draft || !editor.open)return;
       observed(draft);
       if(batch && draft.scope!=="camera")el("fnObserved").hidden=true;
-      if(draft.ms==null)return;
+      if(draft.ms==null && !batch)return;
       if(mode==="history" && !video.paused)video.pause();
       if(!capture && !changing)voice.silence();
       const s=screen={speed:1,ready:false,limit:row.endMs||row.data.ms,manual:!!manual};
@@ -4108,18 +4208,19 @@ if(window.localAssets){
       setPos(draft.target??draft.ms,false);
       message("正在定位标记画面…");
       try{
-        if(manual)return load(s,manual,"手动选择 · 本机原片");
+        if(manual){if(batch)loadStrokes(row,null);return load(s,manual,"手动选择 · 本机原片")}
         if(draft.scope==="sample"){
           if(sampleExists(row.sample))return load(s,asset("assets/clips/"+row.sample+".mp4"),"样片 · "+examples.find(x=>x[0]===row.sample)[1]);
           return fail(s,"旧标记未记录样片名称，请选择当时播放的样片。");
         }
         if(draft.session && draft.session===current?.id && capture)return fail(s,"正在拍摄。停止并保存后，点「待补充」回看整段录像。");
         const picked=files.get(localRef(row));
-        if(picked)return load(s,picked,"本机原片");
+        if(picked){if(batch)loadStrokes(row,null);return load(s,picked,"本机原片")}
         if(row.owner?.startsWith("file-"))return fail(s,"自选视频仅在本次打开时可用，请重新选择原文件。");
         if(!row.owner)return fail(s,changing?"录像正在保存，完成后会自动显示。":"没有关联到本机录像，可手动选择原片。");
         const entry=await Recordings.get(row.owner);
         if(!currentView(s))return;
+        if(batch)loadStrokes(row,entry);
         if(!entry?.blob || entry.id!==row.owner)return fail(s,"本机未找到这段录像。请使用拍摄时的浏览器，或选择原文件。");
         await layers.attach(s,entry);
         if(!currentView(s))return;
@@ -4146,8 +4247,181 @@ if(window.localAssets){
     };
     document.addEventListener("visibilitychange",()=>{if(document.hidden && screen)pause()});
     window.addEventListener("pagehide",()=>{if(screen)pause()});
-    return {open,close,reference,now,seek,pause,observed,clock:format};
+    return {open,close,reference,now,seek,pause,observed,playWindow,clock:format};
   })();
+  // Record only original live predictions. History re-analysis and scorecard edits
+  // may be appended to entry.test later and must not introduce a second set of swings.
+  const words={hit:"实击",practice:"空挥",none:"没挥杆",unsure:"看不清",unknown:"待确认",pending:"未出结果",missed:"补录"};
+  const byTime=(a,b)=>a.ms-b.ms;
+  function predictions(entry){
+    const strokes=[];
+    for(const [runIndex,r] of (entry?.test?.runs||[]).entries()){
+      if(r.mode!=="live" || !Array.isArray(r.events))continue;
+      const seen=new Map();
+      for(const [eventIndex,e] of r.events.entries()){
+        if(e.kind!=="swing" && e.kind!=="result")continue;
+        const t=e.kind==="result"?e.onset:e.at;
+        if(!Number.isFinite(t) || t<0)continue;
+        const key=ms(t);
+        if(!seen.has(key)){
+          const stroke={ms:key,model:r.model||entry.model||"V9",runIndex,eventIndex,predicted:"pending"};
+          seen.set(key,stroke);strokes.push(stroke);
+        }
+        const stroke=seen.get(key);
+        if(e.kind==="swing")stroke.eventIndex=eventIndex;
+        else if(["hit","practice","unknown"].includes(e.outcome))stroke.predicted=e.outcome;
+      }
+    }
+    return strokes.sort(byTime);
+  }
+  const strokeName=s=>s.predicted==="missed"?"手动补录":s.model+" · "+words[s.predicted];
+  const strokeLines=g=>g.work?.strokes||g.data.strokes||g.heldStrokes;
+  function strokeCount(g){
+    const a=strokeLines(g);
+    if(!a||discarded(g))return "";
+    if(!a.length)return g.work?"未检出挥杆":"已确认没有挥杆";
+    const done=a.filter(v=>v.actual).length, added=a.filter(v=>v.predicted==="missed").length;
+    return (done===a.length?"已核对 "+done+" 杆":"已核对 "+done+"/"+a.length+" 杆")+(added?" · 补录 "+added+" 杆":"");
+  }
+  function loadStrokes(g,entry){
+    if(!batch || batch.group.secret!==g.secret || batch.loaded)return;
+    batch.loaded=true;
+    if(!batch.strokes)batch.strokes=predictions(entry);
+    batch.unavailable=!entry?.test?.runs?.some(r=>r.mode==="live");
+    batch.truncated=!!entry?.test?.truncated;
+    const t=batch.strokes.find(x=>!x.actual)||batch.strokes[0];
+    if(t && !editing && !batch.adding)draft.target=Math.max(0,t.ms-850);
+    paintStrokes();
+  }
+  function toggleNotes(open){
+    if(!batch)return;
+    batch.notes=open;
+    el("fnOther").setAttribute("aria-expanded",String(open));
+    el("fnBatch").hidden=!open;
+    el("fnExtras").hidden=!open||!editing;
+    el("fnEditor").classList.toggle("fn-notes",open);
+    if(!open && editing)selectPoint(null,replay.now(),false);
+  }
+  el("fnOther").onclick=()=>{
+    toggleNotes(!batch.notes);drawPoints();
+    if(batch.notes)el("fnBatch").scrollIntoView({block:"center"});
+  };
+  function playback(s,card){
+    // Keep the requested shot beside the player even in a long recording.
+    for(const row of el("fnStrokeRows").children)row.classList.toggle("fn-focus",row===card);
+    const start=Math.max(0,s.ms-1050);
+    batch.positioned=false;
+    replay.playWindow(start,s.ms+2600);
+    const d=el("fnEditor"), left=card.getBoundingClientRect().bottom-el("fnFooter").getBoundingClientRect().top;
+    d.scrollTop=matchMedia("(min-width:610px) and (max-height:510px)").matches?0:Math.max(0,d.scrollTop+left+8);
+  }
+  function markChoices(row,s){
+    row.classList.toggle("chosen",!!s.actual);
+    for(const b of row.querySelectorAll("[data-actual]"))
+      b.setAttribute("aria-pressed",String(s.actual===b.dataset.actual));
+  }
+  function paintStrokes(){
+    const list=el("fnStrokeRows");list.replaceChildren();
+    if(!batch)return;
+    if(!batch.loaded){list.append(element("p","正在读取预测…"));strokeControls();return}
+    const all=batch.strokes;
+    if(!all.length)list.append(element("p","有挥杆就点「＋ 补一杆」，没有可直接确认。"));
+    all.forEach((s,i)=>{
+      const card=element("div",""), header=element("div",""), choices=element("div","");
+      card.className="fn-card";header.className="fn-line";choices.className="fn-answers";
+      const title=element("b","第 "+(i+1)+" 杆"), clock=element("span",replay.clock(s.ms));
+      header.append(title,clock,element("em",strokeName(s)));
+      const jump=addButton(header,"回看",()=>playback(s,card));
+      jump.className="fn-revisit";jump.setAttribute("aria-label","回看第 "+(i+1)+" 杆");
+      jump.disabled=el("fnPreview").hidden;
+      const extra=s.predicted==="missed";
+      if(extra){
+        const remove=addButton(header,"移除",()=>{
+          batch.strokes.splice(i,1);saveDraft(false);paintStrokes();
+        });
+        remove.className="fn-erase";remove.setAttribute("aria-label","移除第 "+(i+1)+" 杆补录");
+      }
+      choices.setAttribute("role","group");choices.setAttribute("aria-label","第 "+(i+1)+" 杆实际结果");
+      for(const a of (extra?["hit","practice","unsure"]:["hit","practice","none","unsure"])){
+        const b=addButton(choices,words[a],()=>{
+          if(s.actual===a)delete s.actual;else s.actual=a;
+          markChoices(card,s);saveDraft(false);
+          if(card.classList.contains("fn-focus")){
+            card.classList.remove("fn-focus");
+            card.scrollIntoView({block:"nearest"});
+          }
+        });
+        b.dataset.actual=a;
+      }
+      card.append(header,choices);list.append(card);markChoices(card,s);
+    });
+    strokeControls();
+  }
+  function strokeControls(){
+    if(!batch)return;
+    const all=batch.strokes||[], n=all.length, done=all.filter(s=>s.actual).length, other=batch.items.length;
+    const certain=n>0 && all.every(s=>s.predicted==="hit"||s.predicted==="practice");
+    const shortcut=!done && certain && !batch.truncated;
+    const adding=!!batch.adding;
+    el("fnChooser").hidden=el("fnExtraActions").hidden=adding;
+    el("fnAdding").hidden=!adding;
+    el("fnAsk").textContent=n?"实际结果":batch.loaded?(batch.unavailable?"没有可用的预测记录":"没有检测到挥杆"):"逐杆确认";
+    el("fnProgress").textContent=n?"已确认 "+done+" / "+n:"";
+    el("fnOther").textContent=(batch.notes?"收起其他问题":"其他问题")+(other?" · "+other:"");
+    for(const b of el("fnStrokeRows").querySelectorAll(".fn-revisit"))b.disabled=el("fnPreview").hidden;
+    el("fnOther").disabled=el("fnDiscard").disabled=!batch.loaded;
+    el("fnInsert").hidden=adding;el("fnInsert").disabled=!batch.loaded;
+    el("fnFinish").hidden=adding || shortcut || n===0;
+    el("fnCorrect").hidden=adding || (!shortcut && n>0);
+    el("fnCorrect").disabled=!batch.loaded;
+    el("fnCorrect").textContent=!n?"没挥杆，提交":other?"各杆正确，提交":"全部正确，提交";
+    el("fnFinish").textContent=done<n?"还剩 "+(n-done)+" 杆":"提交标注";
+    el("fnFinish").disabled=done<n;
+    el("fnFinishInfo").textContent=adding?"":batch.truncated?"预测记录不完整，请检查是否漏杆":
+      !batch.loaded?"读取中…":!done&&certain?"逐杆点选，或直接确认全部正确":n&&done<n?"请为每一杆选一个实际结果":"提交后可在标注记录里修改";
+    el("fnFooter").hidden=adding;
+    el("fnEditor").classList.toggle("fn-adding",adding);
+    if(memoryOnly.has(batch.group.secret))el("fnFinishInfo").textContent="本机空间不足，请及时提交并导出。";
+  }
+  function startAdding(on){
+    if(!batch)return;
+    replay.pause();
+    if(batch.notes)toggleNotes(false);
+    el("fnStrokeRows").querySelector(".fn-focus")?.classList.remove("fn-focus");
+    batch.adding=on;batch.zeroOK=false;batch.positioned=false;
+    el("fnAtTime").textContent=replay.clock(replay.now());
+    el("fnAddWarn").textContent="";
+    drawPoints();
+    el("fnEditor").scrollTop=0;
+  }
+  el("fnInsert").onclick=()=>startAdding(true);
+  el("fnAbortAdd").onclick=()=>startAdding(false);
+  for(const a of ["hit","practice","unsure"]){
+    const b=addButton(el("fnAddTypes"),words[a],()=>{
+      if(!batch?.adding)return;
+      replay.pause();
+      const t=replay.now();batch.warnAt=t;
+      if(!t && !batch.zeroOK){
+        batch.zeroOK=true;
+        el("fnAddWarn").textContent="当前在片头。请拖到挥杆时刻，确实在 0 秒请再选一次。";
+        return;
+      }
+      if(batch.strokes.some(v=>v.ms===t && v.predicted==="missed")){
+        el("fnAddWarn").textContent="这一刻已补过一杆，可以在列表中修改。";return;
+      }
+      const s={ms:t,predicted:"missed",actual:a};
+      batch.strokes.push(s);batch.strokes.sort(byTime);
+      startAdding(false);paintStrokes();saveDraft(false);
+      const card=el("fnStrokeRows").children[batch.strokes.indexOf(s)];
+      card.scrollIntoView({block:"center"});
+    });
+    b.dataset.add=a;
+  }
+  function strokeExport(g){
+    const rows=strokeLines(g)||[];
+    return rows.map((s,i)=>["第 "+(i+1)+" 杆",replay.clock(s.ms),strokeName(s),
+      s.actual?"实际 "+words[s.actual]:"待确认",s.runIndex!=null?"识别段 "+(s.runIndex+1)+" · 事件 "+(s.eventIndex+1):""].filter(Boolean).join(" ｜ "));
+  }
   // One review per full recording. Revision zero and unfinished work are local.
   // A discarded review is settled but is not a zero-error evaluation.
   const complete=g=>g.data.rev>0 && !g.work;
@@ -4226,13 +4500,13 @@ if(window.localAssets){
   function recent(g){
     const live=mode==="live", filming=!!capture;
     el("fnRecent").hidden=!g || !live || filming;
-    el("fnStartHint").textContent=filming?"录制中 · 停拍后标注":live?"每段录像单独标注":"回放问题";
+    el("fnStartHint").textContent=filming?"录制中 · 停拍后标注":live?"停拍后逐杆确认":"回放问题";
     el("fnQuick").hidden=live && !!g && !filming;
     if(!g || !live || filming)return;
     const n=groupItems(g).length;
     el("fnRecentTitle").textContent="最近录像 · "+position(g.data.ms);
     el("fnRecentInfo").textContent=complete(g)?syncText(g):
-      (n?n+" 处标记":"回看并标注")+" · "+videoText(g);
+      (strokeCount(g)||(n?n+" 处标记":"逐杆确认"))+" · "+videoText(g);
     if(complete(g) && !g.data.outcome)el("fnRecentTitle").textContent+=" · "+(n?n+" 处问题":"无问题");
     el("fnReview").textContent=reviewState(g);
     el("fnReview").classList.toggle("primary",!complete(g));
@@ -4243,7 +4517,7 @@ if(window.localAssets){
     const label=element("em",reviewState(g)+(complete(g) && pending(g)?" · 待传":""));
     label.dataset.pending=String(!complete(g)||pending(g));
     label.dataset.discarded=String(complete(g) && discarded(g));
-    const detail=points.length?points.length+" 处标记":!complete(g)?"点击回看原片":
+    const detail=strokeCount(g)?strokeCount(g):points.length?points.length+" 处标记":!complete(g)?"点击回看原片":
       discarded(g)?"不计入统计":g.data.outcome==="correct"?"整段确认无误":"无问题";
     b.append(label,element("strong",localTime(g.data.at)),
       element("small",[g.data.model,position(g.data.ms),detail].join(" · ")));
@@ -4254,9 +4528,12 @@ if(window.localAssets){
   function setMode(videoReview){
     for(const k of ["fnKind","fnKindLabel","fnRemove","fnUpdate"])el(k).hidden=videoReview;
     for(const k of ["fnBatch","fnDiscard","fnMore","fnCorrect","fnFinish","fnFinishInfo"])el(k).hidden=!videoReview;
+    el("fnEditor").classList.toggle("fn-confirm",videoReview);
+    el("fnStrokes").hidden=el("fnInsert").hidden=!videoReview;
+    el("fnFooter").hidden=false;
     el("fnExtras").hidden=false;
     el("fnTicks").replaceChildren();
-    el("fnEditTitle").textContent=videoReview?"录像标注":"补充问题";
+    el("fnEditTitle").textContent=videoReview?"逐杆确认":"补充问题";
     el("fnAt").textContent=videoReview?"回到开头":"标记时";
   }
   function openRecording(id,point){
@@ -4267,13 +4544,16 @@ if(window.localAssets){
     const source=complete(g) && discarded(g) && g.held?.length ?
       g.held.map(data=>({secret:newId(),data})) : groupItems(g);
     const items=source.map(r=>({secret:r.secret,data:{...r.data}})).sort((a,b)=>targetOf(a)-targetOf(b));
-    batch={group:g,items,removed:[...(g.work?.removed||[])]};
+    batch={group:g,items,removed:[...(g.work?.removed||[])],
+      strokes:strokeLines(g)?.map(r=>({...r})),loaded:false,notes:!!items.length};
+    paintStrokes();
     setMode(true);
     el("fnWhen").textContent=[localTime(g.data.at),g.data.model,"时长 "+position(g.data.ms)].join(" · ");
     el("fnTiming").hidden=false;
     el("fnSeek").min=0;el("fnSeek").max=g.data.ms;
     const pick=items.find(p=>p.secret===point)||items.find(p=>p.data.tag===mark)||items[0];
     selectPoint(pick,0,false);
+    toggleNotes(!!items.length);
     el("fnEditor").showModal();el("fnEditor").scrollTop=0;
     replay.open(g);
   }
@@ -4283,6 +4563,7 @@ if(window.localAssets){
     draft=item?{...item.data}:{scope:"stopped",model:g.data.model,session:g.data.session,
       page,at:Date.now(),ms:t,target:t,sound:g.data.sound};
     draft.target=draft.target??draft.ms??0;
+    if(draft.unlocated)draft.ms=0;
     if(seek)setPos(draft.target,false);
     el("fnNote").value=draft.note||"";
     options("fnDetail","detail",details[draft.tag]||[]);
@@ -4299,8 +4580,9 @@ if(window.localAssets){
     chips.replaceChildren();ticks.replaceChildren();
     for(const item of [...batch.items].sort((a,b)=>targetOf(a)-targetOf(b))){
       const t=targetOf(item), selected=item.secret===editing;
-      const chip=addButton(chips,replay.clock(t)+" "+title(item.data),()=>selectPoint(item));
+      const chip=addButton(chips,(item.data.unlocated?"整段":replay.clock(t))+" "+title(item.data),()=>selectPoint(item));
       chip.setAttribute("aria-pressed",String(selected));
+      if(item.data.unlocated)continue;
       const pin=element("i","");
       pin.style.left=Math.min(100,100*t/Math.max(1,+el("fnSeek").max))+"%";
       pin.classList.toggle("selected",selected);ticks.append(pin);
@@ -4310,25 +4592,31 @@ if(window.localAssets){
     chips.hidden=!count;
     el("fnDrop").hidden=!editing;
     el("fnAt").textContent=editing?"标记时":"回到开头";
-    el("fnPrompt").textContent=editing?(draft.tag===mark?"补充这处问题":"修改当前标注"):"拖到出错位置，再选问题";
-    el("fnExtras").hidden=!editing;
+    el("fnPrompt").textContent=editing && draft.unlocated?"整段问题 · 可用这一帧定位":editing?(draft.tag===mark?"补充这处问题":"修改当前标注"):"先拖动定位，或直接选整段问题";
+    el("fnExtras").hidden=!editing || !batch.notes;
     for(const b of el("fnTags").children)b.setAttribute("aria-pressed",String(b.textContent===draft.tag));
     const g=store.get(batch.group.secret);
     el("fnDiscard").hidden=complete(g) && discarded(g);
-    el("fnMore").hidden=el("fnFinish").hidden=!count;
-    el("fnCorrect").hidden=!!count;
+    el("fnMore").hidden=!count;
+    strokeControls();
     el("fnMore").disabled=!editing;
-    el("fnFinishInfo").textContent=(discarded(g)?"已放弃，重新提交可恢复":count?count+" 处标注":"整段无误可直接提交")+" · "+videoText(g);
+
   }
-  function saveDraft(){
+  function unchanged(g){
+    if(g.data.completed===batch.group.data.completed)return true;
+    el("fnFinishInfo").textContent="这段已在其他页面更新，请关闭后重新打开。";
+    return false;
+  }
+  function saveDraft(editPoint=true){
     if(!batch)return;
-    if(editing){
+    if(editing && editPoint){
       const item=batch.items.find(p=>p.secret===editing);
       if(item)item.data={...draft};
     }
     const g=store.get(batch.group.secret);
     if(!g)return;
-    save({...g,work:{items:batch.items,removed:batch.removed}});
+    if(!unchanged(g))return;
+    save({...g,work:{items:batch.items,removed:batch.removed,strokes:batch.strokes}});
     drawPoints();
     if(memoryOnly.has(g.secret))el("fnFinishInfo").textContent="本机空间不足，请在关闭前完成并核对同步。";
   }
@@ -4339,6 +4627,7 @@ if(window.localAssets){
     if(!editing){
       editing=newId();
       draft.target=draft.ms=t;
+      if(!t || !batch.positioned)draft.unlocated=true;
       draft.at=Date.now();
       batch.items.push({secret:editing,data:{}});
       setPos(t,false);
@@ -4366,7 +4655,7 @@ if(window.localAssets){
     if(!batch || !el("fnEditor").open)return;
     replay.pause();
     const g=store.get(batch.group.secret);
-    const marked=batch.items.length || batch.removed.length;
+    const marked=batch.items.length || batch.removed.length || batch.strokes?.some(s=>s.actual);
     const media=g.data.receipt?"本机和服务器上的原片都会保留。":
       uploads[0]?.id===g.owner?"正在上传的原片会继续上传。":"保留本机原片，不再自动上传。";
     el("fnDiscardText").textContent="这段视频不计入测试统计。"+media+
@@ -4385,15 +4674,24 @@ if(window.localAssets){
   function finishReview(outcome){
     if(!batch || !el("fnEditor").open)return;
     const skip=outcome==="discarded";
-    if(!skip && (outcome==="correct")!==(batch.items.length===0))return;
+    if(!batch.loaded || batch.adding)return;
+    const strokes=(batch.strokes||[]).map(s=>({...s}));
+    if(!skip){
+      if(outcome==="correct" && !strokes.some(s=>s.actual) && !batch.truncated)
+        for(const s of strokes)if(["hit","practice"].includes(s.predicted))s.actual=s.predicted;
+      if(strokes.some(s=>!s.actual))return;
+      if(strokes.length>1600){el("fnFinishInfo").textContent="标注过多，请导出后分段处理。";return}
+      outcome=!batch.items.length && strokes.every(s=>s.actual===s.predicted)?"correct":"reviewed";
+    }
     const items=skip?[]:batch.items;
     const outstanding=items.find(p=>p.data.tag===mark);
     if(outstanding){
-      selectPoint(outstanding);
+      toggleNotes(true);selectPoint(outstanding);
       el("fnFinishInfo").textContent="这处旧标记还没有类型，请选择或删除这处。";
       return;
     }
     const g=store.get(batch.group.secret), info=g.data;
+    if(!unchanged(g))return;
     const removed=skip?visible().filter(r=>belongs(r,g)).map(r=>r.secret):batch.removed;
     for(const id of removed){
       const old=store.get(id);
@@ -4403,6 +4701,7 @@ if(window.localAssets){
       const old=store.get(item.secret);
       if(old && (!belongs(old,g)||old.data.withdrawn))continue;
       const data={...item.data,session:info.session};
+      if(data.unlocated){delete data.ms;delete data.target}
       if(info.receipt)data.receipt=info.receipt;
       if(!old){
         for(const k of ["run","build"])if(info[k])data[k]=info[k];
@@ -4413,9 +4712,16 @@ if(window.localAssets){
         if(JSON.stringify(old.data)!==JSON.stringify(data))revise(old,data);
       }
     }
-    const latest={...g};delete latest.work;delete latest.held;
+    const latest={...g};delete latest.work;delete latest.held;delete latest.heldStrokes;
     const n=items.length, data={...info,issues:n,completed:Date.now()};
-    if(outcome)data.outcome=outcome;else delete data.outcome;
+    data.outcome=outcome;
+    if(skip){
+      if(strokes.length)latest.heldStrokes=strokes;
+      delete data.strokes;
+    }else{
+      data.strokes=strokes;
+      data.ms=Math.max(info.ms, ...strokes.map(s=>s.ms));
+    }
     if(skip){
       if(batch.items.length)latest.held=batch.items.map(p=>p.data);
       // The first entry is already transferring. Leave it and its receipt intact.
@@ -4426,14 +4732,17 @@ if(window.localAssets){
     el("fnEditor").close();
     focusId=null;render();schedule();
     if(!skip)retryVideo(store.get(g.secret));
-    const status=skip?"已放弃":n?n+" 处问题":"完全正确";
+    const status=skip?"已放弃":strokes.length?"已确认 "+strokes.length+" 杆":n?n+" 处问题":"已确认没有挥杆";
     toast(status+(navigator.onLine===false?" · 联网后补传":skip?" · 正在同步":" · 正在上传标注"));
   }
   function setPos(t,update=true){
     draft.target=Math.max(+el("fnSeek").min,Math.min(+el("fnSeek").max,Math.round(t)));
     el("fnPos").textContent=replay.clock(draft.target);
     replay.seek(draft.target);
-    if(batch && update && editing)saveDraft();
+    if(batch?.adding)el("fnAtTime").textContent=replay.clock(draft.target);
+    if(batch && update && editing){
+      delete draft.unlocated;saveDraft();
+    }
   }
   function edit(id){
     const row=store.get(id);
@@ -4453,7 +4762,9 @@ if(window.localAssets){
     replay.open(row);
   }
   el("fnEditor").addEventListener("close",()=>{
-    if(!el("fnEditor").open){replay.close();batch=null;editing=null;draft=null;render()}
+    if(!el("fnEditor").open){
+      el("fnEditor").classList.remove("fn-confirm","fn-adding","fn-notes");
+      el("fnFooter").hidden=false;replay.close();batch=null;editing=null;draft=null;render()}
   });
   el("fnKind").onchange=()=>{
     draft.tag=el("fnKind").value;delete draft.detail;
@@ -4461,11 +4772,12 @@ if(window.localAssets){
   };
   // Once a point is selected, scrubbing should never silently move it.
   function browse(t){
+    if(batch){batch.positioned=true;batch.zeroOK=false;el("fnAddWarn").textContent=""}
     if(batch && editing && !el("fnPreview").hidden)replay.seek(t);
     else setPos(t);
   }
   el("fnSeek").oninput=e=>browse(+e.target.value);
-  el("fnBack10").onclick=()=>setPos(draft.target-10000);
+  el("fnBack10").onclick=()=>browse(draft.target-10000);
   el("fnBack3").onclick=()=>browse(replay.now()-3000);
   el("fnPrev").onclick=()=>browse(replay.now()-100);
   el("fnNext").onclick=()=>browse(replay.now()+100);
@@ -4496,16 +4808,17 @@ if(window.localAssets){
     function line(r,isDraft=false){
       const d=r.data;
       return [
-        localTime(d.at),scopes[d.scope],d.ms!=null?"录像 "+replay.clock(targetOf(r)):"",title(d),d.detail,d.actual,d.club,d.note,
+        localTime(d.at),scopes[d.scope],d.unlocated?"整段":d.ms!=null?"录像 "+replay.clock(targetOf(r)):"",title(d),d.detail,d.actual,d.club,d.note,
         d.model,d.session, d.head?"显示 "+d.head:"", d.box?"有绿框":"", d.run?"识别 "+d.run:"",
         d.receipt?"录像回执 "+d.receipt:"",isDraft?"本机草稿":pending(r)?"待传":"已报 "+r.code
       ].filter(Boolean).join(" ｜ ");
     }
     for(const g of clips){
       const items=groupItems(g);
-      rows.push([localTime(g.data.at),g.data.session,reviewState(g),items.length+" 处",
+      rows.push([localTime(g.data.at),g.data.session,reviewState(g),strokeCount(g),items.length+" 处其他问题",
         g.data.receipt?"录像回执 "+g.data.receipt:"",
         pending(g)?"待传":g.code?"已报 "+g.code:""].filter(Boolean).join(" ｜ "));
+      if(!discarded(g))rows.push(...strokeExport(g));
       for(const item of [...items].sort((a,b)=>targetOf(a)-targetOf(b)))rows.push(line(item,!!g.work));
     }
     for(const r of visible())if(!clips.some(g=>belongs(r,g)))rows.push(line(r));
