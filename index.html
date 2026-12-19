@@ -1749,6 +1749,7 @@ nav{margin-bottom:14px}
       while(this.answers.has(this.next) && !this.closed){
         const r=this.answers.get(this.next);
         this.answers.delete(this.next++);
+        this.ackThrough=r.through;
         this.update(r,Math.max(0,this.last-(r.through??0)));
         if(r.done){this.ack=true;this.stop();return}
       }
@@ -3458,9 +3459,17 @@ if(window.localAssets){
       const code=clips[sample][i];
       observe(i/4,code==="-"?"":code);
     }else if(!task && now>=after && t!==point){
-      // Skip this sample while the selected intent detector drains its queue.
-      if(typeof remote!=="undefined" && remote &&
-         (remote.queue.length>8 || remote.inProgress>=4 || remote.final))return;
+      // A full set of in-flight requests can be healthy. Allow a sparse
+      // head sample only when V9 acknowledgments are current and video
+      // transfer is idle. Leave stalled, finishing and file sessions alone.
+      if(typeof remote!=="undefined" && remote){
+        if(remote.queue.length>8 || remote.final)return;
+        if(remote.inProgress>=4){
+          if(mode!=="live" || model!=="V9" || transferring || uploads.length ||
+             remote.queue.length>1 || !Number.isFinite(remote.ackThrough) ||
+             remote.last-remote.ackThrough>.45 || now<after+285)return;
+        }
+      }
       point=t;after=now+265;
       request(t);
     }
