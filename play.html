@@ -1665,11 +1665,14 @@ nav{margin-bottom:14px}
       for(let j=start;j<end;j++)view.setInt16((j-start)*2,Math.max(-32768,Math.min(32767,Math.round((this.track[j]||0)*32768))),true);
       return data;
     }
-    capture(video,voice,t){
+    capture(video,voice,t,live=false){
       if(this.closed || this.final || (this.last!=null && t<=this.last+.012))return;
       const a=video.videoWidth,b=video.videoHeight;
       if(!a || !b)return;
-      if(this.queue.length>=(this.highRate?85:36)){this.error(this.version+" 网络积压，请重试");return}
+      const camera=live && this.version==="V9";
+      // Tolerate a few seconds of delayed replies, keeping both limits finite.
+      const limit=camera && this.queue.length && t-this.queue[0].at<7 ? 180 : (this.highRate?85:36);
+      if(this.queue.length>=limit){this.error(this.version+" 网络积压，请重试");return}
       const scale=192/Math.max(a,b);
       let w=2*Math.max(24,Math.round(a*scale)),h=2*Math.max(24,Math.round(b*scale));
       if((this.version==="V8" || this.version==="V9") && (a/b>1.42 || a/b<.70)){
@@ -1687,16 +1690,36 @@ nav{margin-bottom:14px}
       this.last=t;
       const job={at:t};
       this.queue.push(job);
+      const encoded=jpeg=>{
+        if(this.closed)return;
+        if(!jpeg.byteLength || jpeg.byteLength>65536){this.error("无法读取当前画面");return}
+        const header=new Uint8Array(14),dv=new DataView(header.buffer);
+        dv.setFloat64(0,t);dv.setUint32(8,jpeg.byteLength);dv.setUint16(12,pcm.byteLength/2);
+        job.bytes=join(header,jpeg,pcm);
+        this.pump();
+      };
+      const quality=this.large?.86:.9;
+      // Only the tiny V9 camera input. A delayed canvas callback at the
+      // front of the ordered queue can otherwise block every following frame.
+      if(camera && w*h<=50176){
+        let jpeg;
+        try{
+          const prefix="data:image/jpeg;base64,",url=c.toDataURL("image/jpeg",quality);
+          if(url.startsWith(prefix)){
+            const raw=atob(url.slice(prefix.length));
+            jpeg=new Uint8Array(raw.length);
+            for(let i=0;i<raw.length;i++)jpeg[i]=raw.charCodeAt(i);
+          }
+        }catch{/* Retain the blob path when data URLs are unavailable. */}
+        if(jpeg?.length){encoded(jpeg);return}
+      }
       c.toBlob(async blob=>{
         if(this.closed)return;
         try{
           if(!blob || blob.size>65536)throw failure("图像编码失败");
-          const header=new Uint8Array(14),dv=new DataView(header.buffer);
-          dv.setFloat64(0,t);dv.setUint32(8,blob.size);dv.setUint16(12,pcm.byteLength/2);
-          job.bytes=join(header,await blob.arrayBuffer(),pcm);
-          this.pump();
+          encoded(await blob.arrayBuffer());
         }catch{this.error("无法读取当前画面")}
-      },"image/jpeg",this.large?.86:.9);
+      },"image/jpeg",quality);
     }
     pump(flush=false){
       if(this.closed || this.finalSent || this.inProgress>=(this.highRate?4:3))return;
@@ -3115,7 +3138,7 @@ function analyzeV5(t){
     remote=session;statusModel("正在连接…");
     if(mode==="history" && source?.blob)session.useFileClock(source.blob,video.duration);
   }
-  remote.capture(video,voice,t);
+  remote.capture(video,voice,t,mode==="live");
 }
 async function finishV5(){
   if(gallery()){replayV5(Infinity);return}
