@@ -1612,15 +1612,20 @@ nav{margin-bottom:14px}
       if(this.ws)this.offline(this.ws);
       for(const controller of this.aborts)controller.abort();
     }
-    async http(body){
+    async http(body,ms=13000){
+      if(this.closed)throw failure("已停止");
       const controller=new AbortController();
       this.aborts.add(controller);
-      const timer=setTimeout(()=>controller.abort(),13000);
+      const timer=setTimeout(()=>controller.abort(),ms);
       try{
         const res=await fetch(this.url+"analyze",{method:"POST",body,cache:"no-store",
           headers:{"Content-Type":"text/plain"},credentials:"omit",redirect:"error",
           referrerPolicy:"no-referrer",signal:controller.signal});
-        if(!res.ok)throw failure("服务暂时不可用");
+        if(!res.ok){
+          const err=failure("服务暂时不可用");
+          err.status=res.status;
+          throw err;
+        }
         return await res.arrayBuffer();
       }finally{clearTimeout(timer);this.aborts.delete(controller)}
     }
@@ -1631,11 +1636,21 @@ nav{margin-bottom:14px}
         try{
           bytes=await new Promise((resolve,reject)=>{
             const ws=this.ws;
-            const timer=setTimeout(()=>this.offline(ws),9000);
+            // The camera queue can fill in six seconds. Leave time to replay the four packets.
+            const timer=setTimeout(()=>this.offline(ws),this.live132?1800:9000);
             this.pending.push({resolve,reject,timer});
             ws.send(body);
           });
         }catch{if(this.closed)throw failure("已停止")}
+      }
+      if(!bytes && this.live132){
+        // Keep the original session, packet and sequence. The server caches the last five replies.
+        try{bytes=await this.http(body,2200)}
+        catch(err){
+          if(this.closed || (err.status && err.status<500 && ![408,429].includes(err.status)))throw err;
+          await new Promise(resolve=>setTimeout(resolve,180));
+          bytes=await this.http(body,3800);
+        }
       }
       if(!bytes)bytes=await this.http(body);
       const r=await receipt(await this.key,bytes);
@@ -1683,6 +1698,7 @@ nav{margin-bottom:14px}
       const a=video.videoWidth,b=video.videoHeight;
       if(!a || !b)return;
       const camera=live && (this.version==="V9" || this.version==="V13.2");
+      this.channel.live132=live && this.version==="V13.2";
       // Tolerate a few seconds of delayed replies, keeping both limits finite.
       const limit=camera && this.queue.length && t-this.queue[0].at<7 ? 180 : (this.highRate?85:36);
       if(this.queue.length>=limit){this.error(this.version+" 网络积压，请重试");return}
@@ -1698,7 +1714,30 @@ nav{margin-bottom:14px}
       let c=this.canvas;
       if(c.width!==w)c.width=w;
       if(c.height!==h)c.height=h;
-      this.ctx.drawImage(video,0,0,w,h);
+      // Minify camera frames in 2:1 steps. One bilinear 4.5:1 draw samples only
+      // four texels per output pixel and aliases moving turf into club motion.
+      if(this.channel.live132 && Math.min(a/w,b/h)>=1.65){
+        const scale=Math.min(a/w,b/h)>=3.2?4:2;
+        try{
+          const stages=this.pyramid||(this.pyramid=[]);
+          let from=video;
+          for(let i=scale;i>1;i/=2){
+            let pass=stages[i];
+            if(!pass){
+              const layer=document.createElement("canvas");
+              pass=stages[i]=layer.getContext("2d",{alpha:false});
+            }
+            const dst=pass.canvas;
+            if(dst.width!==w*i)dst.width=w*i;
+            if(dst.height!==h*i)dst.height=h*i;
+            pass.imageSmoothingEnabled=true;
+            pass.drawImage(from,0,0,dst.width,dst.height);
+            from=dst;
+          }
+          this.ctx.imageSmoothingEnabled=true;
+          this.ctx.drawImage(from,0,0,w,h);
+        }catch{this.ctx.drawImage(video,0,0,w,h)}
+      }else this.ctx.drawImage(video,0,0,w,h);
       const pcm=!this.withSound?new Uint8Array(0):this.track?this.localPcm(t):sound(voice,t,this.last);
       this.last=t;
       const job={at:t};
@@ -1736,6 +1775,8 @@ nav{margin-bottom:14px}
     }
     pump(flush=false){
       if(this.closed || this.finalSent || this.inProgress>=(this.highRate?4:3))return;
+      // Bound the entire unacknowledged window, including out-of-order HTTP replies.
+      if(this.channel.live132 && this.seq-this.next>=4)return;
       const available=this.queue.findIndex(j=>!j.bytes);
       let n=Math.min(this.highRate?8:4,available<0?this.queue.length:available);
       while(n>1 && this.queue.slice(0,n).reduce((s,x)=>s+x.bytes.length,5)>300000)n--;
@@ -1780,7 +1821,7 @@ nav{margin-bottom:14px}
         const c=this.channel,seq=this.seq;
         c.key.then(k=>packet(k,seq,2,[])).then(body=>fetch(c.url+"analyze",{method:"POST",body,headers:{"Content-Type":"text/plain"},cache:"no-store",keepalive:true,credentials:"omit",redirect:"error",referrerPolicy:"no-referrer"})).catch(()=>{});
       }
-      this.closed=true;this.track=null;this.queue.length=0;this.answers.clear();this.channel.close();
+      this.closed=true;this.track=null;this.pyramid=null;this.queue.length=0;this.answers.clear();this.channel.close();
       this.resolve();
     }
     error(msg){
@@ -3060,6 +3101,12 @@ function chooseModel(name){
   if(capture && permitted!==name)return askCloud(()=>chooseModel(name),name);
   if(name===model){
     if(capture && permitted===model){
+      if(v5Failed && model==="V13.2"){
+        // Keep the continuous recorder and the interrupted run. Open a new run on the next frame.
+        capture.finish(null);stopV5();
+        inFlight=active=null;state="idle";hideChoices();
+        say("正在重新连接 V13.2。完整录像继续保存。");
+      }
       liveSince=(performance.now()-cameraStart)/1000;
       lastSample=null;nextTick=0;showModel();
       stage("正在观察",model+" 已选",true);
@@ -3078,7 +3125,7 @@ function chooseModel(name){
   try{
     const url=new URL(location.href);
     if(url.searchParams.has("model") && url.searchParams.get("model")!==name){
-      url.searchParams.set("model",name);url.searchParams.set("v","27af7b64b310");history.replaceState(history.state,"",url);
+      url.searchParams.set("model",name);url.searchParams.set("v","843381764aa5");history.replaceState(history.state,"",url);
     }
   }catch{}
   lastClub=null;clearRun();shots=keep;renderLog();showModel();
@@ -3153,7 +3200,12 @@ function analyzeV5(t){
       stage(model+" 暂不可用","识别中断",false);
       if(mode==="history")video.pause();
       say(msg+(capture?"。完整录像仍在本机保存。":"。点播放重试，或选择其他模型。"));
-      toast(model+" 连接中断，请重试或切换模型");
+      if(capture && mode==="live" && serving==="V13.2"){
+        const busy=msg.includes("繁忙");
+        stage(busy?"识别繁忙":"识别中断","录像继续",false);
+        say((busy?"两路识别都在使用中。":"识别连接中断。")+"录像仍在保存，点上方 V13.2 重试，或切换模型。");
+        toast(busy?"识别繁忙，可切换模型":"录像继续，点 V13.2 重试");
+      }else toast(model+" 连接中断，请重试或切换模型");
     },serving,!large() || impactEnabled);
     remote=session;statusModel("正在连接…");
     if(mode==="history" && source?.blob)session.useFileClock(source.blob,video.duration);
@@ -3512,7 +3564,7 @@ if(window.localAssets){
 (() => {
   "use strict";
   const el=id=>document.getElementById(id);
-  const details={"没报准备": ["一直没报", "只显示没声音", "长瞄后没报"], "没报挥杆": ["实击没报", "试挥没报", "只显示没声音"], "漏记击球": ["当成空挥", "显示待确认", "没出结果", "没加杆"], "提示太晚": ["准备晚", "挥杆晚", "击球晚", "声音比画面晚"], "空挥算击球": ["试挥", "打到地面", "碰到别的球"], "误报多报": ["没动却提示", "没打却加杆", "同杆重复", "准备太早", "挥杆太早"], "杆型不对": ["认错杆", "没显示", "换杆没更新"], "绿框异常": ["没框", "框错物体", "跟丢", "抖动", "框偏了"], "卡顿或其他": ["识别中断", "画面卡住", "没有声音", "相机打不开", "保存失败", "上传失败", "其他"], "先记一下": []}, page="27af7b64b310", mark="先记一下";
+  const details={"没报准备": ["一直没报", "只显示没声音", "长瞄后没报"], "没报挥杆": ["实击没报", "试挥没报", "只显示没声音"], "漏记击球": ["当成空挥", "显示待确认", "没出结果", "没加杆"], "提示太晚": ["准备晚", "挥杆晚", "击球晚", "声音比画面晚"], "空挥算击球": ["试挥", "打到地面", "碰到别的球"], "误报多报": ["没动却提示", "没打却加杆", "同杆重复", "准备太早", "挥杆太早"], "杆型不对": ["认错杆", "没显示", "换杆没更新"], "绿框异常": ["没框", "框错物体", "跟丢", "抖动", "框偏了"], "卡顿或其他": ["识别中断", "画面卡住", "没有声音", "相机打不开", "保存失败", "上传失败", "其他"], "先记一下": []}, page="843381764aa5", mark="先记一下";
   const reviewTag="录像标注";
   const prefix="caddie-field-1:", label="caddie-field-1";
   const store=new Map(), memoryOnly=new Set(), waiting=new Map();
